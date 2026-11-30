@@ -219,10 +219,10 @@ class WidgetService {
           _prayerService.formatCountdown(daily.timeUntilNextPrayer, lang: lang);
       final nextPrayerName = next?.name.localizedName(langCode) ?? '--';
 
-      // 1.1 iOS ve Android Widget'ları için kesin namaz çizelgesi (Bildirimlerle tam senkronize)
+      // 1.1 iOS ve Android Widget'ları için 15 günlük kesin namaz çizelgesi (Bildirimlerle tam senkronize)
       final now = DateTime.now();
       final scheduleList = <Map<String, dynamic>>[];
-      for (int dayOffset = -1; dayOffset <= 4; dayOffset++) {
+      for (int dayOffset = -1; dayOffset <= 14; dayOffset++) {
         final targetDate = DateTime(now.year, now.month, now.day + dayOffset);
         final d = await _prayerService.calculatePrayerTimes(
             location: location, date: targetDate);

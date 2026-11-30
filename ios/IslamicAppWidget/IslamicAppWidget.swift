@@ -11,6 +11,24 @@ private let hhmm: DateFormatter = {
     return f
 }()
 
+/// Asla ileriye doğru (kronometre gibi) saymayan, yalnızca geriye doğru (0:00'a kadar) sayan güvenli sayaç bileşeni.
+struct BeyanCountdownTimerText: View {
+    let startDate: Date
+    let targetDate: Date
+
+    var body: some View {
+        let now = Date()
+        let effectiveStart = min(startDate, now)
+        if targetDate <= now {
+            Text("00:00")
+        } else if #available(iOSApplicationExtension 16.0, *) {
+            Text(timerInterval: effectiveStart...targetDate, countsDown: true)
+        } else {
+            Text(targetDate, style: .timer)
+        }
+    }
+}
+
 // MARK: - Paylaşımlı Veri Köprüsü (Shared Keychain + App Group UserDefaults)
 
 enum WidgetSharedStore {
@@ -611,24 +629,11 @@ struct PrayerEntry: TimelineEntry {
 }
 
 struct PrayerProvider: TimelineProvider {
-    private func schedule(around now: Date) -> [PrayerTime] {
-        if let jsonStr = WidgetSharedStore.string(forKey: "widget_prayer_schedule_json"),
-           let data = jsonStr.data(using: .utf8),
-           let items = try? JSONDecoder().decode([PrayerScheduleItem].self, from: data),
-           !items.isEmpty {
-            let list = items.compactMap { item -> PrayerTime? in
-                guard let kind = PrayerKind(rawValue: item.kind) else { return nil }
-                return PrayerTime(kind: kind, date: Date(timeIntervalSince1970: TimeInterval(item.epoch)))
-            }
-            if !list.isEmpty {
-                return list.sorted { $0.date < $1.date }
-            }
-        }
-
+    private func calculatedSchedule(around now: Date) -> [PrayerTime] {
         let loc = WidgetLocation.coordinate()
         let calc = PrayerCalculator(lat: loc.lat, lng: loc.lng)
         var all: [PrayerTime] = []
-        for offset in -1...2 {
+        for offset in -1...3 {
             if let day = Calendar.current.date(byAdding: .day, value: offset, to: now) {
                 all += calc.times(for: day, timeZone: TimeZone.current)
             }
@@ -636,18 +641,49 @@ struct PrayerProvider: TimelineProvider {
         return all.sorted { $0.date < $1.date }
     }
 
+    private func schedule(around now: Date) -> [PrayerTime] {
+        let fallback = calculatedSchedule(around: now)
+        if let jsonStr = WidgetSharedStore.string(forKey: "widget_prayer_schedule_json"),
+           let data = jsonStr.data(using: .utf8),
+           let items = try? JSONDecoder().decode([PrayerScheduleItem].self, from: data),
+           !items.isEmpty {
+            let list = items.compactMap { item -> PrayerTime? in
+                guard let kind = PrayerKind(rawValue: item.kind) else { return nil }
+                return PrayerTime(kind: kind, date: Date(timeIntervalSince1970: TimeInterval(item.epoch)))
+            }.sorted { $0.date < $1.date }
+
+            // Önbellekteki JSON çizelgesi yalnızca şu andan en az 18 saat sonrasını kapsıyorsa kullan;
+            // süresi geçmişse (kullanıcı uygulamayı birkaç gün açmadıysa) doğrudan canlı astronomik hesaba geç!
+            if let lastDate = list.last?.date, lastDate > now.addingTimeInterval(18 * 3600) {
+                var merged = list
+                for f in fallback where f.date > lastDate {
+                    merged.append(f)
+                }
+                return merged.sorted { $0.date < $1.date }
+            }
+        }
+
+        return fallback
+    }
+
     private func entry(at date: Date, in list: [PrayerTime]) -> PrayerEntry {
-        let idx = list.lastIndex { $0.date <= date } ?? 0
-        let nextIdx = min(idx + 1, list.count - 1)
-        let refDate = list[nextIdx].date
+        let currentPrayer = list.last(where: { $0.date <= date }) ?? list.first ?? PrayerTime(kind: .imsak, date: date)
+        let nextPrayer: PrayerTime = {
+            if let found = list.first(where: { $0.date > date }) {
+                return found
+            }
+            let extra = calculatedSchedule(around: date)
+            return extra.first(where: { $0.date > date }) ?? PrayerTime(kind: .imsak, date: date.addingTimeInterval(3600))
+        }()
+        let refDate = nextPrayer.date
         let cal = Calendar.current
         var dayTimes = list.filter { cal.isDate($0.date, inSameDayAs: refDate) }
-        if dayTimes.isEmpty {
+        if dayTimes.count < 6 {
             let loc = WidgetLocation.coordinate()
             let calc = PrayerCalculator(lat: loc.lat, lng: loc.lng)
             dayTimes = calc.times(for: refDate, timeZone: TimeZone.current)
         }
-        return PrayerEntry(date: date, current: list[idx], next: list[nextIdx], dayTimes: dayTimes)
+        return PrayerEntry(date: date, current: currentPrayer, next: nextPrayer, dayTimes: dayTimes)
     }
 
     func placeholder(in context: Context) -> PrayerEntry {
@@ -664,12 +700,12 @@ struct PrayerProvider: TimelineProvider {
         let now = Date()
         let list = schedule(around: now)
         var entries = [entry(at: now, in: list)]
-        let limit = now.addingTimeInterval(24 * 3600)
+        let limit = now.addingTimeInterval(48 * 3600)
         for p in list where p.date > now && p.date <= limit {
-            entries.append(entry(at: p.date, in: list))
+            entries.append(entry(at: p.date.addingTimeInterval(1), in: list))
         }
-        // Konum değişikliklerini yakalamak için 3 saatte bir yeniden hesapla
-        completion(Timeline(entries: entries, policy: .after(now.addingTimeInterval(3 * 3600))))
+        // Vakit geçişlerinde ve 2 saatte bir timeline'ı tazele
+        completion(Timeline(entries: entries, policy: .after(now.addingTimeInterval(2 * 3600))))
     }
 }
 
@@ -697,7 +733,7 @@ struct PrayerRectangularView: View {
                 .foregroundColor(.white.opacity(0.90))
                 .lineLimit(1)
 
-                Text(entry.next.date, style: .timer)
+                BeyanCountdownTimerText(startDate: entry.date, targetDate: entry.next.date)
                     .font(.system(size: 25 * scale, weight: .bold, design: .rounded))
                     .monospacedDigit()
                     .foregroundColor(.white)
@@ -724,8 +760,8 @@ struct PrayerRectangularView: View {
                 }
                 .foregroundColor(.white.opacity(0.85))
 
-                // 3. Satır: 58:38 (Büyük Canlı Geri Sayım Sayacı)
-                Text(entry.next.date, style: .timer)
+                // 3. Satır: 58:38 (Büyük Canlı Geri Sayım Sayacı - Asla ileriye saymaz)
+                BeyanCountdownTimerText(startDate: entry.date, targetDate: entry.next.date)
                     .font(.system(size: 24 * scale, weight: .bold, design: .rounded))
                     .monospacedDigit()
                     .foregroundColor(.white)
@@ -1000,7 +1036,7 @@ struct PrayerSystemSmallView: View {
                 Image(systemName: "timer")
                     .font(.system(size: 10, weight: .bold))
                     .foregroundColor(gold)
-                Text(entry.next.date, style: .timer)
+                BeyanCountdownTimerText(startDate: entry.date, targetDate: entry.next.date)
                     .font(.system(size: 13.5, weight: .black, design: .rounded))
                     .monospacedDigit()
                     .foregroundColor(.white)
@@ -1083,7 +1119,7 @@ struct PrayerSystemMediumView: View {
                     Image(systemName: "timer")
                         .font(.system(size: 9, weight: .bold))
                         .foregroundColor(gold)
-                    Text(entry.next.date, style: .timer)
+                    BeyanCountdownTimerText(startDate: entry.date, targetDate: entry.next.date)
                         .font(.system(size: 12.5, weight: .black, design: .rounded))
                         .monospacedDigit()
                         .foregroundColor(.white)
@@ -1712,7 +1748,7 @@ struct CountdownWidgetView: View {
                 HStack(spacing: 3) {
                     Image(systemName: "timer")
                     Text("\(entry.next.kind.name) ")
-                    Text(entry.next.date, style: .timer)
+                    BeyanCountdownTimerText(startDate: entry.date, targetDate: entry.next.date)
                 }
             case .accessoryCircular:
                 ZStack {
@@ -1720,7 +1756,7 @@ struct CountdownWidgetView: View {
                     VStack(spacing: 1) {
                         Image(systemName: entry.next.kind.symbol)
                             .font(.system(size: 12 * scale))
-                        Text(entry.next.date, style: .timer)
+                        BeyanCountdownTimerText(startDate: entry.date, targetDate: entry.next.date)
                             .font(.system(size: 11 * scale, weight: .bold, design: .rounded))
                             .monospacedDigit()
                             .minimumScaleFactor(0.6)
@@ -1767,7 +1803,7 @@ struct CountdownWidgetView: View {
                             .foregroundColor(gold.opacity(0.80))
                             .lineLimit(1)
 
-                        Text(entry.next.date, style: .timer)
+                        BeyanCountdownTimerText(startDate: entry.date, targetDate: entry.next.date)
                             .font(.system(size: 27 * scale, weight: .black, design: .rounded))
                             .monospacedDigit()
                             .foregroundColor(.white)
@@ -1820,7 +1856,7 @@ struct CountdownWidgetView: View {
                             .lineLimit(1)
                     }
                     .foregroundColor(.white.opacity(0.85))
-                    Text(entry.next.date, style: .timer)
+                    BeyanCountdownTimerText(startDate: entry.date, targetDate: entry.next.date)
                         .font(.system(size: (countdownStyle == "timer_only" ? 28 : 24) * scale, weight: .bold, design: .rounded))
                         .monospacedDigit()
                         .foregroundColor(.white)
@@ -2407,7 +2443,7 @@ struct BeyanLiveActivity: Widget {
                     }
                 } else {
                     VStack(alignment: .trailing, spacing: 1) {
-                        Text(targetDate, style: .timer)
+                        BeyanCountdownTimerText(startDate: now, targetDate: targetDate)
                             .font(.system(size: 17, weight: .heavy, design: .rounded))
                             .monospacedDigit()
                             .multilineTextAlignment(.trailing)
@@ -2496,7 +2532,7 @@ struct BeyanLiveActivity: Widget {
                                 .monospacedDigit()
                                 .foregroundColor(.white.opacity(0.7))
                         } else {
-                            Text(targetDate, style: .timer)
+                            BeyanCountdownTimerText(startDate: now, targetDate: targetDate)
                                 .font(.system(size: 15, weight: .heavy, design: .rounded))
                                 .monospacedDigit()
                                 .multilineTextAlignment(.trailing)
@@ -2552,7 +2588,7 @@ struct BeyanLiveActivity: Widget {
                         Text("00:00")
                             .foregroundColor(Color(red: 0.20, green: 0.85, blue: 0.45))
                     } else {
-                        Text(targetDate, style: .timer)
+                        BeyanCountdownTimerText(startDate: now, targetDate: targetDate)
                             .foregroundColor(Color(red: 1.0, green: 0.88, blue: 0.52))
                     }
                 }
