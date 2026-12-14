@@ -275,6 +275,9 @@ class DailyPrayerTimes {
   /// Yarının astronomik kesin İmsak (Fajr) vakti (opsiyonel – Yatsı sonrası kesin hesaplama için)
   final DateTime? tomorrowFajr;
 
+  /// true → Kullanıcı henüz konum izni vermedi ve il/ilçe seçmedi (varsayılan İstanbul gösteriliyor)
+  final bool isDefaultFallback;
+
   const DailyPrayerTimes({
     required this.date,
     required this.locationName,
@@ -283,6 +286,7 @@ class DailyPrayerTimes {
     required this.prayers,
     required this.prayerTimes,
     this.tomorrowFajr,
+    this.isDefaultFallback = false,
   });
 
   // ── Kolaylık Getter'ları ──────────────────────────────────
@@ -364,14 +368,18 @@ class LocationData {
   final double longitude;
   final String cityName;
 
-  /// true → GPS'ten alındı, false → varsayılan (İstanbul)
+  /// true → GPS'ten alındı, false → manuel seçim veya varsayılan
   final bool isFromGPS;
+
+  /// true → Kullanıcı konum izni vermedi ve il/ilçe seçmedi (varsayılan İstanbul yedek konumu)
+  final bool isDefaultFallback;
 
   const LocationData({
     required this.latitude,
     required this.longitude,
     required this.cityName,
     required this.isFromGPS,
+    this.isDefaultFallback = false,
   });
 
   @override

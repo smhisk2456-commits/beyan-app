@@ -11,6 +11,7 @@ import '../../prayer_times/models/prayer_time_model.dart';
 import '../../prayer_times/providers/prayer_time_providers.dart';
 import '../../calendar/services/hijri_calendar_service.dart';
 import '../../prayer_times/screens/prayer_guide_sheet.dart';
+import '../../prayer_times/screens/city_selector_sheet.dart';
 import '../../mosque_finder/screens/nearby_mosques_screen.dart';
 import '../../../core/widgets/luxury_page_route.dart';
 
@@ -404,13 +405,13 @@ class _IslamicPalaceWatermarkPainter extends CustomPainter {
 }
 
 /// Konum ve tarih satırı.
-class _LocationRow extends StatelessWidget {
+class _LocationRow extends ConsumerWidget {
   final DailyPrayerTimes daily;
   final AppLanguage language;
   const _LocationRow({required this.daily, required this.language});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final now = DateTime.now();
     final hijri = HijriCalendarService.instance.getHijriDate(now);
     String dateStr;
@@ -450,57 +451,110 @@ class _LocationRow extends StatelessWidget {
     final hijriStr = '${hijri.day} ${hijri.localizedMonthName(language.code)}';
 
     final strings = AppStrings(language);
-    final locationName = daily.locationName == 'Mevcut Konum'
+    final rawLocationName = daily.locationName == 'Mevcut Konum'
         ? strings.currentLocation
         : daily.locationName;
+    final displayLocation = daily.isDefaultFallback
+        ? (language == AppLanguage.turkish
+            ? '$rawLocationName (Varsayılan)'
+            : '$rawLocationName (Default)')
+        : rawLocationName;
 
     return Row(
       children: [
         Expanded(
           flex: 6,
-          child: GestureDetector(
-            onTap: () {
-              HapticFeedback.lightImpact();
-              Navigator.push(
-                context,
-                LuxuryPageRoute(page: const NearbyMosquesScreen()),
-              );
-            },
-            child: Row(
-              children: [
-                Icon(Icons.location_on_rounded, color: BeyanColors.tone(0xFFFFDF7A), size: 13),
-                const SizedBox(width: 3),
-                Expanded(
-                  child: Text(
-                    locationName,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+          child: Row(
+            children: [
+              Expanded(
+                child: GestureDetector(
+                  onTap: () {
+                    HapticFeedback.lightImpact();
+                    CitySelectorSheet.show(context, ref);
+                  },
+                  child: Row(
+                    children: [
+                      Icon(
+                        daily.isDefaultFallback
+                            ? Icons.location_off_outlined
+                            : Icons.location_on_rounded,
+                        color: daily.isDefaultFallback
+                            ? const Color(0xFFFFB74D)
+                            : BeyanColors.tone(0xFFFFDF7A),
+                        size: 13.5,
+                      ),
+                      const SizedBox(width: 3),
+                      Expanded(
+                        child: Text(
+                          displayLocation,
+                          style: TextStyle(
+                            color: daily.isDefaultFallback
+                                ? const Color(0xFFFFDF7A)
+                                : Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      Icon(
+                        Icons.keyboard_arrow_down_rounded,
+                        color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.8),
+                        size: 14,
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(width: 3),
-                Flexible(
-                  flex: 0,
+              ),
+              const SizedBox(width: 4),
+              Flexible(
+                flex: 0,
+                child: GestureDetector(
+                  onTap: () {
+                    HapticFeedback.lightImpact();
+                    if (daily.isDefaultFallback) {
+                      CitySelectorSheet.show(context, ref);
+                    } else {
+                      Navigator.push(
+                        context,
+                        LuxuryPageRoute(page: const NearbyMosquesScreen()),
+                      );
+                    }
+                  },
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
                       decoration: BoxDecoration(
-                        color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.22),
+                        color: (daily.isDefaultFallback
+                                ? const Color(0xFFFFB74D)
+                                : BeyanColors.tone(0xFFD4AF37))
+                            .withValues(alpha: 0.22),
                         borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.35), width: 0.8),
+                        border: Border.all(
+                          color: (daily.isDefaultFallback
+                                  ? const Color(0xFFFFB74D)
+                                  : BeyanColors.tone(0xFFFFDF7A))
+                              .withValues(alpha: 0.45),
+                          width: 0.8,
+                        ),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.mosque_rounded, size: 9.5, color: BeyanColors.tone(0xFFFFDF7A)),
+                          Icon(
+                            daily.isDefaultFallback
+                                ? Icons.edit_location_alt_rounded
+                                : Icons.mosque_rounded,
+                            size: 9.5,
+                            color: BeyanColors.tone(0xFFFFDF7A),
+                          ),
                           const SizedBox(width: 3),
                           Text(
-                            strings.mosquesPill,
+                            daily.isDefaultFallback
+                                ? (language == AppLanguage.turkish ? 'İlçe Seç' : 'Select')
+                                : strings.mosquesPill,
                             maxLines: 1,
                             style: TextStyle(
                               color: BeyanColors.tone(0xFFFFDF7A),
@@ -513,8 +567,8 @@ class _LocationRow extends StatelessWidget {
                     ),
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
         const SizedBox(width: 4),

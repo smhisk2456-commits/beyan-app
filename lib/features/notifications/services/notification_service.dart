@@ -581,6 +581,13 @@ class NotificationService {
     // Konumu döngü öncesinde tek seferde (donanım GPS'i bloklamadan) çöz
     final resolvedLocation = await prayerService.getCachedOrFastLocation();
 
+    // Kullanıcı henüz konum izni vermediyse ve manuel il/ilçe seçmediyse
+    // İstanbul varsayılanına göre yanlış vakit bildirimi kurma!
+    if (resolvedLocation.isDefaultFallback) {
+      debugPrint('NotificationService: Konum/ilçe henüz seçilmediği için vakit bildirimi planlanmadı.');
+      return;
+    }
+
     for (int dayOffset = 0; dayOffset < daysToSchedule; dayOffset++) {
       // DST (Yaz/Kış Saati) kaymalarını önleyen takvim günü hesabı:
       final targetDate = DateTime(now.year, now.month, now.day + dayOffset);

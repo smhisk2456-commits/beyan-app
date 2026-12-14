@@ -220,6 +220,7 @@ class PrayerTimeService {
       longitude: AppConstants.defaultLongitude,
       cityName: AppConstants.defaultCityName,
       isFromGPS: false,
+      isDefaultFallback: true,
     );
   }
 
@@ -307,6 +308,7 @@ class PrayerTimeService {
       prayers: entries,
       prayerTimes: prayerTimes,
       tomorrowFajr: tomorrowFajr,
+      isDefaultFallback: loc.isDefaultFallback,
     );
   }
 
