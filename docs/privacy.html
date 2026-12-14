@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beyân – Gizlilik Politikası (Privacy Policy)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #071613;
+            --card-bg: rgba(13, 38, 33, 0.78);
+            --card-border: rgba(212, 175, 55, 0.25);
+            --accent-gold: #d4af37;
+            --accent-gold-light: #ffdf7a;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            line-height: 1.7;
+            min-height: 100vh;
+            background-image:
+                radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.12) 0%, transparent 55%),
+                radial-gradient(circle at 10% 85%, rgba(16, 185, 129, 0.14) 0%, transparent 50%);
+        }
+        header {
+            padding: 2.5rem 1.5rem 2rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .badge {
+            display: inline-block;
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--accent-gold-light);
+            border: 1px solid var(--card-border);
+            padding: 0.35rem 1rem;
+            border-radius: 999px;
+            margin-bottom: 0.9rem;
+            background: rgba(212, 175, 55, 0.08);
+        }
+        h1 {
+            font-size: 2.1rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ffffff 0%, var(--accent-gold-light) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.4rem;
+        }
+        .meta { color: var(--text-secondary); font-size: 0.92rem; }
+        main {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 2.2rem 1.25rem 3.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.4rem;
+        }
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 1.15rem;
+            padding: 1.6rem 1.75rem;
+        }
+        h2 {
+            color: var(--accent-gold-light);
+            font-size: 1.2rem;
+            margin-bottom: 0.8rem;
+        }
+        h3 {
+            color: #ffffff;
+            font-size: 1rem;
+            margin: 0.9rem 0 0.35rem;
+        }
+        p, li {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+        ul {
+            padding-left: 1.25rem;
+            margin-top: 0.4rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+        }
+        a {
+            color: var(--accent-gold-light);
+            text-decoration: underline;
+        }
+        strong { color: #ffffff; }
+        footer {
+            text-align: center;
+            padding: 1.75rem 1rem;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <span class="badge">Solace Studio • Beyân</span>
+        <h1>Gizlilik Politikası (Privacy Policy)</h1>
+        <p class="meta">Son Güncelleme: 15 Aralık 2026 &bull; İletişim: smhisk2456@gmail.com</p>
+    </header>
+
+    <main>
+        <section class="card">
+            <p>
+                Solace Studio ("biz", "tarafımız") olarak <strong>Beyân: Namaz Vakitleri &amp; Ezan</strong> uygulamasını kullanan kullanıcılarımızın ("siz") gizliliğine en üst düzeyde saygı duyuyoruz. Bu Gizlilik Politikası, uygulamamızı kullandığınızda hangi verilerin nasıl işlendiğini ve korunduğunu şeffaf biçimde açıklamaktadır.
+            </p>
+        </section>
+
+        <section class="card">
+            <h2>1. Cihaz İçi Veriler ve İzinler</h2>
+            <h3>a. Konum Verileri (Location Data)</h3>
+            <p>Konum koordinatlarınız yalnızca cihazınızda Diyanet İşleri Başkanlığı uyumlu namaz vakitlerini ve Kıble açısını hesaplamak amacıyla anlık olarak kullanılır. Herhangi bir uzak sunucuya gönderilmez veya kaydedilmez.</p>
+
+            <h3>b. Bildirim İzni (Notifications)</h3>
+            <p>Ezan vakitleri, vakit öncesi hatırlatmalar ve günlük âyet bildirimleri tamamen cihaz üzerinde yerel bildirim (<code>UNUserNotificationCenter</code>) olarak planlanır.</p>
+
+            <h3>c. İbadet Takibi ve Uygulama Tercihleri</h3>
+            <p>Kılınan namazlar, kaza kayıtları, zikir sayıları, son okunan âyet ve tema tercihleriniz yalnızca cihazınızın yerel depolama alanında saklanır.</p>
+        </section>
+
+        <section class="card">
+            <h2>2. Beyân AI (Üçüncü Taraf Yapay Zekâ – Google Gemini API)</h2>
+            <p>
+                Beyân içinde isteğe bağlı olarak sunulan <strong>Beyân AI Manevi Rehber &amp; Tefsir Asistanı</strong>, sorduğunuz dini ve fıkhi soruları yanıtlamak amacıyla <strong>Google LLC</strong> tarafından sağlanan <strong>Google Gemini API</strong> hizmetini kullanır.
+            </p>
+            <ul>
+                <li><strong>Gönderilen Veriler:</strong> Yalnızca sohbet alanına yazdığınız soru metni ve konuşma bağlamını korumak için aktif sohbet oturumundaki <strong>en fazla son 8 mesaj</strong> HTTPS üzerinden şifreli olarak Google Gemini API'ye iletilir.</li>
+                <li><strong>Gönderilmeyen Veriler:</strong> Adınız, e-posta adresiniz, Apple Kimliğiniz, cihaz kimliğiniz, konum (GPS) bilginiz veya cihaz içi ibadet kayıtlarınız yapay zekâ servisine <strong>kesinlikle gönderilmez</strong>.</li>
+                <li><strong>Saklama:</strong> Solace Studio, Beyân AI sohbetlerinizi kendi sunucularında saklamaz. Sohbet geçmişi cihazda kalıcı veritabanına yazılmaz; yalnızca aktif oturum süresince geçici bellekte (RAM) tutulur ve sohbet sıfırlandığında veya uygulama kapatıldığında silinir.</li>
+                <li><strong>Üçüncü Taraf Politikası:</strong> Google Gemini API üzerinden işlenen metinler Google'ın veri işleme ilkelerine tabidir: <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Gizlilik Politikası</a> &bull; <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener">Gemini API Koşulları</a>.</li>
+                <li><strong>Açık İzin ve İptal Hakkı:</strong> İlk sorunuzu göndermeden önce açık bilgilendirme ve onay ekranı gösterilir. Onayınız olmadan hiçbir veri Google Gemini'ye aktarılmaz. İzninizi dilediğiniz an uygulama içinde <strong>Ayarlar &gt; Beyân AI Veri Paylaşım İzni</strong> üzerinden geri alabilirsiniz.</li>
+                <li><strong>Uyarı:</strong> Lütfen sohbet alanına kişisel, finansal veya kimliğinizi açığa çıkarabilecek hassas veriler yazmayınız.</li>
+            </ul>
+        </section>
+
+        <section class="card">
+            <h2>3. Reklamlar ve Üçüncü Taraf Hizmetleri</h2>
+            <ul>
+                <li>Ücretsiz sürümde <strong>Google AdMob</strong> üzerinden genel izleyici (G seviyesi) reklamlar gösterilebilir.</li>
+                <li><strong>Beyân Premium</strong> aboneliği veya Ömür Boyu Hâmî paketi aktif olan kullanıcılarda tüm reklamlar tamamen kaldırılır.</li>
+            </ul>
+        </section>
+
+        <section class="card">
+            <h2>4. Veri Güvenliği, Çocukların Gizliliği ve İletişim</h2>
+            <ul>
+                <li>Kişisel verileriniz hiçbir koşulda satılmaz, kiralanmaz veya ticari amaçla üçüncü taraflara devredilmez.</li>
+                <li>Uygulama üyelik veya hesap oluşturma zorunluluğu olmadan kullanılabilir ve 4+ tüm yaş grupları için uygundur.</li>
+                <li>Her türlü soru ve gizlilik talebiniz için: <a href="mailto:smhisk2456@gmail.com">smhisk2456@gmail.com</a></li>
+            </ul>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 <strong>Solace Studio</strong> &bull; <a href="index.html">Destek Merkezi</a></p>
+    </footer>
+</body>
+</html>

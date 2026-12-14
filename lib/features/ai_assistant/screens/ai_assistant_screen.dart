@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/theme_provider.dart';
 import '../../monetization/providers/premium_provider.dart';
@@ -127,23 +128,42 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
                 ),
               ],
             ),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Beyân AI Manevi Rehber & Tefsir Asistanı, sorularınızı yanıtlamak amacıyla Google Gemini yapay zeka altyapısını kullanır.',
-                  style: TextStyle(color: Colors.white, fontSize: 13.5, height: 1.5),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  '• Sorduğunuz dini ve fıkhi sorular cevap üretimi amacıyla üçüncü taraf yapay zeka modeline (Google Gemini) iletilir.\n'
-                  '• Lütfen kişisel, gizli veya kimliğinizi ele verebilecek hassas verileri paylaşmayınız.\n'
-                  '• Üretilen yanıtlar ilmi ve manevi rehberlik amaçlıdır; kesin fetva ve nihai hüküm yerine geçmez.\n'
-                  '• Ayrıntılı bilgi için Gizlilik Politikamızı inceleyebilir, onay tercihinizi dilediğiniz an Ayarlar üzerinden güncelleyebilirsiniz.',
-                  style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 12.5, height: 1.45),
-                ),
-              ],
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Beyân AI Manevi Rehber & Tefsir Asistanı, sorularınızı yanıtlamak için üçüncü taraf yapay zekâ servisi olan Google Gemini API (Google LLC) altyapısını kullanır.',
+                    style: TextStyle(color: Colors.white, fontSize: 13.5, height: 1.5),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    '• Gönderilen Veriler: Yalnızca yazdığınız soru metni ve bağlam için aktif sohbetteki en fazla son 8 mesaj şifreli olarak Google Gemini API\'ye iletilir.\n'
+                    '• Gönderilmeyen Veriler: Adınız, e-postanız, konumunuz, cihaz kimliğiniz veya ibadet kayıtlarınız kesinlikle paylaşılmaz.\n'
+                    '• Saklama: Sohbetleriniz Solace Studio sunucularında veya cihazda kalıcı olarak saklanmaz; sohbet kapatıldığında silinir.\n'
+                    '• Kişisel veya hassas verilerinizi yazmayınız. İzninizi dilediğiniz an Ayarlar üzerinden iptal edebilirsiniz.',
+                    style: TextStyle(color: Colors.white.withValues(alpha: 0.88), fontSize: 12.2, height: 1.45),
+                  ),
+                  const SizedBox(height: 10),
+                  GestureDetector(
+                    onTap: () async {
+                      final uri = Uri.parse('https://smhisk2456-commits.github.io/beyan-app/privacy.html');
+                      await launchUrl(uri, mode: LaunchMode.externalApplication);
+                    },
+                    child: Text(
+                      'Gizlilik Politikasını İncele ↗',
+                      style: TextStyle(
+                        color: BeyanColors.tone(0xFFFFDF7A),
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        decoration: TextDecoration.underline,
+                        decorationColor: BeyanColors.tone(0xFFFFDF7A),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
             actions: [
               TextButton(

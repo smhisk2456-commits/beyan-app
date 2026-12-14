@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../core/services/app_review_service.dart';
 import '../../../core/localization/app_strings.dart';
 import '../../../core/localization/language_selector_sheet.dart';
@@ -22,6 +24,12 @@ import '../../monetization/providers/premium_provider.dart';
 import '../../monetization/screens/premium_paywall_sheet.dart';
 import '../../kaza/screens/kaza_tracker_screen.dart';
 import '../../prayer_guide/screens/interactive_prayer_guide_screen.dart';
+import '../../ai_assistant/services/ai_assistant_service.dart';
+
+final _aiConsentProvider = FutureProvider<bool>((ref) async {
+  final prefs = await SharedPreferences.getInstance();
+  return prefs.getBool('beyan_ai_consent_accepted') ?? false;
+});
 
 /// Lüks & Kapsamlı Ayarlar Ekranı (Settings Hub)
 class SettingsScreen extends ConsumerWidget {
@@ -377,6 +385,64 @@ class SettingsScreen extends ConsumerWidget {
                       text: strings.shareAppMessage,
                     ),
                   );
+                },
+              ),
+              _buildDivider(),
+              _buildTile(
+                icon: Icons.security_rounded,
+                iconColor: const Color(0xFF4DB6AC),
+                title: strings.language == AppLanguage.turkish
+                    ? 'Beyân AI Veri Paylaşım İzni'
+                    : 'Beyan AI Data Sharing Consent',
+                subtitle: (ref.watch(_aiConsentProvider).valueOrNull ?? false)
+                    ? (strings.language == AppLanguage.turkish
+                        ? 'Onaylı • Google Gemini API iznini geri almak için dokunun'
+                        : 'Granted • Tap to revoke Google Gemini API consent')
+                    : (strings.language == AppLanguage.turkish
+                        ? 'Kapalı • İlk soruda açık onay istenir'
+                        : 'Off • Explicit consent requested before first question'),
+                onTap: () async {
+                  HapticFeedback.lightImpact();
+                  final prefs = await SharedPreferences.getInstance();
+                  final current = prefs.getBool('beyan_ai_consent_accepted') ?? false;
+                  await prefs.setBool('beyan_ai_consent_accepted', !current);
+                  if (current) {
+                    ref.read(aiAssistantProvider.notifier).resetChat();
+                  }
+                  ref.invalidate(_aiConsentProvider);
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          !current
+                              ? (strings.language == AppLanguage.turkish
+                                  ? 'Beyân AI (Google Gemini) veri paylaşım izni açıldı.'
+                                  : 'Beyan AI (Google Gemini) consent enabled.')
+                              : (strings.language == AppLanguage.turkish
+                                  ? 'Beyân AI veri paylaşım izni geri alındı ve sohbet temizlendi.'
+                                  : 'Beyan AI consent revoked and chat cleared.'),
+                        ),
+                        backgroundColor: BeyanColors.tone(0xFF033E35),
+                        behavior: SnackBarBehavior.floating,
+                      ),
+                    );
+                  }
+                },
+              ),
+              _buildDivider(),
+              _buildTile(
+                icon: Icons.privacy_tip_outlined,
+                iconColor: BeyanColors.tone(0xFFFFDF7A),
+                title: strings.language == AppLanguage.turkish
+                    ? 'Gizlilik Politikası'
+                    : 'Privacy Policy',
+                subtitle: strings.language == AppLanguage.turkish
+                    ? 'Konum, Beyân AI (Google Gemini) ve veri gizliliği'
+                    : 'Location, Beyan AI (Google Gemini) & data privacy',
+                onTap: () async {
+                  HapticFeedback.lightImpact();
+                  final uri = Uri.parse('https://smhisk2456-commits.github.io/beyan-app/privacy.html');
+                  await launchUrl(uri, mode: LaunchMode.externalApplication);
                 },
               ),
               _buildDivider(),
