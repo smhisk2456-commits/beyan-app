@@ -146,7 +146,7 @@ class _CitySelectorSheetState extends State<CitySelectorSheet> {
                   }
                 }
                 await PrayerTimeService.instance.saveManualCity(null);
-                widget.ref.read(prayerTimesNotifierProvider.notifier).refresh();
+                await widget.ref.read(prayerTimesNotifierProvider.notifier).refresh();
                 if (context.mounted) BeyanNavigatorGuard.safePop(context);
               },
             ),
@@ -200,7 +200,7 @@ class _CitySelectorSheetState extends State<CitySelectorSheet> {
                   onTap: () async {
                     HapticFeedback.lightImpact();
                     await PrayerTimeService.instance.saveManualCity(city.name);
-                    widget.ref.read(prayerTimesNotifierProvider.notifier).refresh();
+                    await widget.ref.read(prayerTimesNotifierProvider.notifier).refresh();
                     if (context.mounted) BeyanNavigatorGuard.safePop(context);
                   },
                 );

@@ -578,11 +578,17 @@ class NotificationService {
     final isIOS = !kIsWeb && Platform.isIOS;
     final int daysToSchedule = isIOS ? (earlyReminder ? 4 : 6) : 7;
 
+    // Konumu döngü öncesinde tek seferde (donanım GPS'i bloklamadan) çöz
+    final resolvedLocation = await prayerService.getCachedOrFastLocation();
+
     for (int dayOffset = 0; dayOffset < daysToSchedule; dayOffset++) {
       // DST (Yaz/Kış Saati) kaymalarını önleyen takvim günü hesabı:
       final targetDate = DateTime(now.year, now.month, now.day + dayOffset);
       try {
-        final daily = await prayerService.calculatePrayerTimes(date: targetDate);
+        final daily = await prayerService.calculatePrayerTimes(
+          location: resolvedLocation,
+          date: targetDate,
+        );
         for (int i = 0; i < daily.prayers.length; i++) {
           final p = daily.prayers[i];
           final enabled = await isPrayerEnabled(p.name);

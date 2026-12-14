@@ -148,6 +148,8 @@ class PrayerTimesNotifier extends AsyncNotifier<DailyPrayerTimes> {
              (currentTimes.longitude - liveLoc.longitude).abs() > 0.05)) {
           final updatedTimes = await service.calculatePrayerTimes(location: liveLoc);
           state = AsyncData(updatedTimes);
+          unawaited(NotificationService.instance.scheduleUpcomingPrayers());
+          unawaited(WidgetService().updateAllWidgets());
         }
       }
     } catch (_) {}
@@ -170,16 +172,27 @@ class PrayerTimesNotifier extends AsyncNotifier<DailyPrayerTimes> {
     });
   }
 
-  /// Konumu yenileyerek vakitleri yeniden hesaplar.
+  /// Konumu yenileyerek vakitleri, bildirimleri ve tüm widget'ları eşzamanlı günceller.
   /// Önceki durumu koruyarak arayüzün iskelete düşüp titremesini önler.
   Future<void> refresh() async {
     state = const AsyncLoading<DailyPrayerTimes>().copyWithPrevious(state);
-    ref.invalidate(locationProvider); // build() yeni konumla zaten yeniden çalışacak
+    ref.invalidate(locationProvider);
     try {
-      await future; // Notifier'ın kendi yeniden kurulumunu bekle
-      NotificationService.instance.scheduleUpcomingPrayers();
-      WidgetService().updateAllWidgets();
-    } catch (_) {}
+      final service = ref.read(prayerTimeServiceProvider);
+      final location = await service.getCachedOrFastLocation();
+      final updatedTimes = await service.calculatePrayerTimes(location: location);
+      state = AsyncData(updatedTimes);
+      // Şehir/ilçe değişiminde kullanıcı uygulamayı hemen kapatsa bile
+      // bildirimler (15 dk erken + tam vakit) ve Kilit Ekranı widget çizelgesi anında güncellenir.
+      await Future.wait([
+        NotificationService.instance.scheduleUpcomingPrayers(),
+        WidgetService().updateAllWidgets(),
+      ]);
+    } catch (e, st) {
+      if (!state.hasValue) {
+        state = AsyncError(e, st);
+      }
+    }
   }
 }
 

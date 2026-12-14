@@ -1,5 +1,6 @@
 # Beyân – iOS Widget Extension target'ını Runner.xcodeproj'a ekler ve TestFlight imzalama ayarlarını yapılandırır.
 # Windows'ta Xcode olmadığı için bu betik GitHub Actions (macOS) üzerinde çalışır.
+require 'fileutils'
 require 'xcodeproj'
 
 PROJECT_PATH = File.expand_path('../ios/Runner.xcodeproj', __dir__)
@@ -113,5 +114,81 @@ widget.build_configurations.each do |config|
   s['LD_RUNPATH_SEARCH_PATHS']        = ['$(inherited)', '@executable_path/Frameworks', '@executable_path/../../Frameworks']
 end
 
+# 5. 8 Dil (.lproj) Desteğini Xcode Projesine ve Runner Paketine Ekle
+# (App Store Connect "Diller" bilgisinde 8 dilin tamamının görünmesi için zorunludur)
+supported_locales = {
+  'tr' => {
+    'CFBundleDisplayName' => 'Beyân',
+    'NSLocationWhenInUseUsageDescription' => 'Namaz vakitlerini ve kıble pusulasını doğru hesaplamak için konumunuza ihtiyaç duyulmaktadır.',
+    'NSLocationAlwaysAndWhenInUseUsageDescription' => 'Kilit ekranı widgetları ve namaz vakti güncellemeleri için konumunuza ihtiyaç duyulmaktadır.'
+  },
+  'en' => {
+    'CFBundleDisplayName' => 'Beyan',
+    'NSLocationWhenInUseUsageDescription' => 'Your location is needed to accurately calculate prayer times and Qibla direction.',
+    'NSLocationAlwaysAndWhenInUseUsageDescription' => 'Your location is needed to keep lock screen widgets and prayer time alerts accurate.'
+  },
+  'ar' => {
+    'CFBundleDisplayName' => 'بيان',
+    'NSLocationWhenInUseUsageDescription' => 'نحتاج إلى موقعك لحساب مواقيت الصلاة واتجاه القبلة بدقة.',
+    'NSLocationAlwaysAndWhenInUseUsageDescription' => 'نحتاج إلى موقعك لتحديث أدوات شاشة القفل ومواقيت الصلاة.'
+  },
+  'id' => {
+    'CFBundleDisplayName' => 'Beyan',
+    'NSLocationWhenInUseUsageDescription' => 'Lokasi Anda diperlukan untuk menghitung jadwal sholat dan arah kiblat secara akurat.',
+    'NSLocationAlwaysAndWhenInUseUsageDescription' => 'Lokasi Anda diperlukan untuk memperbarui widget layar kunci dan jadwal sholat.'
+  },
+  'fr' => {
+    'CFBundleDisplayName' => 'Beyan',
+    'NSLocationWhenInUseUsageDescription' => 'Votre position est nécessaire pour calculer avec précision les horaires de prière et la Qibla.',
+    'NSLocationAlwaysAndWhenInUseUsageDescription' => 'Votre position est nécessaire pour mettre à jour les widgets et horaires de prière.'
+  },
+  'de' => {
+    'CFBundleDisplayName' => 'Beyan',
+    'NSLocationWhenInUseUsageDescription' => 'Ihr Standort wird benötigt, um Gebetszeiten und die Qibla-Richtung genau zu berechnen.',
+    'NSLocationAlwaysAndWhenInUseUsageDescription' => 'Ihr Standort wird benötigt, um Sperrbildschirm-Widgets und Gebetszeiten zu aktualisieren.'
+  },
+  'ru' => {
+    'CFBundleDisplayName' => 'Beyan',
+    'NSLocationWhenInUseUsageDescription' => 'Ваше местоположение необходимо для точного расчета времени намаза и направления Киблы.',
+    'NSLocationAlwaysAndWhenInUseUsageDescription' => 'Ваше местоположение необходимо для обновления виджетов экрана блокировки.'
+  },
+  'ur' => {
+    'CFBundleDisplayName' => 'بیان',
+    'NSLocationWhenInUseUsageDescription' => 'نماز کے اوقات اور قبلہ کی سمت درست معلوم کرنے کے لیے آپ کا مقام درکار ہے۔',
+    'NSLocationAlwaysAndWhenInUseUsageDescription' => 'لاک اسکرین وجیٹس اور نماز کے اوقات کو اپ ڈیٹ رکھنے کے لیے آپ کا مقام درکار ہے۔'
+  }
+}
+
+known = project.root_object.known_regions || []
+supported_locales.keys.each do |code|
+  known << code unless known.include?(code)
+end
+project.root_object.known_regions = known
+
+runner_group = project.main_group.find_subpath('Runner', true)
+info_plist_variant = runner_group.children.find { |c| c.isa == 'PBXVariantGroup' && c.name == 'InfoPlist.strings' }
+unless info_plist_variant
+  info_plist_variant = runner_group.new_variant_group('InfoPlist.strings')
+end
+
+supported_locales.each do |code, entries|
+  lproj_dir = File.join('ios/Runner', "#{code}.lproj")
+  FileUtils.mkdir_p(lproj_dir)
+  strings_path = File.join(lproj_dir, 'InfoPlist.strings')
+  content = entries.map { |k, v| "\"#{k}\" = \"#{v}\";" }.join("\n") + "\n"
+  File.write(strings_path, content)
+
+  rel_path = "#{code}.lproj/InfoPlist.strings"
+  existing_ref = info_plist_variant.files.find { |f| f.path == rel_path || f.name == code }
+  unless existing_ref
+    file_ref = info_plist_variant.new_reference(rel_path)
+    file_ref.name = code
+  end
+end
+
+unless app_target.resources_build_phase.files_references.include?(info_plist_variant)
+  app_target.resources_build_phase.add_file_reference(info_plist_variant)
+end
+
 project.save
-puts "Xcode projesi basariyla guncellendi (Version: #{pubspec_version}+#{build_number}, Keychain Group: aktif, Runner AppGroup: #{runner_has_app_group}, Widget AppGroup: #{widget_has_app_group})."
+puts "Xcode projesi basariyla guncellendi (Version: #{pubspec_version}+#{build_number}, 8 Dil .lproj: aktif, Keychain Group: aktif, Runner AppGroup: #{runner_has_app_group}, Widget AppGroup: #{widget_has_app_group})."
