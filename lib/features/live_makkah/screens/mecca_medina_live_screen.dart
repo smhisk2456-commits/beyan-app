@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'dart:io';
 import 'package:islamic_app/core/theme/beyan_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -20,15 +22,17 @@ class _MeccaMedinaLiveScreenState extends ConsumerState<MeccaMedinaLiveScreen>
     with SingleTickerProviderStateMixin {
   late final TabController _tabController;
 
-  // Saudi Quran TV (Makkah): @SaudiQuranTv
-  // Saudi Sunnah TV (Madinah): @SaudiSunnahTv
-  static const String _makkahDefaultVideoId = 'eC4LfEVxvKg';
-  static const String _madinahDefaultVideoId = 'Rs7St51oDDc';
+  // Saudi Quran TV (Makkah): @SaudiQuranTv -> kalıcı kanal ID: UCos52azQNBgW63_9uDJoPDA
+  // Saudi Sunnah TV (Madinah): @SaudiSunnahTv -> kalıcı kanal ID: UCROKYPep-UuODNwyipe6JMw
+  static const String _makkahChannelId = 'UCos52azQNBgW63_9uDJoPDA';
+  static const String _madinahChannelId = 'UCROKYPep-UuODNwyipe6JMw';
+  static const String _makkahDefaultVideoId = 'IsJTAdC3-Jw';
+  static const String _madinahDefaultVideoId = '27cln-IxOGo';
   static const String _makkahHandle = '@SaudiQuranTv';
   static const String _madinahHandle = '@SaudiSunnahTv';
 
-  final String _makkahVideoId = _makkahDefaultVideoId;
-  final String _madinahVideoId = _madinahDefaultVideoId;
+  String _makkahVideoId = _makkahDefaultVideoId;
+  String _madinahVideoId = _madinahDefaultVideoId;
 
   late final WebViewController _makkahController;
   late final WebViewController _madinahController;
@@ -62,10 +66,38 @@ class _MeccaMedinaLiveScreenState extends ConsumerState<MeccaMedinaLiveScreen>
     _initControllers();
   }
 
-  /// Gömülü oynatıcı için uygulamaya ait geçerli bir HTTPS origin.
-  static const String _embedOrigin = 'https://beyan.app';
+  /// Gömülü oynatıcı için uygulamaya ait gerçek ve geçerli HTTPS origin.
+  static const String _embedOrigin = 'https://smhisk2456-commits.github.io';
 
-  // Gömülü oynatıcı hata verirse otomatik olarak mobil izleme sayfasına geçildi mi?
+  /// Resmi YouTube kanalının (/live) güncel canlı yayın video ID'sini dinamik olarak çözer.
+  /// Böylece yayın yeniden başlatılsa bile eski ID yüzünden asla hata vermez.
+  Future<String?> _resolveLiveVideoId(String handle) async {
+    HttpClient? client;
+    try {
+      client = HttpClient()..connectionTimeout = const Duration(seconds: 6);
+      final req = await client.getUrl(Uri.parse('https://www.youtube.com/$handle/live'));
+      req.headers.set(
+        HttpHeaders.userAgentHeader,
+        'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
+      );
+      req.headers.set(HttpHeaders.cookieHeader, 'CONSENT=YES+1');
+      final res = await req.close().timeout(const Duration(seconds: 6));
+      if (res.statusCode == 200) {
+        final body = await res.transform(utf8.decoder).join().timeout(const Duration(seconds: 6));
+        final match = RegExp(r'"videoId":"([a-zA-Z0-9_-]{11})"').firstMatch(body);
+        if (match != null) {
+          return match.group(1);
+        }
+      }
+    } catch (e) {
+      debugPrint('Live videoId çözümleme uyarısı ($handle): $e');
+    } finally {
+      client?.close(force: true);
+    }
+    return null;
+  }
+
+  // Gömülü oynatıcı hata verirse otomatik olarak kalıcı kanal canlı yayınına geçildi mi?
   bool _makkahFallbackUsed = false;
   bool _madinahFallbackUsed = false;
 
@@ -130,11 +162,10 @@ class _MeccaMedinaLiveScreenState extends ConsumerState<MeccaMedinaLiveScreen>
       () {
         if (!_makkahFallbackUsed && mounted) {
           _makkahFallbackUsed = true;
-          _loadWatchPage(_makkahController, _makkahVideoId);
+          _loadChannelLiveEmbed(_makkahController, _makkahChannelId);
         }
       },
     );
-    _loadStream(_makkahController, _makkahVideoId);
 
     _madinahController = _createController(
       'Madinah',
@@ -144,10 +175,27 @@ class _MeccaMedinaLiveScreenState extends ConsumerState<MeccaMedinaLiveScreen>
       () {
         if (!_madinahFallbackUsed && mounted) {
           _madinahFallbackUsed = true;
-          _loadWatchPage(_madinahController, _madinahVideoId);
+          _loadChannelLiveEmbed(_madinahController, _madinahChannelId);
         }
       },
     );
+
+    _resolveAndLoadBoth();
+  }
+
+  Future<void> _resolveAndLoadBoth() async {
+    final results = await Future.wait([
+      _resolveLiveVideoId(_makkahHandle),
+      _resolveLiveVideoId(_madinahHandle),
+    ]);
+    if (!mounted) return;
+    if (results[0] != null && results[0]!.isNotEmpty) {
+      _makkahVideoId = results[0]!;
+    }
+    if (results[1] != null && results[1]!.isNotEmpty) {
+      _madinahVideoId = results[1]!;
+    }
+    _loadStream(_makkahController, _makkahVideoId);
     _loadStream(_madinahController, _madinahVideoId);
   }
 
@@ -205,10 +253,18 @@ class _MeccaMedinaLiveScreenState extends ConsumerState<MeccaMedinaLiveScreen>
     controller.loadHtmlString(html, baseUrl: _embedOrigin);
   }
 
-  /// Yedek mod: YouTube resmi gömülü oynatıcısını doğrudan yükler.
-  void _loadWatchPage(WebViewController controller, String videoId) {
+  /// Yedek mod 1: YouTube kalıcı kanal canlı yayın embed adresi (video ID değişse bile çalışır).
+  void _loadChannelLiveEmbed(WebViewController controller, String channelId) {
     controller.loadRequest(
-      Uri.parse('https://www.youtube-nocookie.com/embed/$videoId?autoplay=1&playsinline=1&rel=0'),
+      Uri.parse('https://www.youtube.com/embed/live_stream?channel=$channelId&autoplay=1&playsinline=1&rel=0'),
+      headers: const {'Referer': _embedOrigin},
+    );
+  }
+
+  /// Yedek mod 2: Doğrudan YouTube mobil canlı yayın sayfası.
+  void _loadMobileLivePage(WebViewController controller, String handle) {
+    controller.loadRequest(
+      Uri.parse('https://m.youtube.com/$handle/live'),
     );
   }
 
@@ -217,26 +273,34 @@ class _MeccaMedinaLiveScreenState extends ConsumerState<MeccaMedinaLiveScreen>
     if (_tabController.index == 0) {
       setState(() => _isMakkahLoading = true);
       _makkahFallbackUsed = false;
-      _loadStream(_makkahController, _makkahVideoId);
+      _resolveLiveVideoId(_makkahHandle).then((vid) {
+        if (!mounted) return;
+        if (vid != null && vid.isNotEmpty) _makkahVideoId = vid;
+        _loadStream(_makkahController, _makkahVideoId);
+      });
     } else {
       setState(() => _isMadinahLoading = true);
       _madinahFallbackUsed = false;
-      _loadStream(_madinahController, _madinahVideoId);
+      _resolveLiveVideoId(_madinahHandle).then((vid) {
+        if (!mounted) return;
+        if (vid != null && vid.isNotEmpty) _madinahVideoId = vid;
+        _loadStream(_madinahController, _madinahVideoId);
+      });
     }
   }
 
   /// "Doğrudan" modu: gömülü oynatıcıyı atlayıp canlı yayını uygulama içinde
-  /// YouTube mobil izleme sayfasından oynatır.
+  /// YouTube mobil canlı yayın sayfasından oynatır.
   void _loadDirectStream() {
     HapticFeedback.lightImpact();
     if (_tabController.index == 0) {
       setState(() => _isMakkahLoading = true);
       _makkahFallbackUsed = true;
-      _loadWatchPage(_makkahController, _makkahVideoId);
+      _loadMobileLivePage(_makkahController, _makkahHandle);
     } else {
       setState(() => _isMadinahLoading = true);
       _madinahFallbackUsed = true;
-      _loadWatchPage(_madinahController, _madinahVideoId);
+      _loadMobileLivePage(_madinahController, _madinahHandle);
     }
   }
 
