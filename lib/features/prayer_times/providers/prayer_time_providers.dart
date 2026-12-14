@@ -4,6 +4,7 @@ import 'package:geolocator/geolocator.dart';
 import '../../../core/localization/app_strings.dart';
 import '../../notifications/services/notification_service.dart';
 import '../../widget_service/widget_service.dart';
+import '../../widget_service/services/live_activity_service.dart';
 import '../models/prayer_time_model.dart';
 import '../services/prayer_time_service.dart';
 
@@ -187,6 +188,10 @@ class PrayerTimesNotifier extends AsyncNotifier<DailyPrayerTimes> {
       await Future.wait([
         NotificationService.instance.scheduleUpcomingPrayers(),
         WidgetService().updateAllWidgets(),
+        LiveActivityService().syncLiveActivity(
+          dailyPrayerTimes: updatedTimes,
+          cityName: location.cityName,
+        ),
       ]);
     } catch (e, st) {
       if (!state.hasValue) {

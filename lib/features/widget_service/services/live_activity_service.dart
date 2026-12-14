@@ -84,7 +84,7 @@ class LiveActivityService {
       final langCode = prefs.getString('selected_app_language') ?? 'tr';
 
       final prayerService = PrayerTimeService();
-      final location = await prayerService.getCurrentLocation();
+      final location = await prayerService.getCachedOrFastLocation();
       final resolvedCity = cityName ?? location.cityName;
 
       final daily = dailyPrayerTimes ?? await prayerService.calculatePrayerTimes(location: location);

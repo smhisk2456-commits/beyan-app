@@ -140,7 +140,7 @@ class _CalculationMethodSheetState extends State<CalculationMethodSheet> {
                   HapticFeedback.lightImpact();
                   await PrayerTimeService.instance.saveCalculationMethod(method);
                   setState(() => _currentMethod = method);
-                  widget.ref.read(prayerTimesNotifierProvider.notifier).refresh();
+                  await widget.ref.read(prayerTimesNotifierProvider.notifier).refresh();
                   if (context.mounted) BeyanNavigatorGuard.safePop(context);
                 },
               );
