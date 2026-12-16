@@ -39,6 +39,7 @@ class NotificationService {
   // SharedPreferences Keys (Ezan & Vakit)
   static const String keyMasterEnabled = 'beyan_notif_master';
   static const String keyEarlyReminder = 'beyan_notif_early_15';
+  static const String keyEarlyReminderMinutes = 'beyan_notif_early_minutes';
   static const String keySoundEnabled = 'beyan_notif_sound';
   static const String keyAdhanMakam = 'beyan_adhan_makam';
   static const String _keyPrefixPrayer = 'beyan_notif_prayer_';
@@ -342,6 +343,19 @@ class NotificationService {
     await scheduleUpcomingPrayers();
   }
 
+  /// Vakit öncesi erken uyarı dakikasını döner (varsayılan: 15 dk; 5/15/30/45/60 desteklenir).
+  Future<int> getEarlyReminderMinutes() async {
+    final prefs = await SharedPreferences.getInstance();
+    final mins = prefs.getInt(keyEarlyReminderMinutes) ?? 15;
+    return mins.clamp(5, 60);
+  }
+
+  Future<void> setEarlyReminderMinutes(int minutes) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(keyEarlyReminderMinutes, minutes.clamp(5, 60));
+    await scheduleUpcomingPrayers();
+  }
+
   Future<bool> isPrayerEnabled(PrayerName prayer) async {
     final prefs = await SharedPreferences.getInstance();
     // Güneş varsayılan kapalı, diğer vakitler varsayılan açık
@@ -508,26 +522,26 @@ class NotificationService {
     }
   }
 
-  String _getPrayerApproachingBody(PrayerName prayer, String timeStr, String langCode) {
+  String _getPrayerApproachingBody(PrayerName prayer, String timeStr, String langCode, int minutes) {
     final pName = prayer.localizedName(langCode);
     switch (langCode) {
       case 'en':
-        return '15 minutes left until $pName prayer ($timeStr).';
+        return '$minutes minutes left until $pName prayer ($timeStr).';
       case 'ar':
-        return 'بقي 15 دقيقة على صلاة $pName ($timeStr).';
+        return 'بقي $minutes دقيقة على صلاة $pName ($timeStr).';
       case 'id':
-        return '15 menit lagi menuju waktu sholat $pName ($timeStr).';
+        return '$minutes menit lagi menuju waktu sholat $pName ($timeStr).';
       case 'fr':
-        return 'Il reste 15 minutes avant la prière de $pName ($timeStr).';
+        return 'Il reste $minutes minutes avant la prière de $pName ($timeStr).';
       case 'ur':
-        return 'نماز $pName میں ۱۵ منٹ باقی ہیں ($timeStr)۔';
+        return 'نماز $pName میں $minutes منٹ باقی ہیں ($timeStr)۔';
       case 'de':
-        return 'Noch 15 Minuten bis zum $pName-Gebet ($timeStr).';
+        return 'Noch $minutes Minuten bis zum $pName-Gebet ($timeStr).';
       case 'ru':
-        return 'До намаза $pName осталось 15 минут ($timeStr).';
+        return 'До намаза $pName осталось $minutes минут ($timeStr).';
       case 'tr':
       default:
-        return '$pName vaktine 15 dakika kaldı ($timeStr).';
+        return '$pName vaktine $minutes dakika kaldı ($timeStr).';
     }
   }
 
@@ -560,6 +574,7 @@ class NotificationService {
     }
 
     final earlyReminder = await isEarlyReminderEnabled();
+    final earlyMinutes = await getEarlyReminderMinutes();
     final currentMakam = await getSelectedMakam();
     final prayerService = PrayerTimeService();
     final now = DateTime.now();
@@ -663,9 +678,9 @@ class NotificationService {
             );
           }
 
-          // 2. 15 dakika kala erken uyarı bildirimi
+          // 2. Seçilen dakika kala erken uyarı bildirimi (5 / 15 / 30 / 45 / 60 dk)
           if (earlyReminder) {
-            final reminderTime = p.time.subtract(const Duration(minutes: 15));
+            final reminderTime = p.time.subtract(Duration(minutes: earlyMinutes));
             if (reminderTime.isAfter(now)) {
               final reminderId = 2000 + (dayOffset * 10) + i;
               final reminderTz = tz.TZDateTime.from(reminderTime, tz.local);
@@ -674,7 +689,7 @@ class NotificationService {
               await _notifications.zonedSchedule(
                 id: reminderId,
                 title: _getPrayerApproachingTitle(p.name, langCode),
-                body: _getPrayerApproachingBody(p.name, timeStr, langCode),
+                body: _getPrayerApproachingBody(p.name, timeStr, langCode, earlyMinutes),
                 scheduledDate: reminderTz,
                 payload: 'early_${p.name.name}',
                 notificationDetails: const NotificationDetails(

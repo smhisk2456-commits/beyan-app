@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:home_widget/home_widget.dart';
 import '../../../main.dart';
+import '../../onboarding/screens/onboarding_setup_screen.dart';
 
 /// Lüks İslami Animasyonlu Açılış (Splash) Ekranı.
 /// Yenilenen HD Beyân logosu, altın parıltı aurası ve Besmele-i Şerif içerir.
@@ -116,15 +117,19 @@ class _SplashScreenState extends State<SplashScreen>
     });
   }
 
-  void _navigateToHome() {
+  Future<void> _navigateToHome() async {
     if (_navigated || !mounted) return;
     _navigated = true;
+
+    final showOnboarding = await OnboardingSetupScreen.shouldShow();
+    if (!mounted) return;
+    final Widget destination =
+        showOnboarding ? const OnboardingSetupScreen() : const MainNavigation();
 
     Navigator.pushReplacement(
       context,
       PageRouteBuilder(
-        pageBuilder: (context, animation, secondaryAnimation) =>
-            const MainNavigation(),
+        pageBuilder: (context, animation, secondaryAnimation) => destination,
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
           return FadeTransition(
             opacity: CurvedAnimation(

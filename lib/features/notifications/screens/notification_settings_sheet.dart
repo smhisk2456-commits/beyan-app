@@ -44,6 +44,7 @@ class _NotificationSettingsSheetState extends ConsumerState<NotificationSettings
   bool _hasPermission = true;
   bool _masterEnabled = true;
   bool _earlyReminder = true;
+  int _earlyMinutes = 15;
   AdhanMakam _currentMakam = AdhanMakam.istanbul;
   final Map<PrayerName, bool> _prayerStates = {};
 
@@ -91,6 +92,7 @@ class _NotificationSettingsSheetState extends ConsumerState<NotificationSettings
   Future<void> _loadSettings() async {
     final master = await _service.isMasterEnabled();
     final early = await _service.isEarlyReminderEnabled();
+    final earlyMins = await _service.getEarlyReminderMinutes();
     final makam = await _service.getSelectedMakam();
     final hasPerm = await _service.hasPermission();
     final verseEnabled = await _service.isVerseNotifEnabled();
@@ -107,6 +109,7 @@ class _NotificationSettingsSheetState extends ConsumerState<NotificationSettings
         _hasPermission = hasPerm;
         _masterEnabled = master;
         _earlyReminder = early;
+        _earlyMinutes = earlyMins;
         _currentMakam = makam;
         _verseEnabled = verseEnabled;
         _verseHour = verseHour;
@@ -690,12 +693,12 @@ class _NotificationSettingsSheetState extends ConsumerState<NotificationSettings
 
                   const SizedBox(height: 14),
 
-                  // ── 15 Dakika Önce Hatırlat Kartı ────────────────
+                  // ── Vakit Öncesi Erken Hatırlatma Kartı (5 / 15 / 30 / 45 / 60 dk) ──
                   AnimatedOpacity(
                     duration: const Duration(milliseconds: 200),
                     opacity: _masterEnabled ? 1.0 : 0.4,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                       decoration: BoxDecoration(
                         color: isDark ? BeyanColors.tone(0xFF0D2823) : Colors.grey.shade50,
                         borderRadius: BorderRadius.circular(14),
@@ -703,42 +706,95 @@ class _NotificationSettingsSheetState extends ConsumerState<NotificationSettings
                           color: isDark ? BeyanColors.tone(0xFF133B34) : Colors.grey.shade200,
                         ),
                       ),
-                      child: Row(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Icon(
-                            Icons.timer_outlined,
-                            color: BeyanColors.tone(0xFFD4AF37),
-                            size: 20,
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.timer_outlined,
+                                color: BeyanColors.tone(0xFFD4AF37),
+                                size: 20,
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      strings.language == AppLanguage.turkish
+                                          ? 'Vakit Öncesi Erken Uyarı ($_earlyMinutes dk)'
+                                          : 'Pre-Prayer Reminder (${_earlyMinutes}m)',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 13,
+                                        color: isDark ? Colors.white : Colors.black87,
+                                      ),
+                                    ),
+                                    Text(
+                                      strings.language == AppLanguage.turkish
+                                          ? 'Vakit girmeden kaç dakika önce hatırlatılacağını seçin'
+                                          : 'Choose how many minutes before prayer to be notified',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        color: isDark ? Colors.white54 : AppColors.textSecondary,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Switch.adaptive(
+                                value: _earlyReminder && _masterEnabled,
+                                activeThumbColor: BeyanColors.tone(0xFFFFDF7A),
+                                activeTrackColor: BeyanColors.tone(0xFFD4AF37),
+                                onChanged: _masterEnabled ? _toggleEarly : null,
+                              ),
+                            ],
                           ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  strings.earlyReminderTitle,
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 13,
-                                    color: isDark ? Colors.white : Colors.black87,
+                          if (_earlyReminder && _masterEnabled) ...[
+                            const SizedBox(height: 10),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: const [5, 15, 30, 45, 60].map((mins) {
+                                final selected = _earlyMinutes == mins;
+                                return GestureDetector(
+                                  onTap: () async {
+                                    HapticFeedback.selectionClick();
+                                    setState(() => _earlyMinutes = mins);
+                                    await _service.setEarlyReminderMinutes(mins);
+                                  },
+                                  child: AnimatedContainer(
+                                    duration: const Duration(milliseconds: 180),
+                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                    decoration: BoxDecoration(
+                                      color: selected
+                                          ? BeyanColors.tone(0xFFD4AF37)
+                                          : BeyanColors.tone(0xFF061E19),
+                                      borderRadius: BorderRadius.circular(20),
+                                      border: Border.all(
+                                        color: selected
+                                            ? BeyanColors.tone(0xFFFFDF7A)
+                                            : BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.3),
+                                      ),
+                                    ),
+                                    child: Text(
+                                      strings.language == AppLanguage.turkish
+                                          ? '$mins dk'
+                                          : '${mins}m',
+                                      style: TextStyle(
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: selected
+                                            ? BeyanColors.tone(0xFF02201B)
+                                            : Colors.white70,
+                                      ),
+                                    ),
                                   ),
-                                ),
-                                Text(
-                                  strings.earlyReminderDesc,
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    color: isDark ? Colors.white54 : AppColors.textSecondary,
-                                  ),
-                                ),
-                              ],
+                                );
+                              }).toList(),
                             ),
-                          ),
-                          Switch.adaptive(
-                            value: _earlyReminder && _masterEnabled,
-                            activeThumbColor: BeyanColors.tone(0xFFFFDF7A),
-                            activeTrackColor: BeyanColors.tone(0xFFD4AF37),
-                            onChanged: _masterEnabled ? _toggleEarly : null,
-                          ),
+                          ],
                         ],
                       ),
                     ),
