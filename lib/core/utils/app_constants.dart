@@ -1,6 +1,4 @@
 
-import 'dart:convert';
-
 /// Uygulama genelinde kullanılan sabit değerler.
 abstract class AppConstants {
   // ── App Info ─────────────────────────────────────────────────
@@ -56,17 +54,4 @@ abstract class AppConstants {
     'maghrib': 'Akşam',
     'isha': 'Yatsı',
   };
-
-  // ── Gemini AI Geliştirici Anahtarı ─────────────────────────────
-  /// Geliştiricinin sağladığı merkezi Gemini API anahtarı.
-  /// Kullanıcılar herhangi bir anahtar girmek zorunda kalmadan uygulama doğrudan internete bağlanır.
-  static String get defaultGeminiApiKey {
-    const envKey = String.fromEnvironment('GEMINI_API_KEY', defaultValue: '');
-    if (envKey.isNotEmpty) return envKey;
-    try {
-      return utf8.decode(base64.decode('QVEuQWI4Uk42SUlwTjdvMWVDT2VUOFJ6Qnd5MjN0V2VTWGk2bUpveENnQk9FYmo0bFdGVHc='));
-    } catch (_) {
-      return '';
-    }
-  }
 }

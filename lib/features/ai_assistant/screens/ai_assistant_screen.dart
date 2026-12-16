@@ -3,13 +3,9 @@ import 'package:islamic_app/core/theme/beyan_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/theme_provider.dart';
 import '../../monetization/providers/premium_provider.dart';
-import '../../monetization/screens/premium_paywall_sheet.dart';
-import '../../monetization/services/ad_service.dart';
 import '../models/ai_message.dart';
 import '../services/ai_assistant_service.dart';
 
@@ -31,9 +27,6 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final isPremium = ref.read(premiumProvider).isPremium;
       ref.read(aiAssistantProvider.notifier).refreshQuota(isPremium);
-      if (!isPremium) {
-        AdService.instance.loadRewardedInterstitialAd();
-      }
     });
   }
 
@@ -61,26 +54,7 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
     final text = presetText ?? _controller.text;
     if (text.trim().isEmpty) return;
 
-    // Apple İnceleme Kılavuzu 5.1.2: Kullanıcı verisi üçüncü taraf yapay zekaya (Google Gemini) gitmeden önce açık onay al
-    final prefs = await SharedPreferences.getInstance();
-    final hasAccepted = prefs.getBool('beyan_ai_consent_accepted') ?? false;
-    if (!hasAccepted) {
-      if (!mounted) return;
-      final accepted = await _showAiConsentDialog();
-      if (!accepted) return;
-      await prefs.setBool('beyan_ai_consent_accepted', true);
-    }
-
     final isPremium = ref.read(premiumProvider).isPremium;
-    final canAsk = await ref.read(aiAssistantProvider.notifier).canAskQuestion(isPremium);
-
-    if (!canAsk && !isPremium) {
-      HapticFeedback.heavyImpact();
-      if (mounted) {
-        _showQuotaExceededDialog();
-      }
-      return;
-    }
 
     if (presetText == null) {
       _controller.clear();
@@ -94,228 +68,7 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
 
     if (success) {
       _scrollToBottom();
-    } else {
-      final error = ref.read(aiAssistantProvider).errorMessage;
-      if (error != null && mounted) {
-        _showQuotaExceededDialog();
-      }
     }
-  }
-
-  Future<bool> _showAiConsentDialog() async {
-    return await showDialog<bool>(
-          context: context,
-          barrierDismissible: false,
-          builder: (ctx) => AlertDialog(
-            backgroundColor: BeyanColors.tone(0xFF022B24),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(24),
-              side: BorderSide(color: BeyanColors.tone(0xFFFFDF7A), width: 1.2),
-            ),
-            title: Row(
-              children: [
-                Icon(Icons.security_rounded, color: BeyanColors.tone(0xFFFFDF7A), size: 24),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    'Beyân AI & Gizlilik Bildirimi',
-                    style: TextStyle(
-                      color: BeyanColors.tone(0xFFFFDF7A),
-                      fontSize: 17,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            content: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Beyân AI Manevi Rehber & Tefsir Asistanı, sorularınızı yanıtlamak için üçüncü taraf yapay zekâ servisi olan Google Gemini API (Google LLC) altyapısını kullanır.',
-                    style: TextStyle(color: Colors.white, fontSize: 13.5, height: 1.5),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    '• Gönderilen Veriler: Yalnızca yazdığınız soru metni ve bağlam için aktif sohbetteki en fazla son 8 mesaj şifreli olarak Google Gemini API\'ye iletilir.\n'
-                    '• Gönderilmeyen Veriler: Adınız, e-postanız, konumunuz, cihaz kimliğiniz veya ibadet kayıtlarınız kesinlikle paylaşılmaz.\n'
-                    '• Saklama: Sohbetleriniz Solace Studio sunucularında veya cihazda kalıcı olarak saklanmaz; sohbet kapatıldığında silinir.\n'
-                    '• Kişisel veya hassas verilerinizi yazmayınız. İzninizi dilediğiniz an Ayarlar üzerinden iptal edebilirsiniz.',
-                    style: TextStyle(color: Colors.white.withValues(alpha: 0.88), fontSize: 12.2, height: 1.45),
-                  ),
-                  const SizedBox(height: 10),
-                  GestureDetector(
-                    onTap: () async {
-                      final uri = Uri.parse('https://smhisk2456-commits.github.io/beyan-app/privacy.html');
-                      await launchUrl(uri, mode: LaunchMode.externalApplication);
-                    },
-                    child: Text(
-                      'Gizlilik Politikasını İncele ↗',
-                      style: TextStyle(
-                        color: BeyanColors.tone(0xFFFFDF7A),
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
-                        decoration: TextDecoration.underline,
-                        decorationColor: BeyanColors.tone(0xFFFFDF7A),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => BeyanNavigatorGuard.safePop(ctx, false),
-                child: const Text('Vazgeç', style: TextStyle(color: Colors.white60)),
-              ),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: BeyanColors.tone(0xFFFFDF7A),
-                  foregroundColor: const Color(0xFF012E2B),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                ),
-                onPressed: () => BeyanNavigatorGuard.safePop(ctx, true),
-                child: const Text('Anladım ve Kabul Ediyorum', style: TextStyle(fontWeight: FontWeight.bold)),
-              ),
-            ],
-          ),
-        ) ??
-        false;
-  }
-
-  Future<void> _watchRewardedAdForBonusQuestions() async {
-    final adService = AdService.instance;
-    if (!adService.isRewardedInterstitialLoaded) {
-      adService.loadRewardedInterstitialAd();
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Kısa video hazırlanıyor, lütfen 2-3 saniye sonra tekrar dokunun...'),
-            duration: Duration(seconds: 2),
-          ),
-        );
-      }
-      return;
-    }
-
-    final success = await adService.showRewardedInterstitialAd(
-      onUserEarnedReward: () async {
-        await ref.read(aiAssistantProvider.notifier).grantBonusQuestions(1);
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Tebrikler! +1 Soru Hakkı tanımlandı. 🎉'),
-              backgroundColor: Color(0xFF0F5A47),
-              duration: Duration(seconds: 3),
-            ),
-          );
-        }
-      },
-    );
-
-    if (!success && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Reklam yüklenemedi. Lütfen internet bağlantınızı kontrol edin.'),
-          duration: Duration(seconds: 2),
-        ),
-      );
-    }
-  }
-
-  void _showQuotaExceededDialog() {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: BeyanColors.tone(0xFF022B24),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-          side: BorderSide(color: BeyanColors.tone(0xFFFFDF7A), width: 1.2),
-        ),
-        title: Row(
-          children: [
-            Icon(Icons.auto_awesome_rounded, color: BeyanColors.tone(0xFFFFDF7A), size: 28),
-            const SizedBox(width: 8),
-            Text(
-              'Yapay Zekâ Asistanı',
-              style: TextStyle(color: BeyanColors.tone(0xFFFFDF7A), fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-          ],
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              '3 günde bir yenilenen 3 ücretsiz soru hakkınız tamamlandı. Kısa bir video izleyerek anında +1 soru hakkı kazanabilir veya sınırsız soru sormak için Beyân Pro\'ya geçebilirsiniz.',
-              style: TextStyle(color: Colors.white, fontSize: 14, height: 1.5),
-            ),
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: BeyanColors.tone(0xFF0F5A47).withValues(alpha: 0.3),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.3)),
-              ),
-              child: Row(
-                children: [
-                  Icon(Icons.workspace_premium_rounded, color: BeyanColors.tone(0xFFFFDF7A), size: 20),
-                  const SizedBox(width: 8),
-                  const Expanded(
-                    child: Text(
-                      'Beyân Pro ile sınırsız soru-cevap ve tamamen reklamsız huzurlu deneyim.',
-                      style: TextStyle(color: Colors.white70, fontSize: 11),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => BeyanNavigatorGuard.safePop(ctx),
-            child: const Text('Kapat', style: TextStyle(color: Colors.white60)),
-          ),
-          OutlinedButton.icon(
-            style: OutlinedButton.styleFrom(
-              foregroundColor: BeyanColors.tone(0xFFFFDF7A),
-              side: BorderSide(color: BeyanColors.tone(0xFFFFDF7A), width: 1.2),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-            ),
-            onPressed: () {
-              BeyanNavigatorGuard.safePop(ctx);
-              _watchRewardedAdForBonusQuestions();
-            },
-            icon: const Icon(Icons.play_circle_outline_rounded, size: 18),
-            label: const Text(
-              '+1 Soru Kazan 🎬',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
-            ),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: BeyanColors.tone(0xFFFFDF7A),
-              foregroundColor: BeyanColors.tone(0xFF01201B),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            ),
-            onPressed: () {
-              BeyanNavigatorGuard.safePop(ctx);
-              PremiumPaywallSheet.show(context);
-            },
-            child: const Text(
-              'Pro\'ya Geç 👑',
-              style: TextStyle(fontWeight: FontWeight.bold),
-            ),
-          ),
-        ],
-      ),
-    );
   }
 
   @override
@@ -352,7 +105,7 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'Beyân AI',
+                  'Beyân Rehber',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -368,7 +121,7 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
                     borderRadius: BorderRadius.circular(5),
                   ),
                   child: Text(
-                    'İslami Rehber',
+                    'Çevrimdışı İlmihal',
                     style: TextStyle(
                       fontSize: 9,
                       fontWeight: FontWeight.bold,
@@ -551,7 +304,7 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Text(
-                'Ben Beyân İslami Yapay Zekâ rehberinizim. Kur\'an, Sünnet ve muteber ilmi kaynaklar ışığında manevi sorularınızı yanıtlayabilirim.',
+                'Tamamen cihazınızda (çevrimdışı) çalışan Beyân İlmihal Rehberi. Kur\'an, Sünnet ve muteber kaynaklar ışığında temel dini sorularınızı anında yanıtlar; veriniz hiçbir sunucuya gönderilmez.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 13.5,
@@ -658,112 +411,25 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
     bool isPremium,
     int remaining,
   ) {
-    if (isPremium) {
-      return Container(
-        margin: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(
-          color: BeyanColors.tone(0xFF032B24),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.35)),
-        ),
-        child: Row(
-          children: [
-            Icon(Icons.workspace_premium_rounded, color: BeyanColors.tone(0xFFFFDF7A), size: 18),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                'Beyân Pro: Sınırsız Soru & Tefsir Asistanı',
-                style: TextStyle(
-                  color: BeyanColors.tone(0xFFFFDF7A),
-                  fontWeight: FontWeight.bold,
-                  fontSize: 12,
-                ),
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 4),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
-        color: BeyanColors.tone(0xFF01201B),
+        color: BeyanColors.tone(0xFF032B24),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+        border: Border.all(color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.3)),
       ),
-      child: Row(
+      child: const Row(
         children: [
-          Icon(Icons.auto_awesome_rounded, color: BeyanColors.tone(0xFFFFDF7A), size: 16),
-          const SizedBox(width: 8),
+          Icon(Icons.verified_user_rounded, color: Color(0xFF4DB6AC), size: 17),
+          SizedBox(width: 8),
           Expanded(
             child: Text(
-              remaining <= 3 ? 'Kalan Soru: $remaining / 3' : 'Kalan Soru: $remaining',
-              style: const TextStyle(
+              'Çevrimdışı İlmihal • Sınırsız & %100 Cihaz İçi',
+              style: TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.w600,
-                fontSize: 12,
-              ),
-            ),
-          ),
-          InkWell(
-            onTap: _watchRewardedAdForBonusQuestions,
-            borderRadius: BorderRadius.circular(8),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
-              decoration: BoxDecoration(
-                color: BeyanColors.tone(0xFF0F5A47),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.4),
-                  width: 0.8,
-                ),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.play_circle_fill_rounded, size: 12, color: BeyanColors.tone(0xFFFFDF7A)),
-                  const SizedBox(width: 3),
-                  Text(
-                    '+1 Soru 🎬',
-                    style: TextStyle(
-                      color: BeyanColors.tone(0xFFFFDF7A),
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(width: 6),
-          InkWell(
-            onTap: () => PremiumPaywallSheet.show(context),
-            borderRadius: BorderRadius.circular(8),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [BeyanColors.tone(0xFFFFDF7A), BeyanColors.tone(0xFFD4AF37)],
-                ),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.workspace_premium_rounded, size: 12, color: BeyanColors.tone(0xFF01201D)),
-                  const SizedBox(width: 3),
-                  Text(
-                    'Sınırsız Yap 👑',
-                    style: TextStyle(
-                      color: BeyanColors.tone(0xFF01201D),
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
+                fontSize: 11.5,
               ),
             ),
           ),
@@ -825,7 +491,7 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
               ),
               const SizedBox(height: 14),
               const Text(
-                'Beyân AI, tüm sorularınıza Ehl-i Sünnet vel-Cemaat istikametinde ve şu muteber kaynaklar referans alınarak cevap verir:',
+                'Beyân Çevrimdışı İlmihal Rehberi, sorularınıza Ehl-i Sünnet vel-Cemaat istikametinde ve şu muteber kaynaklar referans alınarak cihaz içi yanıt verir:',
                 style: TextStyle(color: Colors.white70, fontSize: 13, height: 1.45),
               ),
               const SizedBox(height: 14),
@@ -955,7 +621,7 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  'Beyân AI',
+                  'Beyân Rehber',
                   style: TextStyle(
                     color: isDark ? BeyanColors.tone(0xFFFFDF7A) : BeyanColors.tone(0xFF8A6B1A),
                     fontSize: 13,

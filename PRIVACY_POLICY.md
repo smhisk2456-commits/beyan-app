@@ -1,6 +1,6 @@
 # Beyân – Gizlilik Politikası (Privacy Policy)
 
-**Son Güncelleme:** 15 Aralık 2026  
+**Son Güncelleme:** 17 Aralık 2026  
 **Geliştirici:** Solace Studio  
 **İletişim:** smhisk2456@gmail.com  
 
@@ -23,18 +23,13 @@ Solace Studio ("biz", "tarafımız") olarak **Beyân: Namaz Vakitleri & Ezan** u
 
 ---
 
-### 2. Beyân AI (Üçüncü Taraf Yapay Zekâ – Google Gemini API)
+### 2. Beyân Rehber (Çevrimdışı İlmihal & Manevi Rehber)
 
-Beyân içerisinde isteğe bağlı olarak sunulan **Beyân AI Manevi Rehber & Tefsir Asistanı**, sorduğunuz dini ve fıkhi soruları yanıtlamak için **Google LLC** tarafından sağlanan **Google Gemini API** altyapısını kullanır.
+Beyân içerisinde sunulan **Beyân Rehber (Çevrimdışı İlmihal)** özelliği tamamen **cihaz üzerinde (çevrimdışı)** çalışır.
 
-* **Hangi Veriler Gönderilir?** Yalnızca sohbet ekranına yazdığınız soru metni ve konuşma bağlamının korunması amacıyla aktif sohbet oturumundaki **en fazla son 8 mesaj** HTTPS üzerinden şifreli olarak Google Gemini API'ye iletilir.
-* **Hangi Veriler Gönderilmez?** Adınız, e-posta adresiniz, Apple Kimliğiniz, cihaz kimliğiniz, konum (GPS) bilgileriniz veya cihaz içi ibadet/kaza kayıtlarınız yapay zekâ servisine **kesinlikle gönderilmez**.
-* **Saklama ve Muhafaza:**
-  * Solace Studio olarak Beyân AI sohbetlerinizi kendi sunucularımızda **saklamıyor, kaydetmiyor ve görmüyoruz**.
-  * Sohbet geçmişiniz cihazınızda da kalıcı veritabanına yazılmaz; yalnızca aktif oturum boyunca geçici bellekte (RAM) tutulur ve sohbet sıfırlandığında veya uygulama kapatıldığında silinir.
-  * Google Gemini API'ye iletilen istekler Google'ın veri işleme ve gizlilik politikalarına tabidir: [Google Gizlilik Politikası](https://policies.google.com/privacy) ve [Gemini API Koşulları](https://ai.google.dev/gemini-api/terms).
-* **Açık İzin ve İptal Hakkı:** İlk sorunuzu göndermeden önce uygulama içinde açık bilgilendirme ve onay ekranı gösterilir. Onay vermeden hiçbir metin Google Gemini'ye iletilmez. Verdiğiniz izni dilediğiniz zaman **Ayarlar > Gizlilik ve Hakkında > Beyân AI Veri Paylaşım İzni** üzerinden geri alabilirsiniz.
-* **Önemli Hatırlatma:** Sohbet alanına kimliğinizi ele verebilecek kişisel, finansal veya hassas veriler yazmamanızı önemle rica ederiz.
+* **Üçüncü Taraf Yapay Zekâ Yoktur:** Yazdığınız sorular veya aramalar Google Gemini veya başka herhangi bir harici yapay zekâ servisine ya da uzak sunucuya **gönderilmez**.
+* **Saklama:** Sohbet ekranındaki soru-cevaplar kalıcı bir sunucuya kaydedilmez; yalnızca cihazınızın geçici belleğinde tutulur ve sohbet sıfırlandığında veya uygulama kapatıldığında silinir.
+* **4+ Yaş Uygunluğu:** Harici yapay zekâ bağlantısı bulunmadığından 4 yaş ve üzeri tüm kullanıcılar için güvenlidir.
 
 ---
 

@@ -744,15 +744,15 @@ class _SpiritualLifeHub extends ConsumerWidget {
           const SizedBox(height: 10),
 
           // 2x3 Kompakt Bento Matrisi
-          // 1. Sıra: Beyân AI + Sesli Elif-Bâ
+          // 1. Sıra: Beyân Rehber + Sesli Elif-Bâ
           Row(
             children: [
               Expanded(
                 child: _HubCard(
-                  title: 'Beyân AI',
-                  subtitle: 'Manevi Rehber & Tefsir',
-                  badge: 'YAPAY ZEKA',
-                  icon: Icons.auto_awesome_rounded,
+                  title: 'Beyân Rehber',
+                  subtitle: 'Çevrimdışı İlmihal',
+                  badge: 'İLMİHAL',
+                  icon: Icons.menu_book_rounded,
                   isDark: isDark,
                   onTap: () {
                     Navigator.push(

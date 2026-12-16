@@ -1,11 +1,5 @@
 import 'dart:async';
-import 'dart:convert';
-import 'dart:io';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import '../../../core/utils/app_constants.dart';
 import '../models/ai_message.dart';
 
 class AiAssistantState {
@@ -14,32 +8,14 @@ class AiAssistantState {
   final int remainingQuestions;
   final int dailyLimit;
   final String? errorMessage;
-  final String? geminiApiKey;
 
   const AiAssistantState({
     this.messages = const [],
     this.isThinking = false,
-    this.remainingQuestions = 3,
-    this.dailyLimit = 3,
+    this.remainingQuestions = 999,
+    this.dailyLimit = 999,
     this.errorMessage,
-    this.geminiApiKey,
   });
-
-  bool get hasCustomApiKey => geminiApiKey != null && geminiApiKey!.trim().isNotEmpty;
-
-  bool get hasDeveloperGlobalKey => AppConstants.defaultGeminiApiKey.trim().isNotEmpty;
-
-  bool get hasAnyActiveKey => hasCustomApiKey || hasDeveloperGlobalKey;
-
-  String? get effectiveApiKey {
-    if (geminiApiKey != null && geminiApiKey!.trim().isNotEmpty) {
-      return geminiApiKey!.trim();
-    }
-    if (AppConstants.defaultGeminiApiKey.trim().isNotEmpty) {
-      return AppConstants.defaultGeminiApiKey.trim();
-    }
-    return null;
-  }
 
   AiAssistantState copyWith({
     List<AiMessage>? messages,
@@ -47,9 +23,7 @@ class AiAssistantState {
     int? remainingQuestions,
     int? dailyLimit,
     String? errorMessage,
-    String? geminiApiKey,
     bool clearError = false,
-    bool clearApiKey = false,
   }) {
     return AiAssistantState(
       messages: messages ?? this.messages,
@@ -57,193 +31,38 @@ class AiAssistantState {
       remainingQuestions: remainingQuestions ?? this.remainingQuestions,
       dailyLimit: dailyLimit ?? this.dailyLimit,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
-      geminiApiKey: clearApiKey ? null : (geminiApiKey ?? this.geminiApiKey),
     );
   }
 }
 
+/// 100% Cihaz İçi (Çevrimdışı) Beyân İlmihal & Manevi Rehber Motoru.
+/// Hiçbir harici yapay zekâ API'sine bağlanmaz; 4+ tüm yaş grupları için güvenlidir.
 class AiAssistantNotifier extends StateNotifier<AiAssistantState> {
-  static const String _prefKeyCount = 'beyan_ai_daily_count';
-  static const String _prefKeyDate = 'beyan_ai_daily_date';
-  static const String _prefKeyCycleDate = 'beyan_ai_cycle_date';
-  static const String _prefKeyBonus = 'beyan_ai_bonus_count';
-  static const String _prefKeyGeminiKey = 'beyan_gemini_api_key';
-  static const int freeDailyLimit = 3;
-  static const int freeCycleLimit = 3;
-  static const int cycleDurationDays = 3;
-
-  static const _secureStorage = FlutterSecureStorage(
-    iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock_this_device),
-    aOptions: AndroidOptions(resetOnError: true),
-  );
-
   AiAssistantNotifier()
       : super(const AiAssistantState(
-            remainingQuestions: freeDailyLimit, dailyLimit: freeDailyLimit)) {
-    _loadInitialState();
-  }
+          messages: [],
+          remainingQuestions: 999,
+          dailyLimit: 999,
+        ));
 
   Future<void> refreshQuota(bool isPremium) async {
-    final remaining = await getRemainingQuota(isPremium);
-    state = state.copyWith(
-      remainingQuestions: remaining,
-      dailyLimit: isPremium ? 999 : freeDailyLimit,
-    );
+    if (!mounted) return;
+    state = state.copyWith(remainingQuestions: 999, dailyLimit: 999, clearError: true);
   }
 
-  Future<void> _loadInitialState() async {
-    String? savedApiKey;
-    try {
-      savedApiKey = await _secureStorage.read(key: _prefKeyGeminiKey);
-    } catch (_) {}
+  Future<int> getRemainingQuota(bool isPremium) async => 999;
 
-    if (savedApiKey == null || savedApiKey.isEmpty) {
-      try {
-        final prefs = await SharedPreferences.getInstance();
-        savedApiKey = prefs.getString(_prefKeyGeminiKey);
-        if (savedApiKey != null && savedApiKey.isNotEmpty) {
-          try {
-            await _secureStorage.write(key: _prefKeyGeminiKey, value: savedApiKey);
-            await prefs.remove(_prefKeyGeminiKey);
-          } catch (_) {}
-        }
-      } catch (_) {}
-    }
+  Future<bool> canAskQuestion(bool isPremium) async => true;
 
-    if (!mounted) return;
-    final remaining = await getRemainingQuota(false);
-    if (!mounted) return;
-
-    if (!mounted) return;
-
-    state = state.copyWith(
-      messages: const [],
-      remainingQuestions: remaining,
-      dailyLimit: freeDailyLimit,
-      geminiApiKey: savedApiKey,
-    );
-  }
+  Future<void> grantBonusQuestions([int bonusCount = 1]) async {}
 
   void resetChat() {
-    state = state.copyWith(messages: const []);
-  }
-
-  Future<void> setGeminiApiKey(String? key) async {
-    final clean = key?.trim();
-    try {
-      if (clean == null || clean.isEmpty) {
-        await _secureStorage.delete(key: _prefKeyGeminiKey);
-      } else {
-        await _secureStorage.write(key: _prefKeyGeminiKey, value: clean);
-      }
-    } catch (_) {}
-
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.remove(_prefKeyGeminiKey);
-    } catch (_) {}
-
-    if (clean == null || clean.isEmpty) {
-      state = state.copyWith(clearApiKey: true);
-    } else {
-      state = state.copyWith(geminiApiKey: clean);
-    }
-  }
-
-  Future<int> getRemainingQuota(bool isPremium) async {
-    if (isPremium) return 999;
-    if (mounted && state.hasCustomApiKey) {
-      return 999;
-    }
-
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final now = DateTime.now();
-      final todayStr = now.toIso8601String().substring(0, 10);
-      final cycleDateStr = prefs.getString(_prefKeyCycleDate) ?? prefs.getString(_prefKeyDate);
-
-      int usedCount = 0;
-      if (cycleDateStr != null) {
-        final cycleStartDate = DateTime.tryParse(cycleDateStr);
-        if (cycleStartDate != null) {
-          final daysPassed = DateTime(now.year, now.month, now.day)
-              .difference(DateTime(cycleStartDate.year, cycleStartDate.month, cycleStartDate.day))
-              .inDays;
-          if (daysPassed >= cycleDurationDays) {
-            // 3 günlük döngü tamamlandı: 3 ücretsiz soru hakkı sıfırlanır
-            await prefs.setString(_prefKeyCycleDate, todayStr);
-            await prefs.setInt(_prefKeyCount, 0);
-            usedCount = 0;
-          } else {
-            usedCount = prefs.getInt(_prefKeyCount) ?? 0;
-          }
-        } else {
-          await prefs.setString(_prefKeyCycleDate, todayStr);
-          await prefs.setInt(_prefKeyCount, 0);
-        }
-      } else {
-        await prefs.setString(_prefKeyCycleDate, todayStr);
-        await prefs.setInt(_prefKeyCount, 0);
-      }
-
-      final bonusCount = prefs.getInt(_prefKeyBonus) ?? 0;
-      final freeRemaining = (freeCycleLimit - usedCount).clamp(0, freeCycleLimit);
-      return freeRemaining + bonusCount;
-    } catch (_) {
-      return freeCycleLimit;
-    }
-  }
-
-  Future<bool> canAskQuestion(bool isPremium) async {
-    if (isPremium) return true;
-    if (mounted && state.hasCustomApiKey) return true;
-    final remaining = await getRemainingQuota(isPremium);
-    return remaining > 0;
-  }
-
-  /// Ödüllü video izleme karşılığı bonus soru hakkı tanımlar (+1)
-  Future<void> grantBonusQuestions([int bonusCount = 1]) async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final currentBonus = prefs.getInt(_prefKeyBonus) ?? 0;
-      final newBonus = currentBonus + bonusCount;
-      await prefs.setInt(_prefKeyBonus, newBonus);
-
-      final totalRemaining = await getRemainingQuota(false);
-      state = state.copyWith(
-        remainingQuestions: totalRemaining,
-        clearError: true,
-      );
-    } catch (_) {}
-  }
-
-  Future<void> _incrementQuotaUsage() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final bonusCount = prefs.getInt(_prefKeyBonus) ?? 0;
-      final usedCount = prefs.getInt(_prefKeyCount) ?? 0;
-
-      if (usedCount < freeCycleLimit) {
-        await prefs.setInt(_prefKeyCount, usedCount + 1);
-      } else if (bonusCount > 0) {
-        await prefs.setInt(_prefKeyBonus, bonusCount - 1);
-      }
-    } catch (_) {}
+    state = state.copyWith(messages: const [], isThinking: false, clearError: true);
   }
 
   Future<bool> askQuestion(String question, {required bool isPremium}) async {
     final query = question.trim();
     if (query.isEmpty) return false;
-
-    final allowed = await canAskQuestion(isPremium);
-    if (!allowed) {
-      state = state.copyWith(
-        errorMessage: '3 günde bir yenilenen 3 ücretsiz soru hakkınız tamamlandı. Video izleyerek soru hakkı kazanabilir veya sınırsız erişim için Beyân Pro\'ya geçebilirsiniz.',
-      );
-      return false;
-    }
-
-    final previousHistory = List<AiMessage>.from(state.messages);
 
     final userMsg = AiMessage(
       id: 'usr_${DateTime.now().millisecondsSinceEpoch}',
@@ -258,34 +77,18 @@ class AiAssistantNotifier extends StateNotifier<AiAssistantState> {
       clearError: true,
     );
 
-    if (!isPremium && !state.hasCustomApiKey) {
-      await _incrementQuotaUsage();
-      final newRemaining = await getRemainingQuota(false);
-      state = state.copyWith(remainingQuestions: newRemaining);
-    }
+    // Kısa doğal okuma gecikmesi (tamamen cihaz içi, ağ çağrısı yok)
+    await Future.delayed(const Duration(milliseconds: 220));
+    if (!mounted) return false;
 
-    AiMessage? aiReply;
-    final activeKey = state.effectiveApiKey;
-    if (activeKey != null && activeKey.isNotEmpty) {
-      aiReply = await _callGeminiApi(query, activeKey, history: previousHistory);
-    }
-
-    aiReply ??= _generateIntelligentIslamicReply(query);
+    final reply = _generateIntelligentIslamicReply(query);
 
     state = state.copyWith(
-      messages: [...state.messages, aiReply],
+      messages: [...state.messages, reply],
       isThinking: false,
     );
 
     return true;
-  }
-
-  static String _cleanRawMarkdown(String text) {
-    var s = text;
-    s = s.replaceAll(RegExp(r'^#{1,6}\s*', multiLine: true), '');
-    s = s.replaceAll(RegExp(r'\*\*([^*]+)\*\*'), r'$1');
-    s = s.replaceAll(RegExp(r'\*([^*]+)\*'), r'$1');
-    return s.trim();
   }
 
   static String _normalizeQuery(String text) {
@@ -648,158 +451,115 @@ class AiAssistantNotifier extends StateNotifier<AiAssistantState> {
       );
     }
 
-    // ── 13. Genel İslami Rehberlik ve Hikmet Yanıtı ───────────────────
+    // ── 13. Sehiv Secdesi ────────────────────────────────────────────
+    if (q.contains('sehiv') || q.contains('yanilma') || q.contains('unut')) {
+      return AiMessage(
+        id: 'ai_ans_${DateTime.now().millisecondsSinceEpoch}',
+        text: 'Sehiv (Yanılma) Secdesi Nasıl Yapılır?\n\n'
+            'Namazın farzlarından birini geciktirme veya vaciplerinden birini unutarak terk etme ya da geciktirme durumunda sehiv secdesi vacip olur.\n\n'
+            '• Yapılışı: Namazın son oturuşunda sadece Ettehiyyâtü okunur ve sağ tarafa selam verilir.\n'
+            '• Ardından "Allâhü Ekber" diyerek iki defa secdeye gidilir ve tekrar oturulur.\n'
+            '• Bu oturuşta Ettehiyyâtü, Salli-Bârik ve Rabbenâ duaları okunarak önce sağa sonra sola selam verilip namaz tamamlanır.',
+        isUser: false,
+        timestamp: DateTime.now(),
+        references: const [
+          'Diyanet İşleri Başkanlığı, İslam İlmihali (Sehiv Secdesi)',
+          'Sahih-i Buhârî, Sehv 1-5',
+        ],
+        suggestedFollowUps: const [
+          'Seferilik (yolculukta namaz) nasıl kılınır?',
+          'Kaza namazına nasıl niyet edilir?',
+        ],
+      );
+    }
+
+    // ── 14. Seferilik / Yolculukta Namaz ─────────────────────────────
+    if (q.contains('seferi') || q.contains('yolcu') || q.contains('seyahat')) {
+      return AiMessage(
+        id: 'ai_ans_${DateTime.now().millisecondsSinceEpoch}',
+        text: 'Seferilik (Yolculukta Namaz) Hükümleri:\n\n'
+            'Hanefî mezhebine göre ikamet ettiği yerden en az 90 km uzaklığa gitmek ve orada 15 günden az kalmak niyetiyle yola çıkan kimse seferi sayılır.\n\n'
+            '• Dört Rekatlı Farzlar: Öğle, ikindi ve yatsı namazlarının 4 rekatlık farzları 2 rekat olarak kısaltılarak kılınır.\n'
+            '• Sabah, Akşam ve Vitir: Sabah (2), akşam (3) ve vitir (3) namazları kısaltılmaz, normal kılınır.\n'
+            '• Sünnetler: İmkân ve huzur varsa kılınması faziletlidir; telaş ve zorluk halinde terk edilebilir.',
+        isUser: false,
+        timestamp: DateTime.now(),
+        references: const [
+          'Kur\'an-ı Kerim, Nisâ Suresi 101. Ayet',
+          'Diyanet İşleri Başkanlığı, İlmihal I (Seferilik)',
+        ],
+        suggestedFollowUps: const [
+          'Teheccüd namazı nasıl ve ne zaman kılınır?',
+          'Gusül ve teyemmüm nasıl alınır?',
+        ],
+      );
+    }
+
+    // ── 15. Teheccüd, Vitir ve Gece Namazları ────────────────────────
+    if (q.contains('teheccud') || q.contains('vitir') || q.contains('teravih')) {
+      return AiMessage(
+        id: 'ai_ans_${DateTime.now().millisecondsSinceEpoch}',
+        text: 'Teheccüd, Vitir ve Gece Namazları:\n\n'
+            '• Teheccüd Namazı: Yatsı namazından sonra bir miktar uyuyup uyanarak imsak vaktine kadar kılınan çok faziletli bir nafile namazdır. En az 2, tercihen 8 veya 12 rekat (ikişer rekat halinde) kılınır.\n'
+            '• Vitir Namazı: Yatsı namazının ardından imsak vaktine kadar kılınan 3 rekatlık vacip namazdır. Üçüncü rekatta zamm-ı sureden sonra tekbir alınıp Kunut duaları okunur.\n'
+            '• Teravih Namazı: Ramazan ayına mahsus, yatsı namazından sonra kılınan 20 rekatlık sünnet-i müekkededir.',
+        isUser: false,
+        timestamp: DateTime.now(),
+        references: const [
+          'Kur\'an-ı Kerim, İsrâ Suresi 79. Ayet',
+          'Diyanet İşleri Başkanlığı, İslam İlmihali',
+        ],
+        suggestedFollowUps: const [
+          'Sehiv secdesi nasıl yapılır?',
+          'Sabah namazına rahat kalkmak için tavsiyeler',
+        ],
+      );
+    }
+
+    // ── 16. Gusül ve Teyemmüm ────────────────────────────────────────
+    if (q.contains('gusul') || q.contains('boy abdesti') || q.contains('teyemmum')) {
+      return AiMessage(
+        id: 'ai_ans_${DateTime.now().millisecondsSinceEpoch}',
+        text: 'Gusül (Boy Abdesti) ve Teyemmüm:\n\n'
+            '• Guslün 3 Farzı (Hanefî): Ağza su verip çalkalamak, buruna su çekip temizlemek ve iğne ucu kadar kuru yer kalmayacak şekilde bütün bedeni yıkamaktır.\n'
+            '• Sünnete Uygun Gusül: Besmele ve niyetle başlanır, normal abdest alınır, ardından önce başa, sonra sağ ve sol omuza üçer kez su dökülerek tüm beden yıkanır.\n'
+            '• Teyemmüm: Su bulunmadığında veya suyu kullanmaya sağlık/imkân engeli olduğunda temiz toprak cinsinden bir yüzeye eller iki kez vurularak önce yüz, sonra kollar meshedilir.',
+        isUser: false,
+        timestamp: DateTime.now(),
+        references: const [
+          'Kur\'an-ı Kerim, Mâide Suresi 6. Ayet',
+          'Diyanet İşleri Başkanlığı, Temel İlmihal',
+        ],
+        suggestedFollowUps: const [
+          'Abdestin farzları ve bozan durumlar nelerdir?',
+          'Seferilikte namaz nasıl kılınır?',
+        ],
+      );
+    }
+
+    // ── 17. Genel İslami Rehberlik ve Hikmet Yanıtı ───────────────────
     return AiMessage(
       id: 'ai_ans_${DateTime.now().millisecondsSinceEpoch}',
-      text: 'Beyân Manevi Rehber & İslami Rehberlik:\n\n'
-          'Sualiniz Kur\'an-ı Kerim, Sahih Sünnet ve muteber İslam âlimlerinin icmâı ışığında şu hikmetlerle aydınlatılır:\n\n'
-          'İslam dini kolaylık, itidal, merhamet ve güzel ahlak dinidir. Peygamber Efendimiz (s.a.v.) buyurmuştur ki: '
-          '"Kolaylaştırınız, zorlaştırmayınız; müjdeleyiniz, nefret ettirmeyiniz." (Buhârî, İlim 11).\n\n'
-          '• Ameller Niyetlere Göredir: Yaptığınız her ibadetin ve salih amelin temeli kalbin ihlasında yatar.\n'
-          '• Dua ve Zikrin Gücü: Kul Rabbine en yakın olduğu an secde anıdır; sıkıntılarınızda sabır ve namaz ile Allah\'tan yardım isteyiniz (Bakara, 153).\n'
-          '• İlmihal Ölçüsü: Şüpheli konularda kalbin mutmain olacağı helal dairesinde kalmak ve güvenilir kaynaklardan ilim tahsil etmek müminin şiarıdır.\n\n'
-          'Dilerseniz sorunuzu namaz, oruç, kaza, abdest, peygamberler tarihi veya günlük dualar şeklinde detaylandırarak da sorabilirsiniz.',
+      text: 'Beyân Çevrimdışı İlmihal & Manevi Rehber:\n\n'
+          'Bu rehber tamamen cihazınızda (internetsiz ve gizlilik odaklı) çalışır. Sorduğunuz konuda doğrudan eşleşen bir ilmihal maddesi bulunamadı; ancak Kur\'an-ı Kerim ve Sahih Sünnet\'in temel ölçüsü şudur:\n\n'
+          'Peygamber Efendimiz (s.a.v.) buyurmuştur ki: "Kolaylaştırınız, zorlaştırmayınız; müjdeleyiniz, nefret ettirmeyiniz." (Buhârî, İlim 11).\n\n'
+          'Aşağıdaki konulardan birini yazarak anında detaylı bilgi alabilirsiniz:\n'
+          '• Abdest, Gusül ve Teyemmüm\n'
+          '• Namaz, Kaza Namazı, Sehiv Secdesi, Seferilik, Teheccüd, Vitir\n'
+          '• Oruç, Zekât, Fitre ve Günlük Dualar\n'
+          '• İnşirah Suresi, Tevbe & İstiğfar, Peygamberler Tarihi',
       isUser: false,
       timestamp: DateTime.now(),
       references: const [
-        'Kur\'an-ı Kerim, Bakara Suresi 153. Ayet: "Sabır ve namaz ile Allah\'tan yardım isteyin."',
-        'Sahih-i Buhârî, Bed\'ü\'l-Vahy 1: "Ameller ancak niyetlere göredir."',
+        'Kur\'an-ı Kerim, Bakara Suresi 153. Ayet',
+        'Diyanet İşleri Başkanlığı Temel İlmihal Kaynakları',
       ],
       suggestedFollowUps: const [
-        'Sabah namazının sünneti ve farzı nasıl kılınır?',
-        'Tevbe duası (Seyyidü\'l-İstiğfar) nasıl yapılır?',
+        'Sehiv secdesi nasıl yapılır?',
+        'Seferilik (yolculukta namaz) nasıl kılınır?',
+        'Teheccüd ve vitir namazı nasıl kılınır?',
       ],
     );
-  }
-
-  Future<AiMessage?> _callGeminiApi(
-    String query,
-    String apiKey, {
-    List<AiMessage> history = const [],
-  }) async {
-    final candidateModels = [
-      'gemini-3.5-flash',
-      'gemini-3.5-flash-lite',
-      'gemini-3.7-flash',
-      'gemini-3.8-flash',
-      'gemini-flash-latest',
-    ];
-
-    final contents = <Map<String, dynamic>>[];
-    final validHistory = history
-        .where((m) =>
-            m.id != 'welcome_1' &&
-            !m.id.startsWith('ai_fallback_') &&
-            !m.id.startsWith('ai_nokey_'))
-        .toList();
-    final takeCount = validHistory.length > 8 ? 8 : validHistory.length;
-    final recent = validHistory.sublist(validHistory.length - takeCount);
-
-    if (recent.isNotEmpty && recent.last.isUser && recent.last.text.trim() == query.trim()) {
-      recent.removeLast();
-    }
-
-    for (final msg in recent) {
-      contents.add({
-        'role': msg.isUser ? 'user' : 'model',
-        'parts': [
-          {'text': msg.text}
-        ],
-      });
-    }
-
-    contents.add({
-      'role': 'user',
-      'parts': [
-        {'text': query}
-      ],
-    });
-
-    final body = jsonEncode({
-      'system_instruction': {
-        'parts': [
-          {
-            'text': 'Sen Beyân mobil uygulamasının "Beyân AI Manevi Rehber & Tefsir Asistanı"sın. '
-                'İslam dini, dinler tarihi, Kur\'an-ı Kerim tefsiri, sahih hadisler, fıkıh, ibadetler ve peygamberler tarihinde derin ilim sahibisin. '
-                'Ehl-i Sünnet vel-Cemaat ölçülerine ve Diyanet İşleri Başkanlığı\'nın muteber kaynaklarına bağlısın. '
-                'Üslubun hürmetkar, hikmetli, açık ve sevgi doludur. '
-                'Sorulan soruya doğrudan, net, doğru ve tatmin edici yanıt ver; soruyu saptırma. '
-                'ÖNEMLİ BİÇİMLENDİRME KURALI: Yanıtlarında kesinlikle hiçbir markdown başlık işareti (###, ##, #) ve yıldız işareti (**) kullanma. '
-                'Metinleri sade paragraflar ve okunaklı madde imleri (•) ile biçimlendir.'
-          }
-        ]
-      },
-      'contents': contents,
-      'generationConfig': {
-        'temperature': 0.2,
-        'maxOutputTokens': 800,
-        'thinkingConfig': {
-          'thinkingBudget': 0,
-        },
-      },
-    });
-
-    for (final modelName in candidateModels) {
-      HttpClient? client;
-      try {
-        client = HttpClient()..connectionTimeout = const Duration(seconds: 10);
-        final url = Uri.parse(
-          'https://generativelanguage.googleapis.com/v1beta/models/$modelName:generateContent?key=$apiKey',
-        );
-        final request = await client.postUrl(url);
-        request.headers.contentType = ContentType.json;
-        request.headers.set('x-goog-api-key', apiKey);
-        request.write(body);
-        final response = await request.close().timeout(const Duration(seconds: 25));
-
-        if (response.statusCode == 200) {
-          final responseBody = await response
-              .transform(utf8.decoder)
-              .join()
-              .timeout(const Duration(seconds: 25));
-          final decoded = jsonDecode(responseBody) as Map<String, dynamic>;
-          final candidates = decoded['candidates'] as List<dynamic>?;
-          if (candidates != null && candidates.isNotEmpty) {
-            final content = candidates.first['content'] as Map<String, dynamic>?;
-            final parts = content?['parts'] as List<dynamic>?;
-            if (parts != null && parts.isNotEmpty) {
-              String? replyText;
-              for (final p in parts) {
-                final map = p as Map<String, dynamic>;
-                if (map['thought'] != true && map['text'] != null) {
-                  replyText = map['text'] as String;
-                  break;
-                }
-              }
-              replyText ??= (parts.first as Map<String, dynamic>)['text'] as String?;
-              if (replyText != null && replyText.trim().isNotEmpty) {
-                final cleanedText = _cleanRawMarkdown(replyText);
-                return AiMessage(
-                  id: 'ai_${DateTime.now().millisecondsSinceEpoch}',
-                  text: cleanedText,
-                  isUser: false,
-                  timestamp: DateTime.now(),
-                  references: const [
-                    'Beyân AI Manevi Rehber & Tefsir Asistanı',
-                    'Kur\'an-ı Kerim ve Sahih Sünnet Ölçüleri'
-                  ],
-                  suggestedFollowUps: const [
-                    'Bu konuda Kur\'an\'da geçen diğer ayetler nelerdir?',
-                    'Günlük hayatımda bunu nasıl tatbik edebilirim?',
-                    'Diyanet İşleri Başkanlığı\'nın bu konudaki fetvası nedir?',
-                  ],
-                );
-              }
-            }
-          }
-        }
-      } catch (e) {
-        debugPrint('Gemini API ($modelName) hatası: $e');
-      } finally {
-        client?.close(force: true);
-      }
-    }
-    return null;
   }
 }
 
