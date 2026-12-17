@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../notifications/models/id_verse_translations.dart';
 import '../../notifications/models/short_verse_notification.dart';
+import '../../notifications/services/notification_service.dart';
 
 /// Günlük ibadet takip modeli (5 vakit namaz + Kuran + zikir)
 class DailyWorshipEntry {
@@ -372,6 +373,69 @@ class WorshipTrackerNotifier extends StateNotifier<Map<String, DailyWorshipEntry
     return formatDateKey(DateTime.now());
   }
 
+  /// Harici değişiklikten (ör. Kilit Ekranı "Kıldım" aksiyonu) sonra diskten yeniden yükler.
+  Future<void> reload() async {
+    await _load();
+  }
+
+  /// Kilit Ekranı bildirim aksiyonundan (ön plan veya arka plan isolate) belirli gün ve namazı
+  /// idempotent (çift kayıt oluşturmayan) şekilde "kılındı" olarak işaretler.
+  static Future<bool> markPrayerCompletedDirect({
+    required String prayerKey,
+    required String dateKey,
+  }) async {
+    const validPrayers = {'fajr', 'dhuhr', 'asr', 'maghrib', 'isha'};
+    if (!validPrayers.contains(prayerKey)) return false;
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.reload();
+      final jsonStr = prefs.getString(_prefKey);
+      final map = <String, DailyWorshipEntry>{};
+      if (jsonStr != null) {
+        final decoded = json.decode(jsonStr) as Map<String, dynamic>;
+        decoded.forEach((k, v) {
+          map[k] = DailyWorshipEntry.fromMap(v as Map<String, dynamic>);
+        });
+      }
+
+      final existing = map[dateKey] ?? DailyWorshipEntry(dateKey: dateKey);
+      DailyWorshipEntry updated;
+      switch (prayerKey) {
+        case 'fajr':
+          if (existing.fajr) return false; // Zaten işaretli (idempotent)
+          updated = existing.copyWith(fajr: true);
+          break;
+        case 'dhuhr':
+          if (existing.dhuhr) return false;
+          updated = existing.copyWith(dhuhr: true);
+          break;
+        case 'asr':
+          if (existing.asr) return false;
+          updated = existing.copyWith(asr: true);
+          break;
+        case 'maghrib':
+          if (existing.maghrib) return false;
+          updated = existing.copyWith(maghrib: true);
+          break;
+        case 'isha':
+          if (existing.isha) return false;
+          updated = existing.copyWith(isha: true);
+          break;
+        default:
+          return false;
+      }
+
+      map[dateKey] = updated;
+      final encoded = <String, dynamic>{};
+      map.forEach((k, v) => encoded[k] = v.toMap());
+      await prefs.setString(_prefKey, json.encode(encoded));
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<void> _load() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -477,6 +541,16 @@ class WorshipTrackerNotifier extends StateNotifier<Map<String, DailyWorshipEntry
     final newMap = Map<String, DailyWorshipEntry>.from(state);
     newMap[key] = updated;
     state = newMap;
+
+    // Namaz uygulama içinden "kılındı" olarak işaretlendiyse bekleyen 10 dk hatırlatmasını sustur
+    final bool markedPrayerNow = (habitKey == 'fajr' && updated.fajr) ||
+        (habitKey == 'dhuhr' && updated.dhuhr) ||
+        (habitKey == 'asr' && updated.asr) ||
+        (habitKey == 'maghrib' && updated.maghrib) ||
+        (habitKey == 'isha' && updated.isha);
+    if (markedPrayerNow) {
+      NotificationService.instance.cancelSnoozeForPrayer(habitKey);
+    }
 
     WorshipStreakMilestone? newlyReachedMilestone;
 

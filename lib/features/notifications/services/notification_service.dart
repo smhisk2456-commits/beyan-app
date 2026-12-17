@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:ui';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -13,7 +15,21 @@ import '../models/adhan_makam.dart';
 import '../models/short_verse_notification.dart';
 import '../../monetization/services/premium_service.dart';
 import '../../widget_service/widget_service.dart';
+import '../../zikr/models/worship_tracker_model.dart';
 import 'adhan_audio_player_service.dart';
+
+/// iOS/Android Kilit Ekranı arka plan aksiyon yakalayıcısı ("Kıldım" & "10 dk sonra hatırlat")
+@pragma('vm:entry-point')
+Future<void> beyanNotificationBackgroundHandler(
+  NotificationResponse response,
+) async {
+  WidgetsFlutterBinding.ensureInitialized();
+  DartPluginRegistrant.ensureInitialized();
+  await NotificationService.instance.handleNotificationAction(
+    response,
+    isBackground: true,
+  );
+}
 
 /// Ezan, Vakit ve Günün Âyeti Yerel Bildirim Servisi
 class NotificationService {
@@ -35,6 +51,14 @@ class NotificationService {
       FlutterLocalNotificationsPlugin();
 
   bool _isInitialized = false;
+
+  /// Ön planda Kilit Ekranı "Kıldım" aksiyonu işlendiğinde UI takibini yeniler.
+  VoidCallback? onWorshipUpdated;
+
+  static const String actionMarkPrayed = 'action_mark_prayed';
+  static const String actionSnooze10m = 'action_snooze_10m';
+  static const String categoryTrackWithSnooze = 'prayer_track_with_snooze';
+  static const String categoryTrackOnly = 'prayer_track_only';
 
   // SharedPreferences Keys (Ezan & Vakit)
   static const String keyMasterEnabled = 'beyan_notif_master';
@@ -82,8 +106,30 @@ class NotificationService {
       const androidSettings =
           AndroidInitializationSettings('@mipmap/ic_launcher');
 
-      // iOS Kilit Ekranı Ezan Susturma Aksiyonu ve Bildirim Kategorisi
+      // iOS Kilit Ekranı Etkileşimli Bildirim Kategorileri (Tek Dokunuşla Namaz Takibi)
       final darwinCategories = <DarwinNotificationCategory>[
+        DarwinNotificationCategory(
+          categoryTrackWithSnooze,
+          actions: <DarwinNotificationAction>[
+            DarwinNotificationAction.plain(
+              actionMarkPrayed,
+              '✓ Kıldım',
+            ),
+            DarwinNotificationAction.plain(
+              actionSnooze10m,
+              '10 dk sonra hatırlat',
+            ),
+          ],
+        ),
+        DarwinNotificationCategory(
+          categoryTrackOnly,
+          actions: <DarwinNotificationAction>[
+            DarwinNotificationAction.plain(
+              actionMarkPrayed,
+              '✓ Kıldım',
+            ),
+          ],
+        ),
         DarwinNotificationCategory(
           'prayer_adhan_category',
           actions: <DarwinNotificationAction>[
@@ -118,15 +164,10 @@ class NotificationService {
       await _notifications.initialize(
         settings: initSettings,
         onDidReceiveNotificationResponse: (response) async {
-          debugPrint('Bildirim yanıtı: payload=${response.payload}, actionId=${response.actionId}');
-          // Kullanıcı bildirim üzerindeki veya kilit ekranındaki "Ezanı Durdur" butonuna bastıysa
-          if (response.actionId == 'action_stop_adhan') {
-            await AdhanAudioPlayerService.instance.stop();
-            return;
-          }
-          // Bildirime normal tıklanıp uygulama açıldığında çalan ezan varsa durdur (kullanıcıyı rahatsız etmemesi için)
-          await AdhanAudioPlayerService.instance.stop();
+          await handleNotificationAction(response, isBackground: false);
         },
+        onDidReceiveBackgroundNotificationResponse:
+            beyanNotificationBackgroundHandler,
       );
 
       // Android için Bildirim Kanalları oluştur (Her makam için özel sesli kanal)
@@ -621,6 +662,16 @@ class NotificationService {
             final notifId = 1000 + (dayOffset * 10) + i;
             final scheduledTz = tz.TZDateTime.from(p.time, tz.local);
             final timeStr = prayerService.formatTime(p.time);
+            final dateKey = WorshipTrackerNotifier.formatDateKey(targetDate);
+
+            // Farz vakitler için bitiş sınırı (Sabah namazında sınır Güneş doğuşudur)
+            final bool isTrackablePrayer = p.name != PrayerName.sunrise;
+            final DateTime windowEnd = _resolvePrayerWindowEnd(daily, p.name);
+            final bool canSnooze = isTrackablePrayer &&
+                p.time.add(const Duration(minutes: 10)).isBefore(windowEnd);
+            final String payload = isTrackablePrayer
+                ? 'prayer|${p.name.name}|$dateKey|${windowEnd.millisecondsSinceEpoch}'
+                : 'prayer_${p.name.name}';
 
             // Makam ses detayı
             final isSilent = currentMakam == AdhanMakam.silent;
@@ -630,12 +681,44 @@ class NotificationService {
             final notifTitle = _getPrayerEnteredTitle(p.name, langCode, timeStr);
             final notifBody = _getPrayerEnteredBody(p.name, timeStr, langCode);
 
+            final List<AndroidNotificationAction>? androidActions =
+                isTrackablePrayer
+                    ? <AndroidNotificationAction>[
+                        const AndroidNotificationAction(
+                          actionMarkPrayed,
+                          '✓ Kıldım',
+                          showsUserInterface: false,
+                          cancelNotification: true,
+                        ),
+                        if (canSnooze)
+                          const AndroidNotificationAction(
+                            actionSnooze10m,
+                            '10 dk sonra hatırlat',
+                            showsUserInterface: false,
+                            cancelNotification: true,
+                          ),
+                      ]
+                    : (isSilent
+                        ? null
+                        : const <AndroidNotificationAction>[
+                            AndroidNotificationAction(
+                              'action_stop_adhan',
+                              '⏹ Ezanı Durdur',
+                              showsUserInterface: false,
+                              cancelNotification: false,
+                            ),
+                          ]);
+
+            final String? iosCategory = isTrackablePrayer
+                ? (canSnooze ? categoryTrackWithSnooze : categoryTrackOnly)
+                : (isSilent ? null : 'prayer_adhan_category');
+
             await _notifications.zonedSchedule(
               id: notifId,
               title: notifTitle,
               body: notifBody,
               scheduledDate: scheduledTz,
-              payload: 'prayer_${p.name.name}',
+              payload: payload,
               notificationDetails: NotificationDetails(
                 android: AndroidNotificationDetails(
                   targetChannelId,
@@ -648,16 +731,7 @@ class NotificationService {
                       ? RawResourceAndroidNotificationSound(soundResource)
                       : null,
                   enableVibration: true,
-                  actions: isSilent
-                      ? null
-                      : const <AndroidNotificationAction>[
-                          AndroidNotificationAction(
-                            'action_stop_adhan',
-                            '⏹ Ezanı Durdur',
-                            showsUserInterface: false,
-                            cancelNotification: false,
-                          ),
-                        ],
+                  actions: androidActions,
                   styleInformation: BigTextStyleInformation(
                     notifBody,
                     contentTitle: notifTitle,
@@ -670,7 +744,7 @@ class NotificationService {
                   presentBadge: true,
                   presentSound: !isSilent,
                   sound: soundResource != null ? '$soundResource.caf' : null,
-                  categoryIdentifier: isSilent ? null : 'prayer_adhan_category',
+                  categoryIdentifier: iosCategory,
                   interruptionLevel: InterruptionLevel.timeSensitive,
                 ),
               ),
@@ -722,6 +796,179 @@ class NotificationService {
 
     // Namaz bildirimleri planlandıktan sonra kilit ekranı ve ana ekran widget'larını tam senkronize et
     unawaited(WidgetService().updateAllWidgets());
+  }
+
+  /// Farz vakit için bitiş sınırını döner.
+  /// Sabah (İmsak) namazının sınırı sonraki ezan değil, Güneş doğuşudur.
+  DateTime _resolvePrayerWindowEnd(DailyPrayerTimes daily, PrayerName prayer) {
+    switch (prayer) {
+      case PrayerName.fajr:
+        return daily.sunrise.time;
+      case PrayerName.dhuhr:
+        return daily.asr.time;
+      case PrayerName.asr:
+        return daily.maghrib.time;
+      case PrayerName.maghrib:
+        return daily.isha.time;
+      case PrayerName.isha:
+        return daily.isha.time.add(const Duration(hours: 6));
+      case PrayerName.sunrise:
+        return daily.dhuhr.time;
+    }
+  }
+
+  int _snoozeIdForPrayerKey(String prayerKey) {
+    switch (prayerKey) {
+      case 'fajr':
+        return 3000;
+      case 'dhuhr':
+        return 3001;
+      case 'asr':
+        return 3002;
+      case 'maghrib':
+        return 3003;
+      case 'isha':
+        return 3004;
+      default:
+        return 3009;
+    }
+  }
+
+  /// Belirli bir namaz kılındığında bekleyen 10 dk hatırlatmasını iptal eder.
+  Future<void> cancelSnoozeForPrayer(String prayerKey) async {
+    try {
+      await _notifications.cancel(id: _snoozeIdForPrayerKey(prayerKey));
+    } catch (_) {}
+  }
+
+  /// Kilit Ekranı "✓ Kıldım" ve "10 dk sonra hatırlat" aksiyonlarını işler (ön plan + arka plan).
+  Future<void> handleNotificationAction(
+    NotificationResponse response, {
+    required bool isBackground,
+  }) async {
+    debugPrint(
+      'Bildirim yanıtı (bg=$isBackground): payload=${response.payload}, actionId=${response.actionId}',
+    );
+
+    if (!isBackground) {
+      await AdhanAudioPlayerService.instance.stop();
+    }
+
+    if (response.actionId == 'action_stop_adhan') {
+      return;
+    }
+
+    final payload = response.payload ?? '';
+    if (!payload.startsWith('prayer|')) return;
+
+    final parts = payload.split('|');
+    if (parts.length < 4) return;
+
+    final prayerKey = parts[1];
+    final dateKey = parts[2];
+    final windowEndMs = int.tryParse(parts[3]);
+    if (windowEndMs == null) return;
+    final windowEnd = DateTime.fromMillisecondsSinceEpoch(windowEndMs);
+
+    // 1. "✓ Kıldım": Payload'daki kesin tarihe idempotent yaz + bekleyen hatırlatmayı iptal et
+    if (response.actionId == actionMarkPrayed) {
+      await WorshipTrackerNotifier.markPrayerCompletedDirect(
+        prayerKey: prayerKey,
+        dateKey: dateKey,
+      );
+      await cancelSnoozeForPrayer(prayerKey);
+      if (!isBackground) {
+        onWorshipUpdated?.call();
+      }
+      return;
+    }
+
+    // 2. "10 dk sonra hatırlat": 10 dk sonra vakit bitmiş olacaksa yeni bildirim kurma
+    if (response.actionId == actionSnooze10m) {
+      final now = DateTime.now();
+      final snoozeTime = now.add(const Duration(minutes: 10));
+      if (!snoozeTime.isBefore(windowEnd)) {
+        return;
+      }
+
+      try {
+        if (!_isInitialized) {
+          tz.initializeTimeZones();
+          try {
+            final timeZoneInfo = await FlutterTimezone.getLocalTimezone();
+            tz.setLocalLocation(tz.getLocation(timeZoneInfo.identifier));
+          } catch (_) {
+            try {
+              tz.setLocalLocation(tz.getLocation('Europe/Istanbul'));
+            } catch (_) {}
+          }
+        }
+
+        final prayerEnum = PrayerName.values.firstWhere(
+          (e) => e.name == prayerKey,
+          orElse: () => PrayerName.dhuhr,
+        );
+        final prefs = await SharedPreferences.getInstance();
+        final langCode = prefs.getString('selected_app_language') ?? 'tr';
+        final pName = prayerEnum.localizedName(langCode);
+        final remaining = windowEnd.difference(snoozeTime);
+        final remHours = remaining.inHours;
+        final remMins = remaining.inMinutes % 60;
+        final remText = remHours > 0
+            ? '$remHours saat $remMins dakika kaldı.'
+            : '$remMins dakika kaldı.';
+
+        final bool allowAnotherSnooze =
+            snoozeTime.add(const Duration(minutes: 10)).isBefore(windowEnd);
+        final scheduleMode = await _resolveAndroidScheduleMode();
+
+        await _notifications.zonedSchedule(
+          id: _snoozeIdForPrayerKey(prayerKey),
+          title: '$pName Namazı Hatırlatması',
+          body: 'Vaktin çıkmasına $remText',
+          scheduledDate: tz.TZDateTime.from(snoozeTime, tz.local),
+          payload: payload,
+          notificationDetails: NotificationDetails(
+            android: AndroidNotificationDetails(
+              channelId,
+              channelName,
+              channelDescription: channelDesc,
+              importance: Importance.high,
+              priority: Priority.high,
+              playSound: true,
+              actions: <AndroidNotificationAction>[
+                const AndroidNotificationAction(
+                  actionMarkPrayed,
+                  '✓ Kıldım',
+                  showsUserInterface: false,
+                  cancelNotification: true,
+                ),
+                if (allowAnotherSnooze)
+                  const AndroidNotificationAction(
+                    actionSnooze10m,
+                    '10 dk sonra hatırlat',
+                    showsUserInterface: false,
+                    cancelNotification: true,
+                  ),
+              ],
+            ),
+            iOS: DarwinNotificationDetails(
+              presentAlert: true,
+              presentBanner: true,
+              presentList: true,
+              presentBadge: false,
+              presentSound: true,
+              categoryIdentifier:
+                  allowAnotherSnooze ? categoryTrackWithSnooze : categoryTrackOnly,
+              interruptionLevel: InterruptionLevel.timeSensitive,
+            ),
+          ),
+          androidScheduleMode: scheduleMode,
+        );
+      } catch (e) {
+        debugPrint('10 dk hatırlatma planlanamadı: $e');
+      }
+    }
   }
 
   /// Yalnızca namaz ve erken uyarı bildirimlerini iptal eder (Ayet bildirimlerini korur).

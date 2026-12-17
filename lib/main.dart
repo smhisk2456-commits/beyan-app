@@ -15,6 +15,7 @@ import 'features/prayer_times/screens/prayer_times_screen.dart';
 import 'features/quran/providers/quran_reading_providers.dart';
 import 'features/quran/screens/surah_list_screen.dart';
 import 'features/zikr/screens/zikirmatik_screen.dart';
+import 'features/zikr/models/worship_tracker_model.dart';
 import 'features/widget_service/widget_service.dart';
 import 'features/widget_service/background_task_manager.dart';
 
@@ -205,6 +206,11 @@ class _MainNavigationState extends ConsumerState<MainNavigation>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       DeepLinkService.instance.init(ref);
       DeepLinkService.instance.processPending(ref);
+      NotificationService.instance.onWorshipUpdated = () {
+        if (mounted) {
+          ref.read(worshipTrackerProvider.notifier).reload();
+        }
+      };
     });
   }
 
@@ -245,6 +251,9 @@ class _MainNavigationState extends ConsumerState<MainNavigation>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
+      // Kilit Ekranı "Kıldım" aksiyonu arka planda işlendiyse ibadet takibini senkronize et
+      ref.read(worshipTrackerProvider.notifier).reload();
+
       // iOS uyku sonrası gün değişimi kontrolü:
       // Eğer hafızadaki vakitler bugüne ait değilse hemen taze vakitleri hesapla
       final currentDaily = ref.read(prayerTimesNotifierProvider).valueOrNull;
