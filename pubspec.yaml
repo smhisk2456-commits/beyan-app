@@ -73,6 +73,7 @@ flutter:
 
   assets:
     - assets/database/
+    - assets/data/
     - assets/fonts/
     - assets/images/
     - assets/images/wallpapers/

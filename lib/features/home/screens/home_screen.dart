@@ -33,6 +33,9 @@ import '../../prayer_times/screens/wudu_guide_sheet.dart';
 import '../../prayer_times/screens/nafila_prayers_sheet.dart';
 import '../../zikr/screens/zikirmatik_screen.dart';
 import '../../monetization/providers/premium_provider.dart';
+import '../../hadith/models/hadith_model.dart';
+import '../../hadith/services/hadith_service.dart';
+import '../../hadith/screens/hadith_detail_screen.dart';
 import '../../monetization/screens/premium_paywall_sheet.dart';
 import '../../monetization/widgets/beyan_native_ad_card.dart';
 import '../widgets/worship_rings_card.dart';
@@ -1124,7 +1127,7 @@ class _DailyInspirationCard extends ConsumerStatefulWidget {
 }
 
 class _DailyInspirationCardState extends ConsumerState<_DailyInspirationCard> {
-  int _tabIndex = 0; // 0: Âyet-i Kerîme, 1: Günün Duası
+  int _tabIndex = 0; // 0: Âyet-i Kerîme, 1: Günün Hadisi, 2: Günün Duası
 
   @override
   Widget build(BuildContext context) {
@@ -1134,6 +1137,7 @@ class _DailyInspirationCardState extends ConsumerState<_DailyInspirationCard> {
     final dayOfYear = now.difference(DateTime(now.year, 1, 1)).inDays;
     final todayVerseIndex = (now.year * 365 + dayOfYear) % ShortVerseNotification.pool.length;
     final verse = ShortVerseNotification.pool[todayVerseIndex];
+    final hadith = ref.watch(dailyHadithProvider).valueOrNull ?? HadithEntry.fallbackSahurHadith;
     final dua = ref.watch(dailyFeaturedDuaProvider);
 
     return Container(
@@ -1236,20 +1240,61 @@ class _DailyInspirationCardState extends ConsumerState<_DailyInspirationCard> {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Icon(
-                              Icons.favorite_rounded,
+                              Icons.auto_stories_rounded,
                               size: 14,
                               color: _tabIndex == 1 ? Colors.black87 : BeyanColors.tone(0xFFFFDF7A),
                             ),
-                            const SizedBox(width: 5),
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  strings.language == AppLanguage.turkish ? 'Günün Hadisi' : 'Daily Hadith',
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.bold,
+                                    color: _tabIndex == 1 ? Colors.black87 : Colors.white70,
+                                  ),
+                                  maxLines: 1,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(9),
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        setState(() => _tabIndex = 2);
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 6),
+                        decoration: BoxDecoration(
+                          color: _tabIndex == 2 ? BeyanColors.tone(0xFFD4AF37) : Colors.transparent,
+                          borderRadius: BorderRadius.circular(9),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.favorite_rounded,
+                              size: 14,
+                              color: _tabIndex == 2 ? Colors.black87 : BeyanColors.tone(0xFFFFDF7A),
+                            ),
+                            const SizedBox(width: 4),
                             Flexible(
                               child: FittedBox(
                                 fit: BoxFit.scaleDown,
                                 child: Text(
                                   strings.language == AppLanguage.turkish ? 'Günün Duası' : strings.dailyDuaTitle,
                                   style: TextStyle(
-                                    fontSize: 12,
+                                    fontSize: 11.5,
                                     fontWeight: FontWeight.bold,
-                                    color: _tabIndex == 1 ? Colors.black87 : Colors.white70,
+                                    color: _tabIndex == 2 ? Colors.black87 : Colors.white70,
                                   ),
                                   maxLines: 1,
                                 ),
@@ -1265,7 +1310,7 @@ class _DailyInspirationCardState extends ConsumerState<_DailyInspirationCard> {
             ),
           ),
 
-          // İçerik: Tab 0 (Günün Ayeti) veya Tab 1 (Günün Duası)
+          // İçerik: Tab 0 (Günün Ayeti), Tab 1 (Günün Hadisi - HadeethEnc.com) veya Tab 2 (Günün Duası)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
             child: _tabIndex == 0
@@ -1344,11 +1389,97 @@ class _DailyInspirationCardState extends ConsumerState<_DailyInspirationCard> {
                       ),
                     ],
                   )
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        dua.arabicText,
+                : _tabIndex == 1
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (hadith.hadeethAr.isNotEmpty) ...[
+                            Text(
+                              hadith.hadeethAr,
+                              style: const TextStyle(
+                                fontFamily: 'Amiri',
+                                fontSize: 17,
+                                height: 1.65,
+                                color: Colors.white,
+                              ),
+                              textDirection: TextDirection.rtl,
+                            ),
+                            const SizedBox(height: 8),
+                          ],
+                          Text(
+                            hadith.hadeeth,
+                            style: TextStyle(
+                              fontSize: 12.8,
+                              height: 1.5,
+                              color: Colors.white.withValues(alpha: 0.92),
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Flexible(
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                  decoration: BoxDecoration(
+                                    color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.18),
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(
+                                      color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.35),
+                                      width: 0.8,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    'Kaynak: ${hadith.source}',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: BeyanColors.tone(0xFFFFDF7A),
+                                      fontSize: 10.8,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              InkWell(
+                                onTap: () {
+                                  HapticFeedback.lightImpact();
+                                  Navigator.push(
+                                    context,
+                                    LuxuryPageRoute(
+                                      page: HadithDetailScreen(hadith: hadith),
+                                    ),
+                                  );
+                                },
+                                child: Row(
+                                  children: [
+                                    Text(
+                                      'Şerh & Detay',
+                                      style: TextStyle(
+                                        color: BeyanColors.tone(0xFFFFDF7A),
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Icon(
+                                      Icons.arrow_forward_rounded,
+                                      size: 13,
+                                      color: BeyanColors.tone(0xFFFFDF7A),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      )
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            dua.arabicText,
                         style: const TextStyle(
                           fontFamily: 'Amiri',
                           fontSize: 17,
