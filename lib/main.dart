@@ -161,6 +161,10 @@ class IslamicApp extends ConsumerWidget {
 
 final selectedTabProvider = StateProvider<int>((ref) => 0);
 
+/// Ana ekranda "Günün Hadisi" sekmesi açıkken alt sabit banner reklamını gizler
+/// (HadeethEnc.com / IslamHouse şartı: hadis metinlerinin yanında reklam görünmez).
+final suppressGlobalBannerAdProvider = StateProvider<bool>((ref) => false);
+
 class MainNavigation extends ConsumerStatefulWidget {
   const MainNavigation({super.key});
 
@@ -313,7 +317,8 @@ class _MainNavigationState extends ConsumerState<MainNavigation>
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const BeyanBannerAdWidget(),
+              if (!(_currentTab == 0 && ref.watch(suppressGlobalBannerAdProvider)))
+                const BeyanBannerAdWidget(),
               const AdhanAudioPlayerBar(),
               const QuranAudioPlayerBar(),
               LuxuryFloatingDock(

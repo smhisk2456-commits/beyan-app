@@ -1129,6 +1129,12 @@ class _DailyInspirationCard extends ConsumerStatefulWidget {
 class _DailyInspirationCardState extends ConsumerState<_DailyInspirationCard> {
   int _tabIndex = 0; // 0: Âyet-i Kerîme, 1: Günün Hadisi, 2: Günün Duası
 
+  void _selectTab(int index) {
+    HapticFeedback.selectionClick();
+    setState(() => _tabIndex = index);
+    ref.read(suppressGlobalBannerAdProvider.notifier).state = (index == 1);
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = ref.watch(appStringsProvider);
@@ -1185,10 +1191,7 @@ class _DailyInspirationCardState extends ConsumerState<_DailyInspirationCard> {
                   Expanded(
                     child: InkWell(
                       borderRadius: BorderRadius.circular(9),
-                      onTap: () {
-                        HapticFeedback.selectionClick();
-                        setState(() => _tabIndex = 0);
-                      },
+                      onTap: () => _selectTab(0),
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 6),
                         decoration: BoxDecoration(
@@ -1226,10 +1229,7 @@ class _DailyInspirationCardState extends ConsumerState<_DailyInspirationCard> {
                   Expanded(
                     child: InkWell(
                       borderRadius: BorderRadius.circular(9),
-                      onTap: () {
-                        HapticFeedback.selectionClick();
-                        setState(() => _tabIndex = 1);
-                      },
+                      onTap: () => _selectTab(1),
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 6),
                         decoration: BoxDecoration(
@@ -1267,10 +1267,7 @@ class _DailyInspirationCardState extends ConsumerState<_DailyInspirationCard> {
                   Expanded(
                     child: InkWell(
                       borderRadius: BorderRadius.circular(9),
-                      onTap: () {
-                        HapticFeedback.selectionClick();
-                        setState(() => _tabIndex = 2);
-                      },
+                      onTap: () => _selectTab(2),
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 6),
                         decoration: BoxDecoration(
