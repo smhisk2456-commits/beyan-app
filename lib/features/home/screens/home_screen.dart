@@ -23,14 +23,12 @@ import '../../settings/screens/settings_screen.dart';
 import '../../spiritual_healing/models/mood_verse_model.dart';
 import '../../spiritual_healing/screens/mood_verse_sheet.dart';
 import '../../mosque_finder/screens/nearby_mosques_screen.dart';
-import '../../ai_assistant/screens/ai_assistant_screen.dart';
 import '../../elif_ba/screens/elif_ba_hub_screen.dart';
 import '../../dua/screens/morning_evening_adhkar_screen.dart';
 import '../../quran/screens/thematic_atlas_screen.dart';
 import '../../../core/widgets/luxury_page_route.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../prayer_times/screens/wudu_guide_sheet.dart';
-import '../../prayer_times/screens/nafila_prayers_sheet.dart';
 import '../../zikr/screens/zikirmatik_screen.dart';
 import '../../monetization/providers/premium_provider.dart';
 import '../../hadith/models/hadith_model.dart';
@@ -38,9 +36,6 @@ import '../../hadith/services/hadith_service.dart';
 import '../../hadith/screens/hadith_detail_screen.dart';
 import '../../monetization/screens/premium_paywall_sheet.dart';
 import '../../monetization/widgets/beyan_native_ad_card.dart';
-import '../widgets/worship_rings_card.dart';
-import '../../kaza/providers/kaza_tracker_provider.dart';
-import '../../kaza/screens/kaza_tracker_screen.dart';
 import '../../prayer_guide/screens/interactive_prayer_guide_screen.dart';
 
 /// Ana Ekran – Beyân lüks İslami kontrol merkezi.
@@ -121,13 +116,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
             ),
 
-            // ── Günlük İbadet Halkaları & Seri (Apple Fitness / Duolingo Tarzı) ───
-            const SliverToBoxAdapter(
-              child: RepaintBoundary(
-                child: WorshipRingsCard(),
-              ),
-            ),
-
             // ── Son Okunan Kur'an'a Devam Etme Kartı ────────────────
             if (lastRead != null)
               SliverToBoxAdapter(
@@ -140,7 +128,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
               ),
 
-            // ── Hızlı Erişim Butonları (Tek Sıra 4 Odaklı Araç: Kıble, Kur'an, Zikir, Kaza) ───
+            // ── Hızlı Erişim Butonları (Tek Sıra 4 Odaklı Araç: Kıble, Kur'an, Zikir, Hadis) ───
             SliverToBoxAdapter(
               child: RepaintBoundary(
                 child: _QuickActionGrid(
@@ -160,10 +148,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       LuxuryPageRoute(page: const ZikirmatikScreen()),
                     );
                   },
-                  onOpenKaza: () {
+                  onOpenHadith: () {
+                    final hadith = ref.read(dailyHadithProvider).valueOrNull ?? HadithEntry.fallbackSahurHadith;
                     Navigator.push(
                       context,
-                      LuxuryPageRoute(page: const KazaTrackerScreen()),
+                      LuxuryPageRoute(page: HadithDetailScreen(hadith: hadith)),
                     );
                   },
                 ),
@@ -688,10 +677,6 @@ class _SpiritualLifeHub extends ConsumerWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final hour = DateTime.now().hour;
     final isMorning = hour >= 4 && hour < 15;
-    final kazaState = ref.watch(kazaTrackerProvider);
-    final kazaSubtitle = kazaState.totalRemainingPrayers > 0
-        ? 'Kalan: ${kazaState.totalRemainingPrayers} Vakit'
-        : (kazaState.totalInitialPrayers > 0 ? 'Tüm Borçlar Bitti ✨' : 'Borç Hesapla & Takip');
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 10, 20, 8),
@@ -734,7 +719,7 @@ class _SpiritualLifeHub extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
-                  '8 Rehber',
+                  '6 Rehber',
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w600,
@@ -746,26 +731,10 @@ class _SpiritualLifeHub extends ConsumerWidget {
           ),
           const SizedBox(height: 10),
 
-          // 2x3 Kompakt Bento Matrisi
-          // 1. Sıra: Beyân Rehber + Sesli Elif-Bâ
+          // 3x2 Kompakt Bento Matrisi
+          // 1. Sıra: Sesli Elif-Bâ + Abdest Rehberi
           Row(
             children: [
-              Expanded(
-                child: _HubCard(
-                  title: 'Beyân Rehber',
-                  subtitle: 'Çevrimdışı İlmihal',
-                  badge: 'İLMİHAL',
-                  icon: Icons.menu_book_rounded,
-                  isDark: isDark,
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      LuxuryPageRoute(page: const AiAssistantScreen()),
-                    );
-                  },
-                ),
-              ),
-              const SizedBox(width: 10),
               Expanded(
                 child: _HubCard(
                   title: 'Sesli Elif-Bâ',
@@ -781,13 +750,7 @@ class _SpiritualLifeHub extends ConsumerWidget {
                   },
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 10),
-
-          // 2. Sıra: Abdest Rehberi + Tematik Kur'an Fihristi
-          Row(
-            children: [
+              const SizedBox(width: 10),
               Expanded(
                 child: _HubCard(
                   title: 'Abdest Rehberi',
@@ -798,7 +761,13 @@ class _SpiritualLifeHub extends ConsumerWidget {
                   onTap: () => WuduGuideSheet.show(context),
                 ),
               ),
-              const SizedBox(width: 10),
+            ],
+          ),
+          const SizedBox(height: 10),
+
+          // 2. Sıra: Tematik Kur'an + Sabah/Akşam Virdi
+          Row(
+            children: [
               Expanded(
                 child: _HubCard(
                   title: 'Tematik Kur\'an',
@@ -814,13 +783,7 @@ class _SpiritualLifeHub extends ConsumerWidget {
                   },
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 10),
-
-          // 3. Sıra: Sabah/Akşam Virdi + Yakındaki Camiler
-          Row(
-            children: [
+              const SizedBox(width: 10),
               Expanded(
                 child: _HubCard(
                   title: isMorning ? 'Sabah Virdi' : 'Akşam Virdi',
@@ -836,7 +799,13 @@ class _SpiritualLifeHub extends ConsumerWidget {
                   },
                 ),
               ),
-              const SizedBox(width: 10),
+            ],
+          ),
+          const SizedBox(height: 10),
+
+          // 3. Sıra: Yakındaki Camiler + Namaz & Dua Rehberi
+          Row(
+            children: [
               Expanded(
                 child: _HubCard(
                   title: 'Yakındaki Camiler',
@@ -849,29 +818,6 @@ class _SpiritualLifeHub extends ConsumerWidget {
                     Navigator.push(
                       context,
                       LuxuryPageRoute(page: const NearbyMosquesScreen()),
-                    );
-                  },
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-
-          // 4. Sıra: Kaza Namazı & Oruç Takibi + Namaz & Dua Rehberi
-          Row(
-            children: [
-              Expanded(
-                child: _HubCard(
-                  title: 'Kaza Namazı Takibi',
-                  subtitle: kazaSubtitle,
-                  badge: 'KAZA 📊',
-                  icon: Icons.calculate_rounded,
-                  isDark: isDark,
-                  accentColor: const Color(0xFF00E676),
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      LuxuryPageRoute(page: const KazaTrackerScreen()),
                     );
                   },
                 ),
@@ -891,36 +837,6 @@ class _SpiritualLifeHub extends ConsumerWidget {
                       LuxuryPageRoute(page: const InteractivePrayerGuideScreen()),
                     );
                   },
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-
-          // 5. Sıra: Nafile Namazlar Rehberi + Teveccüh Namazı
-          Row(
-            children: [
-              Expanded(
-                child: _HubCard(
-                  title: 'Nafile Namazlar',
-                  subtitle: 'Teheccüd, Kuşluk & Sünnet',
-                  badge: 'REHBER',
-                  icon: Icons.stars_rounded,
-                  isDark: isDark,
-                  accentColor: BeyanColors.tone(0xFFFFDF7A),
-                  onTap: () => NafilaPrayersSheet.show(context),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _HubCard(
-                  title: 'Teveccüh Namazı',
-                  subtitle: 'Kalbi Allah\'a Yöneltme (2 Rekat)',
-                  badge: 'HUZUR',
-                  icon: Icons.favorite_rounded,
-                  isDark: isDark,
-                  accentColor: BeyanColors.tone(0xFFFFDF7A),
-                  onTap: () => NafilaPrayersSheet.show(context, 'teveccuh'),
                 ),
               ),
             ],
@@ -1560,14 +1476,14 @@ class _QuickActionGrid extends ConsumerWidget {
   final VoidCallback onOpenQibla;
   final VoidCallback onOpenQuran;
   final VoidCallback onOpenZikr;
-  final VoidCallback onOpenKaza;
+  final VoidCallback onOpenHadith;
   final DynamicPrayerAtmosphere? atmosphere;
 
   const _QuickActionGrid({
     required this.onOpenQibla,
     required this.onOpenQuran,
     required this.onOpenZikr,
-    required this.onOpenKaza,
+    required this.onOpenHadith,
     this.atmosphere,
   });
 
@@ -1608,10 +1524,10 @@ class _QuickActionGrid extends ConsumerWidget {
           ),
           const SizedBox(width: 8),
           _ActionCard(
-            icon: Icons.calculate_rounded,
-            title: strings.language == AppLanguage.turkish ? 'Kaza' : 'Qada',
-            subtitle: strings.language == AppLanguage.turkish ? 'Takip' : 'Tracker',
-            onTap: onOpenKaza,
+            icon: Icons.auto_stories_rounded,
+            title: strings.language == AppLanguage.turkish ? 'Hadis' : 'Hadith',
+            subtitle: strings.language == AppLanguage.turkish ? 'Günün Hadisi' : 'Daily Hadith',
+            onTap: onOpenHadith,
             isDark: isDark,
             atmosphere: atmosphere,
           ),
