@@ -38,22 +38,28 @@ class MoodVerseSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = ref.watch(appStringsProvider);
     final lang = strings.language.code;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final sheetBg = isDark ? BeyanColors.tone(0xFF02211C) : const Color(0xFFF6F4EE);
+    final titleInk = isDark ? Colors.white : const Color(0xFF102420);
+    final mutedInk = isDark ? Colors.white.withValues(alpha: 0.85) : const Color(0xFF475B56);
+    final goldAccent = isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A);
+    final duaAccent = isDark ? BeyanColors.tone(0xFF2DD4BF) : const Color(0xFF0A463B);
 
     return Container(
       constraints: BoxConstraints(
         maxHeight: MediaQuery.of(context).size.height * 0.90,
       ),
       decoration: BoxDecoration(
-        color: BeyanColors.tone(0xFF02211C),
+        color: sheetBg,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
         border: Border(
           top: BorderSide(color: BeyanColors.tone(0xFFD4AF37), width: 1.8),
         ),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
-            color: Colors.black87,
+            color: Colors.black.withValues(alpha: isDark ? 0.87 : 0.16),
             blurRadius: 25,
-            offset: Offset(0, -6),
+            offset: const Offset(0, -6),
           ),
         ],
       ),
@@ -78,7 +84,7 @@ class MoodVerseSheet extends ConsumerWidget {
                     width: 48,
                     height: 5,
                     decoration: BoxDecoration(
-                      color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.45),
+                      color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.45 : 0.55),
                       borderRadius: BorderRadius.circular(2.5),
                     ),
                   ),
@@ -118,8 +124,8 @@ class MoodVerseSheet extends ConsumerWidget {
                       children: [
                         Text(
                           data.localizedTitle(lang),
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: titleInk,
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
                           ),
@@ -127,7 +133,7 @@ class MoodVerseSheet extends ConsumerWidget {
                         Text(
                           data.surahRef,
                           style: TextStyle(
-                            color: BeyanColors.tone(0xFFFFDF7A),
+                            color: goldAccent,
                             fontSize: 12.5,
                             fontWeight: FontWeight.w600,
                           ),
@@ -136,7 +142,7 @@ class MoodVerseSheet extends ConsumerWidget {
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close_rounded, color: Colors.white70),
+                    icon: Icon(Icons.close_rounded, color: isDark ? Colors.white70 : const Color(0xFF475B56)),
                     onPressed: () => BeyanNavigatorGuard.safePop(context),
                   ),
                 ],
@@ -144,7 +150,7 @@ class MoodVerseSheet extends ConsumerWidget {
             ),
 
             const SizedBox(height: 14),
-            const Divider(color: Colors.white10, height: 1),
+            Divider(color: isDark ? Colors.white10 : const Color(0xFFD4AF37).withValues(alpha: 0.2), height: 1),
 
             // Content Body
             Expanded(
@@ -158,14 +164,20 @@ class MoodVerseSheet extends ConsumerWidget {
                     Container(
                       padding: const EdgeInsets.all(18),
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [BeyanColors.tone(0xFF03332B), BeyanColors.tone(0xFF01201A)],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
+                        gradient: isDark
+                            ? LinearGradient(
+                                colors: [BeyanColors.tone(0xFF03332B), BeyanColors.tone(0xFF01201A)],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              )
+                            : const LinearGradient(
+                                colors: [Color(0xFFFFFFFF), Color(0xFFF9F6EF)],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              ),
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(
-                          color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.4),
+                          color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.4 : 0.35),
                           width: 1.2,
                         ),
                       ),
@@ -179,7 +191,7 @@ class MoodVerseSheet extends ConsumerWidget {
                               fontFamily: 'Amiri',
                               fontSize: 20,
                               height: 1.8,
-                              color: BeyanColors.tone(0xFFFFDF7A),
+                              color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF0A463B),
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -187,14 +199,14 @@ class MoodVerseSheet extends ConsumerWidget {
                           Container(
                             height: 1,
                             width: 100,
-                            color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.3),
+                            color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.35),
                           ),
                           const SizedBox(height: 14),
                           Text(
                             data.localizedTranslation(lang),
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: titleInk,
                               fontSize: 14.5,
                               height: 1.5,
                               fontWeight: FontWeight.w500,
@@ -210,10 +222,10 @@ class MoodVerseSheet extends ConsumerWidget {
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: BeyanColors.tone(0xFF082721),
+                        color: isDark ? BeyanColors.tone(0xFF082721) : const Color(0xFFFFFFFF),
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
-                          color: BeyanColors.tone(0xFF2DD4BF).withValues(alpha: 0.3),
+                          color: duaAccent.withValues(alpha: isDark ? 0.3 : 0.25),
                         ),
                       ),
                       child: Column(
@@ -221,12 +233,12 @@ class MoodVerseSheet extends ConsumerWidget {
                         children: [
                           Row(
                             children: [
-                              Icon(Icons.auto_awesome, color: BeyanColors.tone(0xFF2DD4BF), size: 16),
+                              Icon(Icons.auto_awesome, color: duaAccent, size: 16),
                               const SizedBox(width: 8),
                               Text(
                                 strings.healingDuaHadithBadge,
                                 style: TextStyle(
-                                  color: BeyanColors.tone(0xFF2DD4BF),
+                                  color: duaAccent,
                                   fontSize: 13,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -236,8 +248,8 @@ class MoodVerseSheet extends ConsumerWidget {
                           const SizedBox(height: 10),
                           Text(
                             data.localizedPropheticDua(lang),
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: titleInk,
                               fontSize: 13.5,
                               height: 1.45,
                               fontStyle: FontStyle.italic,
@@ -253,10 +265,10 @@ class MoodVerseSheet extends ConsumerWidget {
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.04),
+                        color: isDark ? Colors.white.withValues(alpha: 0.04) : const Color(0xFFFFFFFF),
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.08),
+                          color: isDark ? Colors.white.withValues(alpha: 0.08) : const Color(0xFFD4AF37).withValues(alpha: 0.28),
                         ),
                       ),
                       child: Column(
@@ -264,12 +276,12 @@ class MoodVerseSheet extends ConsumerWidget {
                         children: [
                           Row(
                             children: [
-                              Icon(Icons.favorite_rounded, color: BeyanColors.tone(0xFFFFDF7A), size: 16),
+                              Icon(Icons.favorite_rounded, color: goldAccent, size: 16),
                               const SizedBox(width: 8),
                               Text(
                                 strings.heartComfortTitle,
                                 style: TextStyle(
-                                  color: BeyanColors.tone(0xFFFFDF7A),
+                                  color: goldAccent,
                                   fontSize: 13,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -280,7 +292,7 @@ class MoodVerseSheet extends ConsumerWidget {
                           Text(
                             data.localizedReflection(lang),
                             style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.85),
+                              color: mutedInk,
                               fontSize: 13,
                               height: 1.45,
                             ),
@@ -340,9 +352,9 @@ class MoodVerseSheet extends ConsumerWidget {
                               ),
                             );
                           },
-                          icon: const Icon(Icons.share_rounded, color: Colors.white),
+                          icon: Icon(Icons.share_rounded, color: isDark ? Colors.white : const Color(0xFF0A463B)),
                           style: IconButton.styleFrom(
-                            backgroundColor: Colors.white.withValues(alpha: 0.08),
+                            backgroundColor: isDark ? Colors.white.withValues(alpha: 0.08) : const Color(0xFFEEEAE0),
                             padding: const EdgeInsets.all(12),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(14),

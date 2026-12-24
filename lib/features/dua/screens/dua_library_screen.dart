@@ -101,6 +101,9 @@ class _DuaLibraryScreenState extends ConsumerState<DuaLibraryScreen> {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
+        backgroundColor: isDark ? null : const Color(0xFFFFFFFF),
+        foregroundColor: isDark ? null : const Color(0xFF102420),
+        surfaceTintColor: Colors.transparent,
         title: Text(
           strings.duaLibraryTitle,
           style: const TextStyle(fontWeight: FontWeight.bold, letterSpacing: 0.3),
@@ -108,7 +111,10 @@ class _DuaLibraryScreenState extends ConsumerState<DuaLibraryScreen> {
         centerTitle: true,
         actions: [
           IconButton(
-            icon: Icon(Icons.cloud_download_outlined, color: BeyanColors.tone(0xFFFFDF7A)),
+            icon: Icon(
+              Icons.cloud_download_outlined,
+              color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A),
+            ),
             tooltip: 'Tüm Dua Seslerini İndir',
             onPressed: () {
               HapticFeedback.lightImpact();
@@ -116,7 +122,10 @@ class _DuaLibraryScreenState extends ConsumerState<DuaLibraryScreen> {
             },
           ),
           IconButton(
-            icon: Icon(Icons.wb_sunny_outlined, color: BeyanColors.tone(0xFFFFDF7A)),
+            icon: Icon(
+              Icons.wb_sunny_outlined,
+              color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A),
+            ),
             tooltip: strings.language == AppLanguage.turkish ? 'Sabah & Akşam Duaları' : 'Morning & Evening Adhkar',
             onPressed: () {
               HapticFeedback.lightImpact();
@@ -129,7 +138,7 @@ class _DuaLibraryScreenState extends ConsumerState<DuaLibraryScreen> {
           IconButton(
             icon: Icon(
               selectedCategory == null ? Icons.filter_alt_outlined : Icons.filter_alt,
-              color: BeyanColors.tone(0xFFFFDF7A),
+              color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A),
             ),
             tooltip: strings.duaFilterTooltip,
             onPressed: () {
@@ -182,7 +191,7 @@ class _DuaLibraryScreenState extends ConsumerState<DuaLibraryScreen> {
                       ),
                       prefixIcon: Icon(
                         Icons.search_rounded,
-                        color: BeyanColors.tone(0xFFD4AF37),
+                        color: isDark ? BeyanColors.tone(0xFFD4AF37) : const Color(0xFF8A6B1A),
                         size: 22,
                       ),
                       suffixIcon: _searchController.text.isNotEmpty
@@ -451,7 +460,9 @@ class _DuaLibraryScreenState extends ConsumerState<DuaLibraryScreen> {
                   child: Icon(
                     isAllDownloaded ? Icons.check_circle_outline_rounded : Icons.cloud_download_outlined,
                     size: 18,
-                    color: isAllDownloaded ? const Color(0xFF4CAF50) : BeyanColors.tone(0xFFFFDF7A),
+                    color: isAllDownloaded
+                        ? (isDark ? const Color(0xFF4CAF50) : const Color(0xFF2E7D32))
+                        : (isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A)),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -495,7 +506,9 @@ class _DuaLibraryScreenState extends ConsumerState<DuaLibraryScreen> {
                     style: TextStyle(
                       fontSize: 10.5,
                       fontWeight: FontWeight.bold,
-                      color: isAllDownloaded ? const Color(0xFF4CAF50) : BeyanColors.tone(0xFFFFDF7A),
+                      color: isAllDownloaded
+                          ? (isDark ? const Color(0xFF4CAF50) : const Color(0xFF2E7D32))
+                          : (isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A)),
                     ),
                   ),
                 ),
@@ -542,7 +555,7 @@ class _DuaLibraryScreenState extends ConsumerState<DuaLibraryScreen> {
               icon,
               size: 16,
               color: isActive
-                  ? BeyanColors.tone(0xFFFFDF7A)
+                  ? (isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A))
                   : (isDark ? Colors.white60 : Colors.black54),
             ),
             const SizedBox(width: 4),
@@ -788,7 +801,7 @@ class _DuaLibraryScreenState extends ConsumerState<DuaLibraryScreen> {
                         child: Icon(
                           cat.icon,
                           size: 20,
-                          color: BeyanColors.tone(0xFFFFDF7A),
+                          color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF0A463B),
                         ),
                       ),
                       const SizedBox(width: 4),
@@ -806,7 +819,7 @@ class _DuaLibraryScreenState extends ConsumerState<DuaLibraryScreen> {
                               style: TextStyle(
                                 fontSize: 10.5,
                                 fontWeight: FontWeight.bold,
-                                color: BeyanColors.tone(0xFFD4AF37),
+                                color: isDark ? BeyanColors.tone(0xFFD4AF37) : const Color(0xFF8A6B1A),
                               ),
                             ),
                           ),
@@ -890,7 +903,7 @@ class _DuaLibraryScreenState extends ConsumerState<DuaLibraryScreen> {
             ),
             child: Icon(
               category.icon,
-              color: BeyanColors.tone(0xFFFFDF7A),
+              color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF0A463B),
               size: 17,
             ),
           ),
@@ -924,7 +937,7 @@ class _DuaLibraryScreenState extends ConsumerState<DuaLibraryScreen> {
                         style: TextStyle(
                           fontSize: 10.5,
                           fontWeight: FontWeight.bold,
-                          color: BeyanColors.tone(0xFFD4AF37),
+                          color: isDark ? BeyanColors.tone(0xFFD4AF37) : const Color(0xFF8A6B1A),
                         ),
                       ),
                     ),
@@ -956,14 +969,14 @@ class _DuaLibraryScreenState extends ConsumerState<DuaLibraryScreen> {
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
-                      color: BeyanColors.tone(0xFFD4AF37),
+                      color: isDark ? BeyanColors.tone(0xFFD4AF37) : const Color(0xFF8A6B1A),
                     ),
                   ),
                   const SizedBox(width: 2),
                   Icon(
                     Icons.arrow_forward_ios_rounded,
                     size: 11,
-                    color: BeyanColors.tone(0xFFD4AF37),
+                    color: isDark ? BeyanColors.tone(0xFFD4AF37) : const Color(0xFF8A6B1A),
                   ),
                 ],
               ),
@@ -1014,7 +1027,11 @@ class _DuaLibraryScreenState extends ConsumerState<DuaLibraryScreen> {
                     width: 1,
                   ),
                 ),
-                child: Icon(category.icon, color: BeyanColors.tone(0xFFFFDF7A), size: 20),
+                child: Icon(
+                  category.icon,
+                  color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF0A463B),
+                  size: 20,
+                ),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -1034,7 +1051,7 @@ class _DuaLibraryScreenState extends ConsumerState<DuaLibraryScreen> {
                       style: TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w600,
-                        color: BeyanColors.tone(0xFFD4AF37),
+                        color: isDark ? BeyanColors.tone(0xFFD4AF37) : const Color(0xFF8A6B1A),
                       ),
                     ),
                   ],
@@ -1056,14 +1073,18 @@ class _DuaLibraryScreenState extends ConsumerState<DuaLibraryScreen> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.arrow_back_rounded, size: 14, color: BeyanColors.tone(0xFFD4AF37)),
+                      Icon(
+                        Icons.arrow_back_rounded,
+                        size: 14,
+                        color: isDark ? BeyanColors.tone(0xFFD4AF37) : const Color(0xFF8A6B1A),
+                      ),
                       const SizedBox(width: 4),
                       Text(
                         strings.backToCategories,
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
-                          color: BeyanColors.tone(0xFFD4AF37),
+                          color: isDark ? BeyanColors.tone(0xFFD4AF37) : const Color(0xFF8A6B1A),
                         ),
                       ),
                     ],
@@ -1153,7 +1174,7 @@ class _DuaLibraryScreenState extends ConsumerState<DuaLibraryScreen> {
               ),
               child: Icon(
                 Icons.favorite_rounded,
-                color: BeyanColors.tone(0xFFFFDF7A),
+                color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A),
                 size: 38,
               ),
             ),
@@ -1283,7 +1304,7 @@ class _DuaCardItem extends ConsumerWidget {
                       Icon(
                         dua.category.icon,
                         size: 13,
-                        color: BeyanColors.tone(0xFFD4AF37),
+                        color: isDark ? BeyanColors.tone(0xFFD4AF37) : const Color(0xFF8A6B1A),
                       ),
                       const SizedBox(width: 5),
                       Text(
@@ -1291,7 +1312,7 @@ class _DuaCardItem extends ConsumerWidget {
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
-                          color: BeyanColors.tone(0xFFD4AF37),
+                          color: isDark ? BeyanColors.tone(0xFFD4AF37) : const Color(0xFF8A6B1A),
                         ),
                       ),
                     ],
@@ -1333,7 +1354,9 @@ class _DuaCardItem extends ConsumerWidget {
                                   : (isCurrent
                                       ? Icons.play_circle_filled_rounded
                                       : Icons.play_circle_outline_rounded),
-                              color: isCurrent ? BeyanColors.tone(0xFFFFDF7A) : BeyanColors.tone(0xFFD4AF37),
+                              color: isCurrent
+                                  ? (isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF0A463B))
+                                  : (isDark ? BeyanColors.tone(0xFFD4AF37) : const Color(0xFF8A6B1A)),
                               size: 24,
                             ),
                             tooltip: isPlaying
@@ -1380,7 +1403,7 @@ class _DuaCardItem extends ConsumerWidget {
                 IconButton(
                   icon: Icon(
                     Icons.copy_rounded,
-                    color: BeyanColors.tone(0xFFD4AF37),
+                    color: isDark ? BeyanColors.tone(0xFFD4AF37) : const Color(0xFF8A6B1A),
                     size: 20,
                   ),
                   tooltip: strings.copyAndShare,
@@ -1452,7 +1475,7 @@ class _DuaCardItem extends ConsumerWidget {
                         Icon(
                           Icons.record_voice_over_rounded,
                           size: 13.5,
-                          color: BeyanColors.tone(0xFFD4AF37),
+                          color: isDark ? BeyanColors.tone(0xFFD4AF37) : const Color(0xFF8A6B1A),
                         ),
                         const SizedBox(width: 6),
                         Text(
@@ -1461,7 +1484,7 @@ class _DuaCardItem extends ConsumerWidget {
                             fontSize: 11.5,
                             fontWeight: FontWeight.bold,
                             letterSpacing: 0.3,
-                            color: BeyanColors.tone(0xFFD4AF37),
+                            color: isDark ? BeyanColors.tone(0xFFD4AF37) : const Color(0xFF8A6B1A),
                           ),
                         ),
                       ],
@@ -1549,7 +1572,7 @@ class _DuaCardItem extends ConsumerWidget {
                     Icon(
                       Icons.info_outline_rounded,
                       size: 14,
-                      color: BeyanColors.tone(0xFFD4AF37),
+                      color: isDark ? BeyanColors.tone(0xFFD4AF37) : const Color(0xFF8A6B1A),
                     ),
                     const SizedBox(width: 6),
                     Expanded(
@@ -1574,7 +1597,7 @@ class _DuaCardItem extends ConsumerWidget {
                 Icon(
                   Icons.verified_outlined,
                   size: 14,
-                  color: BeyanColors.tone(0xFFD4AF37),
+                  color: isDark ? BeyanColors.tone(0xFFD4AF37) : const Color(0xFF8A6B1A),
                 ),
                 const SizedBox(width: 5),
                 Expanded(
@@ -1583,7 +1606,7 @@ class _DuaCardItem extends ConsumerWidget {
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
-                      color: BeyanColors.tone(0xFFD4AF37),
+                      color: isDark ? BeyanColors.tone(0xFFD4AF37) : const Color(0xFF8A6B1A),
                     ),
                   ),
                 ),

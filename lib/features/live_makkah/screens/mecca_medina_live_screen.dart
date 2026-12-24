@@ -361,27 +361,39 @@ class _MeccaMedinaLiveScreenState extends ConsumerState<MeccaMedinaLiveScreen>
       );
     }
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      backgroundColor: BeyanColors.tone(0xFF011815),
+      backgroundColor: isDark ? BeyanColors.tone(0xFF011815) : const Color(0xFFF6F4EE),
       appBar: AppBar(
+        backgroundColor: isDark ? null : const Color(0xFFFFFFFF),
+        foregroundColor: isDark ? Colors.white : const Color(0xFF102420),
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: isDark ? 0 : 1,
         title: Text(
           strings.liveBroadcastTitle,
-          style: const TextStyle(fontWeight: FontWeight.bold),
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            color: isDark ? Colors.white : const Color(0xFF102420),
+          ),
         ),
         centerTitle: true,
         actions: [
           IconButton(
-            icon: Icon(Icons.refresh_rounded, color: BeyanColors.tone(0xFFFFDF7A)),
+            icon: Icon(
+              Icons.refresh_rounded,
+              color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A),
+            ),
             tooltip: strings.refreshStream,
             onPressed: _reloadCurrentStream,
           ),
         ],
         bottom: TabBar(
           controller: _tabController,
-          indicatorColor: BeyanColors.tone(0xFFFFDF7A),
+          indicatorColor: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A),
           indicatorWeight: 3,
-          labelColor: BeyanColors.tone(0xFFFFDF7A),
-          unselectedLabelColor: Colors.white60,
+          labelColor: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF0A463B),
+          unselectedLabelColor: isDark ? Colors.white60 : const Color(0xFF475B56),
           tabs: [
             Tab(
               icon: const Icon(Icons.mosque_rounded),
@@ -403,11 +415,12 @@ class _MeccaMedinaLiveScreenState extends ConsumerState<MeccaMedinaLiveScreen>
             title: strings.makkahLiveTitle,
             subtitle: strings.makkahLiveSubtitle,
             badge: strings.liveBadgeMakkah,
-            accentColor: BeyanColors.tone(0xFFD4AF37),
+            accentColor: isDark ? BeyanColors.tone(0xFFD4AF37) : const Color(0xFF8A6B1A),
             handle: _makkahHandle,
             description: strings.makkahLiveDesc,
             hadith: strings.makkahLiveHadith,
             strings: strings,
+            isDark: isDark,
           ),
           _buildLiveTab(
             controller: _madinahController,
@@ -415,11 +428,12 @@ class _MeccaMedinaLiveScreenState extends ConsumerState<MeccaMedinaLiveScreen>
             title: strings.madinahLiveTitle,
             subtitle: strings.madinahLiveSubtitle,
             badge: strings.liveBadgeMadinah,
-            accentColor: BeyanColors.tone(0xFF2DD4BF),
+            accentColor: isDark ? BeyanColors.tone(0xFF2DD4BF) : const Color(0xFF0A463B),
             handle: _madinahHandle,
             description: strings.madinahLiveDesc,
             hadith: strings.madinahLiveHadith,
             strings: strings,
+            isDark: isDark,
           ),
         ],
       ),
@@ -437,6 +451,7 @@ class _MeccaMedinaLiveScreenState extends ConsumerState<MeccaMedinaLiveScreen>
     required String description,
     required String hadith,
     required AppStrings strings,
+    required bool isDark,
   }) {
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
@@ -451,12 +466,12 @@ class _MeccaMedinaLiveScreenState extends ConsumerState<MeccaMedinaLiveScreen>
               color: Colors.black,
               borderRadius: BorderRadius.circular(22),
               border: Border.all(
-                color: accentColor.withValues(alpha: 0.6),
+                color: accentColor.withValues(alpha: isDark ? 0.6 : 0.45),
                 width: 1.5,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.6),
+                  color: Colors.black.withValues(alpha: isDark ? 0.6 : 0.14),
                   blurRadius: 18,
                   offset: const Offset(0, 6),
                 ),
@@ -474,7 +489,7 @@ class _MeccaMedinaLiveScreenState extends ConsumerState<MeccaMedinaLiveScreen>
                   if (isLoading)
                     Positioned.fill(
                       child: Container(
-                        color: BeyanColors.tone(0xFF032620),
+                        color: isDark ? BeyanColors.tone(0xFF032620) : const Color(0xFFF6F4EE),
                         child: Center(
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
@@ -568,8 +583,11 @@ class _MeccaMedinaLiveScreenState extends ConsumerState<MeccaMedinaLiveScreen>
                   icon: const Icon(Icons.refresh_rounded, size: 18),
                   label: Text(strings.refreshStream),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: BeyanColors.tone(0xFFFFDF7A),
-                    side: BorderSide(color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.5)),
+                    foregroundColor: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A),
+                    side: BorderSide(
+                      color: (isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A))
+                          .withValues(alpha: 0.5),
+                    ),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   ),
@@ -581,8 +599,11 @@ class _MeccaMedinaLiveScreenState extends ConsumerState<MeccaMedinaLiveScreen>
                 icon: const Icon(Icons.bolt_rounded, size: 18),
                 label: Text(strings.directStream),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: BeyanColors.tone(0xFF2DD4BF),
-                  side: BorderSide(color: BeyanColors.tone(0xFF2DD4BF).withValues(alpha: 0.5)),
+                  foregroundColor: isDark ? BeyanColors.tone(0xFF2DD4BF) : const Color(0xFF0A463B),
+                  side: BorderSide(
+                    color: (isDark ? BeyanColors.tone(0xFF2DD4BF) : const Color(0xFF0A463B))
+                        .withValues(alpha: 0.5),
+                  ),
                   padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                 ),
@@ -595,7 +616,7 @@ class _MeccaMedinaLiveScreenState extends ConsumerState<MeccaMedinaLiveScreen>
                   label: Text(strings.openInYouTube),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: accentColor,
-                    foregroundColor: Colors.black,
+                    foregroundColor: isDark ? Colors.black : Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   ),
@@ -609,10 +630,10 @@ class _MeccaMedinaLiveScreenState extends ConsumerState<MeccaMedinaLiveScreen>
           Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              color: BeyanColors.tone(0xFF032620),
+              color: isDark ? BeyanColors.tone(0xFF032620) : const Color(0xFFFFFFFF),
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                color: accentColor.withValues(alpha: 0.3),
+                color: accentColor.withValues(alpha: isDark ? 0.3 : 0.35),
                 width: 1,
               ),
             ),
@@ -626,8 +647,8 @@ class _MeccaMedinaLiveScreenState extends ConsumerState<MeccaMedinaLiveScreen>
                     Expanded(
                       child: Text(
                         title,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: isDark ? Colors.white : const Color(0xFF102420),
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
                         ),
@@ -639,7 +660,7 @@ class _MeccaMedinaLiveScreenState extends ConsumerState<MeccaMedinaLiveScreen>
                 Text(
                   subtitle,
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.7),
+                    color: isDark ? Colors.white.withValues(alpha: 0.7) : const Color(0xFF475B56),
                     fontSize: 12,
                   ),
                 ),
@@ -647,7 +668,7 @@ class _MeccaMedinaLiveScreenState extends ConsumerState<MeccaMedinaLiveScreen>
                 Text(
                   description,
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.85),
+                    color: isDark ? Colors.white.withValues(alpha: 0.85) : const Color(0xFF102420),
                     fontSize: 13,
                     height: 1.45,
                   ),
@@ -656,17 +677,19 @@ class _MeccaMedinaLiveScreenState extends ConsumerState<MeccaMedinaLiveScreen>
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.25),
+                    color: isDark ? Colors.black.withValues(alpha: 0.25) : const Color(0xFFF4F1E8),
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                      color: accentColor.withValues(alpha: 0.2),
+                      color: accentColor.withValues(alpha: isDark ? 0.2 : 0.3),
                       width: 1,
                     ),
                   ),
                   child: Text(
                     hadith,
                     style: TextStyle(
-                      color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.95),
+                      color: isDark
+                          ? BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.95)
+                          : const Color(0xFF0A463B),
                       fontSize: 12,
                       fontStyle: FontStyle.italic,
                       height: 1.4,

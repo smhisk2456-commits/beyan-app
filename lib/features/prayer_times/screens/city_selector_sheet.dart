@@ -46,18 +46,26 @@ class _CitySelectorSheetState extends State<CitySelectorSheet> {
   @override
   Widget build(BuildContext context) {
     final strings = widget.ref.watch(appStringsProvider);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final filtered = predefinedCitiesList.where((c) {
       if (_searchQuery.isEmpty) return true;
       final q = _searchQuery.toLowerCase();
       return c.name.toLowerCase().contains(q) || c.country.toLowerCase().contains(q);
     }).toList();
 
+    final goldAccent = isDark ? BeyanColors.tone(0xFFD4AF37) : const Color(0xFF8A6B1A);
+
     return Container(
       height: MediaQuery.of(context).size.height * 0.75,
       decoration: BoxDecoration(
-        color: BeyanColors.tone(0xFF02211C),
+        color: isDark ? BeyanColors.tone(0xFF02211C) : const Color(0xFFF6F4EE),
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        border: Border(top: BorderSide(color: BeyanColors.tone(0xFFD4AF37), width: 1.5)),
+        border: Border(
+          top: BorderSide(
+            color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 1.0 : 0.60),
+            width: 1.5,
+          ),
+        ),
       ),
       child: Column(
         children: [
@@ -76,7 +84,7 @@ class _CitySelectorSheetState extends State<CitySelectorSheet> {
                   width: 48,
                   height: 5,
                   decoration: BoxDecoration(
-                    color: Colors.white38,
+                    color: isDark ? Colors.white38 : Colors.black26,
                     borderRadius: BorderRadius.circular(2.5),
                   ),
                 ),
@@ -93,13 +101,13 @@ class _CitySelectorSheetState extends State<CitySelectorSheet> {
                     style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.bold,
-                      color: BeyanColors.tone(0xFFFFDF7A),
+                      color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF0A463B),
                     ),
                   ),
                 ),
                 IconButton(
                   icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 28),
-                  color: Colors.white70,
+                  color: isDark ? Colors.white70 : const Color(0xFF102420),
                   tooltip: 'Kapat',
                   onPressed: () => BeyanNavigatorGuard.safePop(context),
                 ),
@@ -122,16 +130,26 @@ class _CitySelectorSheetState extends State<CitySelectorSheet> {
               ),
               title: Text(
                 strings.autoGpsTitle,
-                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14.5),
+                style: TextStyle(
+                  color: isDark ? Colors.white : const Color(0xFF102420),
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14.5,
+                ),
               ),
               subtitle: Text(
                 strings.autoGpsDesc,
-                style: const TextStyle(color: Colors.white60, fontSize: 11.5),
+                style: TextStyle(
+                  color: isDark ? Colors.white60 : const Color(0xFF475B56),
+                  fontSize: 11.5,
+                ),
               ),
-              tileColor: Colors.white.withValues(alpha: 0.05),
+              tileColor: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
-                side: BorderSide(color: BeyanColors.tone(0xFFD4AF37), width: 0.8),
+                side: BorderSide(
+                  color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 1.0 : 0.45),
+                  width: 0.8,
+                ),
               ),
               onTap: () async {
                 HapticFeedback.lightImpact();
@@ -158,16 +176,30 @@ class _CitySelectorSheetState extends State<CitySelectorSheet> {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: TextField(
               controller: _searchCtrl,
-              style: const TextStyle(color: Colors.white, fontSize: 14),
+              style: TextStyle(
+                color: isDark ? Colors.white : const Color(0xFF102420),
+                fontSize: 14,
+              ),
               decoration: InputDecoration(
                 hintText: strings.searchCityHint,
-                hintStyle: const TextStyle(color: Colors.white38, fontSize: 13),
-                prefixIcon: Icon(Icons.search_rounded, color: BeyanColors.tone(0xFFD4AF37), size: 20),
+                hintStyle: TextStyle(
+                  color: isDark ? Colors.white38 : const Color(0xFF475B56),
+                  fontSize: 13,
+                ),
+                prefixIcon: Icon(Icons.search_rounded, color: goldAccent, size: 20),
                 filled: true,
-                fillColor: BeyanColors.tone(0xFF03312A),
+                fillColor: isDark ? BeyanColors.tone(0xFF03312A) : Colors.white,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide.none,
+                  borderSide: isDark
+                      ? BorderSide.none
+                      : BorderSide(color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.30)),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: isDark
+                      ? BorderSide.none
+                      : BorderSide(color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.30)),
                 ),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               ),
@@ -184,18 +216,28 @@ class _CitySelectorSheetState extends State<CitySelectorSheet> {
                 physics: const BouncingScrollPhysics(),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               itemCount: filtered.length,
-              separatorBuilder: (_, __) => const Divider(color: Colors.white10, height: 1),
+              separatorBuilder: (_, __) => Divider(
+                color: isDark ? Colors.white10 : const Color(0xFF0A463B).withValues(alpha: 0.08),
+                height: 1,
+              ),
               itemBuilder: (context, index) {
                 final city = filtered[index];
                 return ListTile(
-                  leading: Icon(Icons.location_on_outlined, color: BeyanColors.tone(0xFFD4AF37), size: 20),
+                  leading: Icon(Icons.location_on_outlined, color: goldAccent, size: 20),
                   title: Text(
                     city.name,
-                    style: const TextStyle(color: Colors.white, fontSize: 14.5, fontWeight: FontWeight.w600),
+                    style: TextStyle(
+                      color: isDark ? Colors.white : const Color(0xFF102420),
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                   subtitle: Text(
                     city.country,
-                    style: const TextStyle(color: Colors.white60, fontSize: 12),
+                    style: TextStyle(
+                      color: isDark ? Colors.white60 : const Color(0xFF475B56),
+                      fontSize: 12,
+                    ),
                   ),
                   onTap: () async {
                     HapticFeedback.lightImpact();

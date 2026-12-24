@@ -133,15 +133,19 @@ class _NearbyMosquesScreenState extends State<NearbyMosquesScreen> {
       // 1. Konum servisleri açık mı kontrol et
       final isServiceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!isServiceEnabled && mounted) {
+        final isDark = Theme.of(context).brightness == Brightness.dark;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text('Cihaz konum servisi (GPS) kapalı. Lütfen GPS\'i açın.'),
+            content: Text(
+              'Cihaz konum servisi (GPS) kapalı. Lütfen GPS\'i açın.',
+              style: TextStyle(color: isDark ? Colors.white : const Color(0xFF102420)),
+            ),
             action: SnackBarAction(
               label: 'Ayarları Aç',
-              textColor: BeyanColors.tone(0xFFFFDF7A),
+              textColor: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A),
               onPressed: () => Geolocator.openLocationSettings(),
             ),
-            backgroundColor: BeyanColors.tone(0xFF032D26),
+            backgroundColor: isDark ? BeyanColors.tone(0xFF032D26) : const Color(0xFFFFFFFF),
             duration: const Duration(seconds: 4),
           ),
         );
@@ -154,15 +158,19 @@ class _NearbyMosquesScreenState extends State<NearbyMosquesScreen> {
       }
 
       if (perm == LocationPermission.deniedForever && mounted) {
+        final isDark = Theme.of(context).brightness == Brightness.dark;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text('Konum izni kalıcı reddedildi. Ayarlardan izin verin.'),
+            content: Text(
+              'Konum izni kalıcı reddedildi. Ayarlardan izin verin.',
+              style: TextStyle(color: isDark ? Colors.white : const Color(0xFF102420)),
+            ),
             action: SnackBarAction(
               label: 'Uygulama İzinleri',
-              textColor: BeyanColors.tone(0xFFFFDF7A),
+              textColor: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A),
               onPressed: () => Geolocator.openAppSettings(),
             ),
-            backgroundColor: BeyanColors.tone(0xFF032D26),
+            backgroundColor: isDark ? BeyanColors.tone(0xFF032D26) : const Color(0xFFFFFFFF),
             duration: const Duration(seconds: 5),
           ),
         );
@@ -320,10 +328,20 @@ class _NearbyMosquesScreenState extends State<NearbyMosquesScreen> {
   @override
   Widget build(BuildContext context) {
     final filtered = _filteredMosques;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final scaffoldBg = isDark ? BeyanColors.tone(0xFF011815) : const Color(0xFFF6F4EE);
+    final cardBg = isDark ? BeyanColors.tone(0xFF032620) : const Color(0xFFFFFFFF);
+    final titleInk = isDark ? Colors.white : const Color(0xFF102420);
+    final mutedInk = isDark ? Colors.white.withValues(alpha: 0.7) : const Color(0xFF475B56);
+    final goldAccent = isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A);
+    final goldBorder = BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.4 : 0.35);
 
     return Scaffold(
-      backgroundColor: BeyanColors.tone(0xFF011815),
+      backgroundColor: scaffoldBg,
       appBar: AppBar(
+        backgroundColor: isDark ? null : const Color(0xFFFFFFFF),
+        foregroundColor: isDark ? null : const Color(0xFF102420),
+        surfaceTintColor: Colors.transparent,
         title: const Text(
           'Yakındaki Camiler',
           style: TextStyle(fontWeight: FontWeight.bold),
@@ -331,7 +349,7 @@ class _NearbyMosquesScreenState extends State<NearbyMosquesScreen> {
         centerTitle: true,
         actions: [
           IconButton(
-            icon: Icon(Icons.my_location_rounded, color: BeyanColors.tone(0xFFFFDF7A)),
+            icon: Icon(Icons.my_location_rounded, color: goldAccent),
             tooltip: 'Konumu Yenile',
             onPressed: () {
               HapticFeedback.lightImpact();
@@ -348,12 +366,16 @@ class _NearbyMosquesScreenState extends State<NearbyMosquesScreen> {
               margin: const EdgeInsets.fromLTRB(16, 8, 16, 6),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [BeyanColors.tone(0xFF03312B), BeyanColors.tone(0xFF01241F)],
-                ),
+                gradient: isDark
+                    ? LinearGradient(
+                        colors: [BeyanColors.tone(0xFF03312B), BeyanColors.tone(0xFF01241F)],
+                      )
+                    : const LinearGradient(
+                        colors: [Color(0xFFFFFFFF), Color(0xFFF4F1E8)],
+                      ),
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(
-                  color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.4),
+                  color: goldBorder,
                   width: 1,
                 ),
               ),
@@ -363,10 +385,10 @@ class _NearbyMosquesScreenState extends State<NearbyMosquesScreen> {
                     width: 36,
                     height: 36,
                     decoration: BoxDecoration(
-                      color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.2),
+                      color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.2 : 0.14),
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(Icons.explore_rounded, color: BeyanColors.tone(0xFFFFDF7A), size: 20),
+                    child: Icon(Icons.explore_rounded, color: goldAccent, size: 20),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -376,7 +398,7 @@ class _NearbyMosquesScreenState extends State<NearbyMosquesScreen> {
                         Text(
                           _isLoading ? 'Camiler Taranıyor...' : '${filtered.length} Cami Bulundu',
                           style: TextStyle(
-                            color: BeyanColors.tone(0xFFFFDF7A),
+                            color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF0A463B),
                             fontWeight: FontWeight.bold,
                             fontSize: 14,
                           ),
@@ -384,7 +406,7 @@ class _NearbyMosquesScreenState extends State<NearbyMosquesScreen> {
                         Text(
                           _userLocationTitle,
                           style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.7),
+                            color: mutedInk,
                             fontSize: 11,
                           ),
                           maxLines: 1,
@@ -399,7 +421,7 @@ class _NearbyMosquesScreenState extends State<NearbyMosquesScreen> {
                       height: 18,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: BeyanColors.tone(0xFFFFDF7A),
+                        color: goldAccent,
                       ),
                     ),
                 ],
@@ -418,14 +440,22 @@ class _NearbyMosquesScreenState extends State<NearbyMosquesScreen> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [BeyanColors.tone(0xFF0F4C42), BeyanColors.tone(0xFF042E28)],
-                    ),
+                    gradient: isDark
+                        ? LinearGradient(
+                            colors: [BeyanColors.tone(0xFF0F4C42), BeyanColors.tone(0xFF042E28)],
+                          )
+                        : const LinearGradient(
+                            colors: [Color(0xFFFFFFFF), Color(0xFFF6F2E8)],
+                          ),
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.6)),
+                    border: Border.all(
+                      color: isDark
+                          ? BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.6)
+                          : const Color(0xFFD4AF37).withValues(alpha: 0.45),
+                    ),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.25),
+                        color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.05),
                         blurRadius: 6,
                         offset: const Offset(0, 2),
                       ),
@@ -436,10 +466,10 @@ class _NearbyMosquesScreenState extends State<NearbyMosquesScreen> {
                       Container(
                         padding: const EdgeInsets.all(7),
                         decoration: BoxDecoration(
-                          color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.2),
+                          color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.2 : 0.14),
                           shape: BoxShape.circle,
                         ),
-                        child: Icon(Icons.map_rounded, color: BeyanColors.tone(0xFFFFDF7A), size: 18),
+                        child: Icon(Icons.map_rounded, color: goldAccent, size: 18),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -449,20 +479,20 @@ class _NearbyMosquesScreenState extends State<NearbyMosquesScreen> {
                             Text(
                               'Google Haritalar\'da Çevredeki Tüm Camiler',
                               style: TextStyle(
-                                color: BeyanColors.tone(0xFFFFDF7A),
+                                color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF0A463B),
                                 fontWeight: FontWeight.bold,
                                 fontSize: 13,
                               ),
                             ),
                             const SizedBox(height: 2),
-                            const Text(
+                            Text(
                               'Google verileriyle canlı cami, mescid ve yol tariflerini aç',
-                              style: TextStyle(color: Colors.white70, fontSize: 11),
+                              style: TextStyle(color: mutedInk, fontSize: 11),
                             ),
                           ],
                         ),
                       ),
-                      Icon(Icons.arrow_forward_ios_rounded, color: BeyanColors.tone(0xFFFFDF7A), size: 14),
+                      Icon(Icons.arrow_forward_ios_rounded, color: goldAccent, size: 14),
                     ],
                   ),
                 ),
@@ -475,18 +505,22 @@ class _NearbyMosquesScreenState extends State<NearbyMosquesScreen> {
                 margin: const EdgeInsets.fromLTRB(16, 0, 16, 6),
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 decoration: BoxDecoration(
-                  color: Colors.amber.withValues(alpha: 0.12),
+                  color: Colors.amber.withValues(alpha: isDark ? 0.12 : 0.14),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.amber.withValues(alpha: 0.3)),
+                  border: Border.all(color: Colors.amber.withValues(alpha: isDark ? 0.3 : 0.45)),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.location_off_rounded, color: Colors.amber, size: 16),
+                    Icon(
+                      Icons.location_off_rounded,
+                      color: isDark ? Colors.amber : const Color(0xFFB45309),
+                      size: 16,
+                    ),
                     const SizedBox(width: 8),
-                    const Expanded(
+                    Expanded(
                       child: Text(
                         'En yakın camileri canlı görmek için konum izni gereklidir.',
-                        style: TextStyle(color: Colors.white70, fontSize: 11),
+                        style: TextStyle(color: isDark ? Colors.white70 : const Color(0xFF475B56), fontSize: 11),
                       ),
                     ),
                     TextButton(
@@ -495,7 +529,14 @@ class _NearbyMosquesScreenState extends State<NearbyMosquesScreen> {
                         _loadNearbyMosques();
                       },
                       style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: Size.zero),
-                      child: const Text('İzin Ver', style: TextStyle(color: Colors.amber, fontWeight: FontWeight.bold, fontSize: 11.5)),
+                      child: Text(
+                        'İzin Ver',
+                        style: TextStyle(
+                          color: isDark ? Colors.amber : const Color(0xFF92400E),
+                          fontWeight: FontWeight.bold,
+                          fontSize: 11.5,
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -507,18 +548,25 @@ class _NearbyMosquesScreenState extends State<NearbyMosquesScreen> {
                 margin: const EdgeInsets.fromLTRB(16, 0, 16, 6),
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 decoration: BoxDecoration(
-                  color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.12),
+                  color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.12 : 0.10),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.3)),
+                  border: Border.all(
+                    color: isDark
+                        ? BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.3)
+                        : const Color(0xFFD4AF37).withValues(alpha: 0.38),
+                  ),
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.info_outline_rounded, color: BeyanColors.tone(0xFFFFDF7A), size: 16),
+                    Icon(Icons.info_outline_rounded, color: goldAccent, size: 16),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         'İnternetsiz modda seçkin tarihi camiler listeleniyor. Mahallenizdeki camiler için üstteki butondan Haritaları açabilirsiniz.',
-                        style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 11),
+                        style: TextStyle(
+                          color: isDark ? Colors.white.withValues(alpha: 0.8) : const Color(0xFF475B56),
+                          fontSize: 11,
+                        ),
                       ),
                     ),
                   ],
@@ -530,20 +578,25 @@ class _NearbyMosquesScreenState extends State<NearbyMosquesScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Container(
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.06),
+                  color: isDark ? Colors.white.withValues(alpha: 0.06) : const Color(0xFFFFFFFF),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: Colors.white12),
+                  border: Border.all(
+                    color: isDark ? Colors.white12 : const Color(0xFFD4AF37).withValues(alpha: 0.32),
+                  ),
                 ),
                 child: TextField(
                   controller: _searchCtrl,
-                  style: const TextStyle(color: Colors.white, fontSize: 13.5),
+                  style: TextStyle(color: titleInk, fontSize: 13.5),
                   decoration: InputDecoration(
                     hintText: 'Cami adına veya semte göre ara...',
-                    hintStyle: const TextStyle(color: Colors.white38, fontSize: 13),
-                    prefixIcon: Icon(Icons.search_rounded, color: BeyanColors.tone(0xFFFFDF7A), size: 20),
+                    hintStyle: TextStyle(
+                      color: isDark ? Colors.white38 : const Color(0xFF475B56).withValues(alpha: 0.7),
+                      fontSize: 13,
+                    ),
+                    prefixIcon: Icon(Icons.search_rounded, color: goldAccent, size: 20),
                     suffixIcon: _searchQuery.isNotEmpty
                         ? IconButton(
-                            icon: const Icon(Icons.clear_rounded, color: Colors.white54, size: 18),
+                            icon: Icon(Icons.clear_rounded, color: isDark ? Colors.white54 : const Color(0xFF475B56), size: 18),
                             onPressed: () {
                               _searchCtrl.clear();
                               setState(() => _searchQuery = '');
@@ -566,11 +619,11 @@ class _NearbyMosquesScreenState extends State<NearbyMosquesScreen> {
               physics: const BouncingScrollPhysics(),
               child: Row(
                 children: [
-                  _buildDistFilterChip('Tümü', null),
-                  _buildDistFilterChip('< 1 km', 1000),
-                  _buildDistFilterChip('< 2 km', 2000),
-                  _buildDistFilterChip('< 5 km', 5000),
-                  _buildDistFilterChip('< 10 km', 10000),
+                  _buildDistFilterChip('Tümü', null, isDark),
+                  _buildDistFilterChip('< 1 km', 1000, isDark),
+                  _buildDistFilterChip('< 2 km', 2000, isDark),
+                  _buildDistFilterChip('< 5 km', 5000, isDark),
+                  _buildDistFilterChip('< 10 km', 10000, isDark),
                 ],
               ),
             ),
@@ -579,7 +632,7 @@ class _NearbyMosquesScreenState extends State<NearbyMosquesScreen> {
             // ── 3. Cami Listesi ─────────────────────────────────────
             Expanded(
               child: _isLoading && _allMosques.isEmpty
-                  ? Center(child: CircularProgressIndicator(color: BeyanColors.tone(0xFFD4AF37)))
+                  ? Center(child: CircularProgressIndicator(color: isDark ? BeyanColors.tone(0xFFD4AF37) : const Color(0xFF9E7B20)))
                   : filtered.isEmpty
                       ? Center(
                           child: Padding(
@@ -587,17 +640,21 @@ class _NearbyMosquesScreenState extends State<NearbyMosquesScreen> {
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(Icons.mosque_outlined, size: 52, color: Colors.white.withValues(alpha: 0.35)),
+                                Icon(
+                                  Icons.mosque_outlined,
+                                  size: 52,
+                                  color: isDark ? Colors.white.withValues(alpha: 0.35) : const Color(0xFF0A463B).withValues(alpha: 0.35),
+                                ),
                                 const SizedBox(height: 12),
-                                const Text(
+                                Text(
                                   'Bu Filtrede Cami Bulunamadı',
-                                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
+                                  style: TextStyle(color: titleInk, fontWeight: FontWeight.bold, fontSize: 15),
                                 ),
                                 const SizedBox(height: 6),
                                 Text(
                                   'Filtreyi genişletebilir veya doğrudan Haritalar üzerinde çevrenizdeki tüm camileri inceleyebilirsiniz.',
                                   textAlign: TextAlign.center,
-                                  style: TextStyle(color: Colors.white.withValues(alpha: 0.65), fontSize: 12),
+                                  style: TextStyle(color: mutedInk, fontSize: 12),
                                 ),
                                 const SizedBox(height: 16),
                                 Wrap(
@@ -616,8 +673,8 @@ class _NearbyMosquesScreenState extends State<NearbyMosquesScreen> {
                                       icon: const Icon(Icons.refresh_rounded, size: 16),
                                       label: const Text('Filtreyi Sıfırla'),
                                       style: OutlinedButton.styleFrom(
-                                        foregroundColor: BeyanColors.tone(0xFFFFDF7A),
-                                        side: BorderSide(color: BeyanColors.tone(0xFFFFDF7A)),
+                                        foregroundColor: goldAccent,
+                                        side: BorderSide(color: goldAccent),
                                       ),
                                     ),
                                     ElevatedButton.icon(
@@ -638,15 +695,15 @@ class _NearbyMosquesScreenState extends State<NearbyMosquesScreen> {
                           ),
                         )
                       : RefreshIndicator(
-                          color: BeyanColors.tone(0xFFD4AF37),
-                          backgroundColor: BeyanColors.tone(0xFF032620),
+                          color: isDark ? BeyanColors.tone(0xFFD4AF37) : const Color(0xFF9E7B20),
+                          backgroundColor: cardBg,
                           onRefresh: _loadNearbyMosques,
                           child: ListView.builder(
                             padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
                             physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
                             itemCount: filtered.length,
                             itemBuilder: (context, index) {
-                              return _buildMosqueCard(filtered[index]);
+                              return _buildMosqueCard(filtered[index], isDark);
                             },
                           ),
                         ),
@@ -657,7 +714,7 @@ class _NearbyMosquesScreenState extends State<NearbyMosquesScreen> {
     );
   }
 
-  Widget _buildDistFilterChip(String label, double? dist) {
+  Widget _buildDistFilterChip(String label, double? dist, bool isDark) {
     final isSelected = _maxDistanceFilter == dist;
     return Padding(
       padding: const EdgeInsets.only(right: 6),
@@ -666,9 +723,18 @@ class _NearbyMosquesScreenState extends State<NearbyMosquesScreen> {
         selected: isSelected,
         onSelected: (_) => setState(() => _maxDistanceFilter = dist),
         selectedColor: BeyanColors.tone(0xFFD4AF37),
-        backgroundColor: Colors.white.withValues(alpha: 0.06),
+        backgroundColor: isDark ? Colors.white.withValues(alpha: 0.06) : const Color(0xFFFFFFFF),
+        side: isDark
+            ? null
+            : BorderSide(
+                color: isSelected
+                    ? const Color(0xFFB5922E)
+                    : const Color(0xFFD4AF37).withValues(alpha: 0.35),
+              ),
         labelStyle: TextStyle(
-          color: isSelected ? Colors.black : Colors.white70,
+          color: isSelected
+              ? Colors.black
+              : (isDark ? Colors.white70 : const Color(0xFF102420)),
           fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
           fontSize: 11.5,
         ),
@@ -676,7 +742,12 @@ class _NearbyMosquesScreenState extends State<NearbyMosquesScreen> {
     );
   }
 
-  Widget _buildMosqueCard(NearbyMosque mosque) {
+  Widget _buildMosqueCard(NearbyMosque mosque, bool isDark) {
+    final goldAccent = isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A);
+    final titleInk = isDark ? Colors.white : const Color(0xFF102420);
+    final mutedInk = isDark ? Colors.white.withValues(alpha: 0.65) : const Color(0xFF475B56);
+    final dirColor = isDark ? BeyanColors.tone(0xFF2DD4BF) : const Color(0xFF0A463B);
+
     return InkWell(
       onTap: () {
         HapticFeedback.lightImpact();
@@ -691,12 +762,21 @@ class _NearbyMosquesScreenState extends State<NearbyMosquesScreen> {
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: BeyanColors.tone(0xFF032620),
+          color: isDark ? BeyanColors.tone(0xFF032620) : const Color(0xFFFFFFFF),
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
-            color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.25),
+            color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.25 : 0.32),
             width: 1,
           ),
+          boxShadow: isDark
+              ? null
+              : [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.04),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -708,14 +788,14 @@ class _NearbyMosquesScreenState extends State<NearbyMosquesScreen> {
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.15),
+                    color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.15 : 0.12),
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.4),
+                      color: goldAccent.withValues(alpha: 0.4),
                       width: 1,
                     ),
                   ),
-                  child: Icon(Icons.mosque_rounded, color: BeyanColors.tone(0xFFFFDF7A), size: 20),
+                  child: Icon(Icons.mosque_rounded, color: goldAccent, size: 20),
                 ),
                 const SizedBox(width: 12),
 
@@ -726,8 +806,8 @@ class _NearbyMosquesScreenState extends State<NearbyMosquesScreen> {
                     children: [
                       Text(
                         mosque.name,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: titleInk,
                           fontSize: 14.5,
                           fontWeight: FontWeight.bold,
                         ),
@@ -738,7 +818,7 @@ class _NearbyMosquesScreenState extends State<NearbyMosquesScreen> {
                       Text(
                         mosque.address ?? 'Yakın Çevre',
                         style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.65),
+                          color: mutedInk,
                           fontSize: 12,
                         ),
                         maxLines: 1,
@@ -752,14 +832,14 @@ class _NearbyMosquesScreenState extends State<NearbyMosquesScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(
-                    color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.2),
+                    color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.2 : 0.14),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.5)),
+                    border: Border.all(color: goldAccent.withValues(alpha: 0.45)),
                   ),
                   child: Text(
                     mosque.formattedDistance,
                     style: TextStyle(
-                      color: BeyanColors.tone(0xFFFFDF7A),
+                      color: goldAccent,
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
                     ),
@@ -773,20 +853,20 @@ class _NearbyMosquesScreenState extends State<NearbyMosquesScreen> {
             Row(
               children: [
                 // Yürüme Süresi
-                Icon(Icons.directions_walk_rounded, size: 14, color: Colors.white.withValues(alpha: 0.7)),
+                Icon(Icons.directions_walk_rounded, size: 14, color: mutedInk),
                 const SizedBox(width: 4),
                 Text(
                   '~${mosque.estimatedWalkingMinutes} dk',
-                  style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 11.5),
+                  style: TextStyle(color: isDark ? Colors.white.withValues(alpha: 0.8) : const Color(0xFF475B56), fontSize: 11.5),
                 ),
                 const SizedBox(width: 14),
 
                 // Yön
-                Icon(Icons.navigation_rounded, size: 12, color: BeyanColors.tone(0xFF2DD4BF).withValues(alpha: 0.8)),
+                Icon(Icons.navigation_rounded, size: 12, color: dirColor.withValues(alpha: 0.85)),
                 const SizedBox(width: 4),
                 Text(
                   mosque.compassDirection,
-                  style: TextStyle(color: BeyanColors.tone(0xFF2DD4BF), fontSize: 11),
+                  style: TextStyle(color: dirColor, fontSize: 11, fontWeight: FontWeight.w500),
                 ),
 
                 const Spacer(),

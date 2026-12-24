@@ -68,8 +68,12 @@ class _RamadanSpecialOfferSheetState
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final strings = ref.watch(appStringsProvider);
     final isPremium = ref.watch(premiumProvider).isPremium;
+    final titleColor = isDark ? Colors.white : const Color(0xFF102420);
+    final mutedColor = isDark ? Colors.white.withValues(alpha: 0.75) : const Color(0xFF475B56);
+    final accentGold = isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A);
 
     // Fiyat: Standart Ömür Boyu ₺499,99 -> %50 Ramazan İndirimi ile ₺249,99
     const originalPriceStr = '₺499,99';
@@ -80,18 +84,31 @@ class _RamadanSpecialOfferSheetState
         maxHeight: MediaQuery.of(context).size.height * 0.90,
       ),
       decoration: BoxDecoration(
-        color: BeyanColors.tone(0xFF021713),
+        color: isDark ? BeyanColors.tone(0xFF021713) : const Color(0xFFF6F4EE),
         borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
         border: Border(
-          top: BorderSide(color: BeyanColors.tone(0xFFFFDF7A), width: 1.8),
-          left: BorderSide(color: BeyanColors.tone(0xFFD4AF37), width: 0.8),
-          right: BorderSide(color: BeyanColors.tone(0xFFD4AF37), width: 0.8),
+          top: BorderSide(
+            color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFFD4AF37),
+            width: 1.8,
+          ),
+          left: BorderSide(
+            color: isDark
+                ? BeyanColors.tone(0xFFD4AF37)
+                : const Color(0xFFD4AF37).withValues(alpha: 0.45),
+            width: 0.8,
+          ),
+          right: BorderSide(
+            color: isDark
+                ? BeyanColors.tone(0xFFD4AF37)
+                : const Color(0xFFD4AF37).withValues(alpha: 0.45),
+            width: 0.8,
+          ),
         ),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
-            color: Colors.black,
-            blurRadius: 40,
-            offset: Offset(0, -10),
+            color: isDark ? Colors.black : const Color(0xFF0A463B).withValues(alpha: 0.14),
+            blurRadius: isDark ? 40 : 28,
+            offset: const Offset(0, -8),
           ),
         ],
       ),
@@ -110,7 +127,9 @@ class _RamadanSpecialOfferSheetState
                   width: 44,
                   height: 5,
                   decoration: BoxDecoration(
-                    color: Colors.white24,
+                    color: isDark
+                        ? Colors.white24
+                        : const Color(0xFF0A463B).withValues(alpha: 0.18),
                     borderRadius: BorderRadius.circular(2.5),
                   ),
                 ),
@@ -122,14 +141,22 @@ class _RamadanSpecialOfferSheetState
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFF2A1C04), Color(0xFF140D02)],
+                    gradient: LinearGradient(
+                      colors: isDark
+                          ? const [Color(0xFF2A1C04), Color(0xFF140D02)]
+                          : const [Color(0xFFFFFDF7), Color(0xFFF3EBDA)],
                     ),
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: BeyanColors.tone(0xFFFFDF7A), width: 1.2),
+                    border: Border.all(
+                      color: isDark
+                          ? BeyanColors.tone(0xFFFFDF7A)
+                          : const Color(0xFFD4AF37).withValues(alpha: 0.55),
+                      width: 1.2,
+                    ),
                     boxShadow: [
                       BoxShadow(
-                        color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.25),
+                        color: (isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFFD4AF37))
+                            .withValues(alpha: isDark ? 0.25 : 0.18),
                         blurRadius: 12,
                       ),
                     ],
@@ -144,7 +171,7 @@ class _RamadanSpecialOfferSheetState
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w900,
-                          color: BeyanColors.tone(0xFFFFDF7A),
+                          color: accentGold,
                           letterSpacing: 1.1,
                         ),
                       ),
@@ -154,13 +181,13 @@ class _RamadanSpecialOfferSheetState
               ),
               const SizedBox(height: 14),
 
-              const Text(
+              Text(
                 'Ömür Boyu Sahip Ol\n%50 Ramazan İndirimi',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.w900,
-                  color: Colors.white,
+                  color: titleColor,
                   height: 1.25,
                 ),
               ),
@@ -171,7 +198,7 @@ class _RamadanSpecialOfferSheetState
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 13,
-                  color: Colors.white.withValues(alpha: 0.75),
+                  color: mutedColor,
                   height: 1.4,
                 ),
               ),
@@ -179,21 +206,25 @@ class _RamadanSpecialOfferSheetState
 
               // ── Ramazan Özel Avantajları ──────────────────────────────────
               _buildFeatureItem(
+                isDark: isDark,
                 icon: Icons.hourglass_top_rounded,
                 title: 'İftar & Sahur Kilit Ekranı Canlı Takip',
                 subtitle: 'İftara ve sahura ne kadar kaldığını telefon kilidini açmadan anlık görün.',
               ),
               _buildFeatureItem(
+                isDark: isDark,
                 icon: Icons.auto_stories_rounded,
                 title: '30 Günde Hatim Takipçisi',
                 subtitle: 'Tüm cüzlerinizi eksiksiz takip edin, sayfa numaraları ve hatim duasıyla tamamlayın.',
               ),
               _buildFeatureItem(
+                isDark: isDark,
                 icon: Icons.volume_up_rounded,
                 title: 'Mekke & Medine Kâbe Ezan Makamları',
                 subtitle: 'Harem-i Şerif ve Ravza-i Mutahhara müezzinlerinin sesleriyle vaktin huzurunu yaşayın.',
               ),
               _buildFeatureItem(
+                isDark: isDark,
                 icon: Icons.block_rounded,
                 title: '%100 Reklamsız Huşû Deneyimi',
                 subtitle: 'Sıfır reklam, sıfır dikkat dağıtıcı unsur ile saf ibadet ortamı.',
@@ -205,15 +236,23 @@ class _RamadanSpecialOfferSheetState
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [
-                      BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.15),
-                      BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.05),
-                    ],
+                    colors: isDark
+                        ? [
+                            BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.15),
+                            BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.05),
+                          ]
+                        : const [
+                            Color(0xFFFFFFFF),
+                            Color(0xFFF3EBDA),
+                          ],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: BeyanColors.tone(0xFFFFDF7A), width: 1.4),
+                  border: Border.all(
+                    color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFFD4AF37),
+                    width: 1.4,
+                  ),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -226,14 +265,17 @@ class _RamadanSpecialOfferSheetState
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
-                            color: BeyanColors.tone(0xFFFFDF7A),
+                            color: accentGold,
                             letterSpacing: 1,
                           ),
                         ),
                         const SizedBox(height: 4),
-                        const Text(
+                        Text(
                           'Tek Seferlik Ödeme',
-                          style: TextStyle(fontSize: 13, color: Colors.white70),
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: isDark ? Colors.white70 : const Color(0xFF475B56),
+                          ),
                         ),
                       ],
                     ),
@@ -243,13 +285,13 @@ class _RamadanSpecialOfferSheetState
                         Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Text(
+                            Text(
                               originalPriceStr,
                               style: TextStyle(
                                 fontSize: 13,
-                                color: Colors.white54,
+                                color: isDark ? Colors.white54 : const Color(0xFF475B56),
                                 decoration: TextDecoration.lineThrough,
-                                decorationColor: Color(0xFFFF6B6B),
+                                decorationColor: const Color(0xFFFF6B6B),
                                 decorationThickness: 2,
                               ),
                             ),
@@ -259,7 +301,7 @@ class _RamadanSpecialOfferSheetState
                               style: TextStyle(
                                 fontSize: 24,
                                 fontWeight: FontWeight.w900,
-                                color: BeyanColors.tone(0xFFFFDF7A),
+                                color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF0A463B),
                               ),
                             ),
                           ],
@@ -268,7 +310,7 @@ class _RamadanSpecialOfferSheetState
                           '%50 Ramazan İndirimi',
                           style: TextStyle(
                             fontSize: 11,
-                            color: BeyanColors.tone(0xFFFFDF7A),
+                            color: accentGold,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -284,7 +326,7 @@ class _RamadanSpecialOfferSheetState
                 Container(
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   decoration: BoxDecoration(
-                    color: BeyanColors.tone(0xFF0F5A47),
+                    color: isDark ? BeyanColors.tone(0xFF0F5A47) : const Color(0xFF0A463B),
                     borderRadius: BorderRadius.circular(18),
                   ),
                   child: const Center(
@@ -315,7 +357,7 @@ class _RamadanSpecialOfferSheetState
                       borderRadius: BorderRadius.circular(18),
                       boxShadow: [
                         BoxShadow(
-                          color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.4),
+                          color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.4 : 0.28),
                           blurRadius: 18,
                           offset: const Offset(0, 4),
                         ),
@@ -355,13 +397,19 @@ class _RamadanSpecialOfferSheetState
                       strings.restorePurchases,
                       style: TextStyle(
                         fontSize: 12,
-                        color: Colors.white.withValues(alpha: 0.6),
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.6)
+                            : const Color(0xFF475B56),
                       ),
                     ),
                   ),
                   Text(
                     '•',
-                    style: TextStyle(color: Colors.white.withValues(alpha: 0.4)),
+                    style: TextStyle(
+                      color: isDark
+                          ? Colors.white.withValues(alpha: 0.4)
+                          : const Color(0xFF475B56).withValues(alpha: 0.5),
+                    ),
                   ),
                   TextButton(
                     onPressed: () => BeyanNavigatorGuard.safePop(context),
@@ -369,7 +417,9 @@ class _RamadanSpecialOfferSheetState
                       'Belki Daha Sonra',
                       style: TextStyle(
                         fontSize: 12,
-                        color: Colors.white.withValues(alpha: 0.6),
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.6)
+                            : const Color(0xFF475B56),
                       ),
                     ),
                   ),
@@ -383,6 +433,7 @@ class _RamadanSpecialOfferSheetState
   }
 
   Widget _buildFeatureItem({
+    required bool isDark,
     required IconData icon,
     required String title,
     required String subtitle,
@@ -395,14 +446,22 @@ class _RamadanSpecialOfferSheetState
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.15),
+              color: isDark
+                  ? BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.15)
+                  : const Color(0xFFFFFFFF),
               shape: BoxShape.circle,
               border: Border.all(
-                color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.4),
+                color: isDark
+                    ? BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.4)
+                    : const Color(0xFFD4AF37).withValues(alpha: 0.45),
                 width: 1,
               ),
             ),
-            child: Icon(icon, color: BeyanColors.tone(0xFFFFDF7A), size: 18),
+            child: Icon(
+              icon,
+              color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A),
+              size: 18,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -411,10 +470,10 @@ class _RamadanSpecialOfferSheetState
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: isDark ? Colors.white : const Color(0xFF102420),
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -422,7 +481,9 @@ class _RamadanSpecialOfferSheetState
                   subtitle,
                   style: TextStyle(
                     fontSize: 11,
-                    color: Colors.white.withValues(alpha: 0.7),
+                    color: isDark
+                        ? Colors.white.withValues(alpha: 0.7)
+                        : const Color(0xFF475B56),
                     height: 1.3,
                   ),
                 ),

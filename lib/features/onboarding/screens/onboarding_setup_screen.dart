@@ -143,6 +143,7 @@ class _OnboardingSetupScreenState extends ConsumerState<OnboardingSetupScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final prayerAsync = ref.watch(prayerTimesNotifierProvider);
     final locationAsync = ref.watch(locationProvider);
     final dailyTimes = prayerAsync.valueOrNull;
@@ -151,7 +152,7 @@ class _OnboardingSetupScreenState extends ConsumerState<OnboardingSetupScreen> {
     final isDefaultLoc = locationData?.isDefaultFallback ?? true;
 
     return Scaffold(
-      backgroundColor: BeyanColors.tone(0xFF021A15),
+      backgroundColor: isDark ? BeyanColors.tone(0xFF021A15) : const Color(0xFFF6F4EE),
       body: SafeArea(
         child: Column(
           children: [
@@ -172,8 +173,10 @@ class _OnboardingSetupScreenState extends ConsumerState<OnboardingSetupScreen> {
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(99),
                               color: active
-                                  ? BeyanColors.tone(0xFFFFDF7A)
-                                  : Colors.white.withValues(alpha: 0.14),
+                                  ? (isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A))
+                                  : (isDark
+                                      ? Colors.white.withValues(alpha: 0.14)
+                                      : const Color(0xFF0A463B).withValues(alpha: 0.12)),
                             ),
                           ),
                         );
@@ -186,7 +189,9 @@ class _OnboardingSetupScreenState extends ConsumerState<OnboardingSetupScreen> {
                     child: Text(
                       'Atla',
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.65),
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.65)
+                            : const Color(0xFF475B56),
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                       ),
@@ -202,9 +207,9 @@ class _OnboardingSetupScreenState extends ConsumerState<OnboardingSetupScreen> {
                 controller: _pageController,
                 physics: const NeverScrollableScrollPhysics(),
                 children: [
-                  _buildStep1Location(locationName, isDefaultLoc),
-                  _buildStep2Notifications(),
-                  _buildStep3Ready(dailyTimes, locationName),
+                  _buildStep1Location(locationName, isDefaultLoc, isDark),
+                  _buildStep2Notifications(isDark),
+                  _buildStep3Ready(dailyTimes, locationName, isDark),
                 ],
               ),
             ),
@@ -214,18 +219,22 @@ class _OnboardingSetupScreenState extends ConsumerState<OnboardingSetupScreen> {
     );
   }
 
-  Widget _buildStep1Location(String locationName, bool isDefaultLoc) {
+  Widget _buildStep1Location(String locationName, bool isDefaultLoc, bool isDark) {
+    final accentGold = isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A);
+    final titleColor = isDark ? Colors.white : const Color(0xFF102420);
+    final mutedColor = isDark ? Colors.white.withValues(alpha: 0.72) : const Color(0xFF475B56);
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 18, 24, 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _stepBadge('ADIM 1 / 3 • KONUM'),
+          _stepBadge('ADIM 1 / 3 • KONUM', isDark),
           const SizedBox(height: 14),
-          const Text(
+          Text(
             'İlçeni seç, vakitlerin\ndoğru hesaplansın.',
             style: TextStyle(
-              color: Colors.white,
+              color: titleColor,
               fontSize: 28,
               fontWeight: FontWeight.w800,
               height: 1.18,
@@ -235,7 +244,7 @@ class _OnboardingSetupScreenState extends ConsumerState<OnboardingSetupScreen> {
           Text(
             'Konum verin yalnızca cihazında işlenir. İstersen GPS izni vermeden il ve ilçeni seçerek hemen devam edebilirsin.',
             style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.72),
+              color: mutedColor,
               fontSize: 14,
               height: 1.5,
             ),
@@ -247,19 +256,34 @@ class _OnboardingSetupScreenState extends ConsumerState<OnboardingSetupScreen> {
             width: double.infinity,
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: BeyanColors.tone(0xFF052E26),
+              color: isDark ? BeyanColors.tone(0xFF052E26) : const Color(0xFFFFFFFF),
               borderRadius: BorderRadius.circular(18),
               border: Border.all(
                 color: isDefaultLoc
-                    ? Colors.amber.withValues(alpha: 0.45)
-                    : BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.5),
+                    ? (isDark
+                        ? Colors.amber.withValues(alpha: 0.45)
+                        : const Color(0xFFD4AF37).withValues(alpha: 0.45))
+                    : (isDark
+                        ? BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.5)
+                        : const Color(0xFF0A463B).withValues(alpha: 0.35)),
               ),
+              boxShadow: isDark
+                  ? null
+                  : [
+                      BoxShadow(
+                        color: const Color(0xFF0A463B).withValues(alpha: 0.06),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
             ),
             child: Row(
               children: [
                 Icon(
                   isDefaultLoc ? Icons.location_searching_rounded : Icons.check_circle_rounded,
-                  color: isDefaultLoc ? Colors.amber : BeyanColors.tone(0xFFFFDF7A),
+                  color: isDefaultLoc
+                      ? (isDark ? Colors.amber : const Color(0xFF8A6B1A))
+                      : (isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF0A463B)),
                   size: 24,
                 ),
                 const SizedBox(width: 12),
@@ -270,15 +294,17 @@ class _OnboardingSetupScreenState extends ConsumerState<OnboardingSetupScreen> {
                       Text(
                         isDefaultLoc ? 'Henüz ilçe seçilmedi' : 'Seçili Konum',
                         style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.65),
+                          color: isDark
+                              ? Colors.white.withValues(alpha: 0.65)
+                              : const Color(0xFF475B56),
                           fontSize: 11.5,
                         ),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         isDefaultLoc ? 'Lütfen aşağıdan ilçe veya GPS seçin' : locationName,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: titleColor,
                           fontSize: 15.5,
                           fontWeight: FontWeight.bold,
                         ),
@@ -306,8 +332,8 @@ class _OnboardingSetupScreenState extends ConsumerState<OnboardingSetupScreen> {
                 style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
               ),
               style: ElevatedButton.styleFrom(
-                backgroundColor: BeyanColors.tone(0xFFFFDF7A),
-                foregroundColor: BeyanColors.tone(0xFF02201B),
+                backgroundColor: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF0A463B),
+                foregroundColor: isDark ? BeyanColors.tone(0xFF02201B) : Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 15),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
@@ -324,10 +350,13 @@ class _OnboardingSetupScreenState extends ConsumerState<OnboardingSetupScreen> {
             child: OutlinedButton.icon(
               onPressed: _locating ? null : _useGpsLocation,
               icon: _locating
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 18,
                       height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: isDark ? Colors.white : const Color(0xFF0A463B),
+                      ),
                     )
                   : const Icon(Icons.my_location_rounded, size: 19),
               label: Text(
@@ -335,8 +364,12 @@ class _OnboardingSetupScreenState extends ConsumerState<OnboardingSetupScreen> {
                 style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
               ),
               style: OutlinedButton.styleFrom(
-                foregroundColor: Colors.white,
-                side: BorderSide(color: Colors.white.withValues(alpha: 0.25)),
+                foregroundColor: isDark ? Colors.white : const Color(0xFF0A463B),
+                side: BorderSide(
+                  color: isDark
+                      ? Colors.white.withValues(alpha: 0.25)
+                      : const Color(0xFFD4AF37).withValues(alpha: 0.5),
+                ),
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
@@ -352,12 +385,15 @@ class _OnboardingSetupScreenState extends ConsumerState<OnboardingSetupScreen> {
             child: ElevatedButton(
               onPressed: () => _goToStep(1),
               style: ElevatedButton.styleFrom(
-                backgroundColor: BeyanColors.tone(0xFF0F5A47),
-                foregroundColor: Colors.white,
+                backgroundColor: isDark ? BeyanColors.tone(0xFF0F5A47) : const Color(0xFFFFFFFF),
+                foregroundColor: isDark ? Colors.white : const Color(0xFF0A463B),
+                elevation: isDark ? null : 0,
                 padding: const EdgeInsets.symmetric(vertical: 15),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
-                  side: BorderSide(color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.35)),
+                  side: BorderSide(
+                    color: accentGold.withValues(alpha: isDark ? 0.35 : 0.45),
+                  ),
                 ),
               ),
               child: const Text(
@@ -371,7 +407,7 @@ class _OnboardingSetupScreenState extends ConsumerState<OnboardingSetupScreen> {
     );
   }
 
-  Widget _buildStep2Notifications() {
+  Widget _buildStep2Notifications(bool isDark) {
     final labels = {
       PrayerName.fajr: 'İmsak',
       PrayerName.sunrise: 'Güneş',
@@ -380,18 +416,21 @@ class _OnboardingSetupScreenState extends ConsumerState<OnboardingSetupScreen> {
       PrayerName.maghrib: 'Akşam',
       PrayerName.isha: 'Yatsı',
     };
+    final titleColor = isDark ? Colors.white : const Color(0xFF102420);
+    final mutedColor = isDark ? Colors.white.withValues(alpha: 0.72) : const Color(0xFF475B56);
+    final accentGold = isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 18, 24, 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _stepBadge('ADIM 2 / 3 • BİLDİRİMLER'),
+          _stepBadge('ADIM 2 / 3 • BİLDİRİMLER', isDark),
           const SizedBox(height: 14),
-          const Text(
+          Text(
             'Hangi vakitlerde\nuyarı istersin?',
             style: TextStyle(
-              color: Colors.white,
+              color: titleColor,
               fontSize: 28,
               fontWeight: FontWeight.w800,
               height: 1.18,
@@ -401,7 +440,7 @@ class _OnboardingSetupScreenState extends ConsumerState<OnboardingSetupScreen> {
           Text(
             'İstediğin vakitleri ve vakit girmeden kaç dakika önce hatırlatma almak istediğini seç.',
             style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.72),
+              color: mutedColor,
               fontSize: 14,
               height: 1.45,
             ),
@@ -424,13 +463,17 @@ class _OnboardingSetupScreenState extends ConsumerState<OnboardingSetupScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
                   decoration: BoxDecoration(
                     color: active
-                        ? BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.18)
-                        : BeyanColors.tone(0xFF06251F),
+                        ? (isDark
+                            ? BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.18)
+                            : const Color(0xFF0A463B).withValues(alpha: 0.08))
+                        : (isDark ? BeyanColors.tone(0xFF06251F) : const Color(0xFFFFFFFF)),
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
                       color: active
-                          ? BeyanColors.tone(0xFFFFDF7A)
-                          : Colors.white.withValues(alpha: 0.12),
+                          ? (isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF0A463B))
+                          : (isDark
+                              ? Colors.white.withValues(alpha: 0.12)
+                              : const Color(0xFFD4AF37).withValues(alpha: 0.30)),
                     ),
                   ),
                   child: Row(
@@ -439,13 +482,17 @@ class _OnboardingSetupScreenState extends ConsumerState<OnboardingSetupScreen> {
                       Icon(
                         active ? Icons.notifications_active_rounded : Icons.notifications_off_outlined,
                         size: 16,
-                        color: active ? BeyanColors.tone(0xFFFFDF7A) : Colors.white38,
+                        color: active
+                            ? (isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A))
+                            : (isDark ? Colors.white38 : const Color(0xFF475B56).withValues(alpha: 0.5)),
                       ),
                       const SizedBox(width: 7),
                       Text(
                         labels[p] ?? p.name,
                         style: TextStyle(
-                          color: active ? Colors.white : Colors.white54,
+                          color: active
+                              ? (isDark ? Colors.white : const Color(0xFF0A463B))
+                              : (isDark ? Colors.white54 : const Color(0xFF475B56)),
                           fontWeight: FontWeight.w700,
                           fontSize: 13.5,
                         ),
@@ -461,7 +508,7 @@ class _OnboardingSetupScreenState extends ConsumerState<OnboardingSetupScreen> {
           Text(
             'Vakit Öncesi Erken Hatırlatma',
             style: TextStyle(
-              color: BeyanColors.tone(0xFFFFDF7A),
+              color: accentGold,
               fontSize: 13,
               fontWeight: FontWeight.bold,
             ),
@@ -485,19 +532,23 @@ class _OnboardingSetupScreenState extends ConsumerState<OnboardingSetupScreen> {
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         color: selected
-                            ? BeyanColors.tone(0xFFFFDF7A)
-                            : BeyanColors.tone(0xFF06251F),
+                            ? (isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFFD4AF37))
+                            : (isDark ? BeyanColors.tone(0xFF06251F) : const Color(0xFFFFFFFF)),
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
                           color: selected
-                              ? BeyanColors.tone(0xFFFFDF7A)
-                              : Colors.white.withValues(alpha: 0.14),
+                              ? (isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFFB5922E))
+                              : (isDark
+                                  ? Colors.white.withValues(alpha: 0.14)
+                                  : const Color(0xFFD4AF37).withValues(alpha: 0.30)),
                         ),
                       ),
                       child: Text(
                         mins == 0 ? 'Kapalı' : '$mins dk',
                         style: TextStyle(
-                          color: selected ? BeyanColors.tone(0xFF02201B) : Colors.white70,
+                          color: selected
+                              ? BeyanColors.tone(0xFF02201B)
+                              : (isDark ? Colors.white70 : const Color(0xFF102420)),
                           fontWeight: FontWeight.bold,
                           fontSize: 13,
                         ),
@@ -516,18 +567,21 @@ class _OnboardingSetupScreenState extends ConsumerState<OnboardingSetupScreen> {
             child: ElevatedButton(
               onPressed: _savingNotifs ? null : _saveNotificationsAndContinue,
               style: ElevatedButton.styleFrom(
-                backgroundColor: BeyanColors.tone(0xFFFFDF7A),
-                foregroundColor: BeyanColors.tone(0xFF02201B),
+                backgroundColor: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF0A463B),
+                foregroundColor: isDark ? BeyanColors.tone(0xFF02201B) : Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 15),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                 ),
               ),
               child: _savingNotifs
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 20,
                       height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF02201B)),
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: isDark ? const Color(0xFF02201B) : Colors.white,
+                      ),
                     )
                   : const Text(
                       'Bildirimleri Kur ve Devam Et →',
@@ -540,24 +594,26 @@ class _OnboardingSetupScreenState extends ConsumerState<OnboardingSetupScreen> {
     );
   }
 
-  Widget _buildStep3Ready(DailyPrayerTimes? dailyTimes, String locationName) {
+  Widget _buildStep3Ready(DailyPrayerTimes? dailyTimes, String locationName, bool isDark) {
     final nextPrayer = dailyTimes?.nextPrayerEntry;
     final prayerService = PrayerTimeService();
     final nextTimeStr = nextPrayer != null ? prayerService.formatTime(nextPrayer.time) : '--:--';
     final nextName = nextPrayer?.name.localizedName('tr') ?? 'Sıradaki Vakit';
     final enabledCount = _selectedPrayers.values.where((v) => v).length;
+    final titleColor = isDark ? Colors.white : const Color(0xFF102420);
+    final accentGold = isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 18, 24, 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _stepBadge('ADIM 3 / 3 • HAZIR'),
+          _stepBadge('ADIM 3 / 3 • HAZIR', isDark),
           const SizedBox(height: 14),
-          const Text(
+          Text(
             'Her şey hazır,\nsıradaki vaktin burada.',
             style: TextStyle(
-              color: Colors.white,
+              color: titleColor,
               fontSize: 28,
               fontWeight: FontWeight.w800,
               height: 1.18,
@@ -573,22 +629,38 @@ class _OnboardingSetupScreenState extends ConsumerState<OnboardingSetupScreen> {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [
-                  BeyanColors.tone(0xFF0A473A),
-                  BeyanColors.tone(0xFF04241E),
-                ],
+                colors: isDark
+                    ? [
+                        BeyanColors.tone(0xFF0A473A),
+                        BeyanColors.tone(0xFF04241E),
+                      ]
+                    : const [
+                        Color(0xFFFFFFFF),
+                        Color(0xFFF3EFE4),
+                      ],
               ),
               borderRadius: BorderRadius.circular(24),
               border: Border.all(
-                color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.45),
+                color: isDark
+                    ? BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.45)
+                    : const Color(0xFFD4AF37).withValues(alpha: 0.45),
               ),
+              boxShadow: isDark
+                  ? null
+                  : [
+                      BoxShadow(
+                        color: const Color(0xFF0A463B).withValues(alpha: 0.08),
+                        blurRadius: 18,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
             ),
             child: Column(
               children: [
                 Text(
                   locationName.toUpperCase(),
                   style: TextStyle(
-                    color: BeyanColors.tone(0xFFFFDF7A),
+                    color: accentGold,
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 1.4,
@@ -597,8 +669,8 @@ class _OnboardingSetupScreenState extends ConsumerState<OnboardingSetupScreen> {
                 const SizedBox(height: 10),
                 Text(
                   nextName,
-                  style: const TextStyle(
-                    color: Colors.white70,
+                  style: TextStyle(
+                    color: isDark ? Colors.white70 : const Color(0xFF475B56),
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
                   ),
@@ -606,8 +678,8 @@ class _OnboardingSetupScreenState extends ConsumerState<OnboardingSetupScreen> {
                 const SizedBox(height: 4),
                 Text(
                   nextTimeStr,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: isDark ? Colors.white : const Color(0xFF0A463B),
                     fontSize: 44,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -1,
@@ -617,15 +689,17 @@ class _OnboardingSetupScreenState extends ConsumerState<OnboardingSetupScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.25),
+                    color: isDark
+                        ? Colors.black.withValues(alpha: 0.25)
+                        : const Color(0xFF0A463B).withValues(alpha: 0.07),
                     borderRadius: BorderRadius.circular(99),
                   ),
                   child: Text(
                     _earlyMinutes == 0
                         ? '$enabledCount vakit için ezan bildirimi aktif'
                         : '$enabledCount vakit • $_earlyMinutes dk önce erken uyarı aktif',
-                    style: const TextStyle(
-                      color: Colors.white70,
+                    style: TextStyle(
+                      color: isDark ? Colors.white70 : const Color(0xFF0A463B),
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                     ),
@@ -642,8 +716,8 @@ class _OnboardingSetupScreenState extends ConsumerState<OnboardingSetupScreen> {
             child: ElevatedButton(
               onPressed: _completeOnboarding,
               style: ElevatedButton.styleFrom(
-                backgroundColor: BeyanColors.tone(0xFFFFDF7A),
-                foregroundColor: BeyanColors.tone(0xFF02201B),
+                backgroundColor: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF0A463B),
+                foregroundColor: isDark ? BeyanColors.tone(0xFF02201B) : Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
@@ -660,20 +734,25 @@ class _OnboardingSetupScreenState extends ConsumerState<OnboardingSetupScreen> {
     );
   }
 
-  Widget _stepBadge(String text) {
+  Widget _stepBadge(String text, bool isDark) {
+    final accentGold = isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.14),
+        color: isDark
+            ? BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.14)
+            : const Color(0xFFD4AF37).withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(99),
         border: Border.all(
-          color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.35),
+          color: isDark
+              ? BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.35)
+              : const Color(0xFFD4AF37).withValues(alpha: 0.45),
         ),
       ),
       child: Text(
         text,
         style: TextStyle(
-          color: BeyanColors.tone(0xFFFFDF7A),
+          color: accentGold,
           fontSize: 11,
           fontWeight: FontWeight.bold,
           letterSpacing: 0.8,

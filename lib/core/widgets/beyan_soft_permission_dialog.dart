@@ -39,6 +39,7 @@ class BeyanSoftPermissionDialog extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = ref.watch(appStringsProvider);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final isLocation = type == BeyanSoftPermissionType.location;
 
     final title = isLocation ? strings.softLocationTitle : strings.softNotificationTitle;
@@ -59,6 +60,11 @@ class BeyanSoftPermissionDialog extends ConsumerWidget {
           ];
 
     final iconData = isLocation ? Icons.near_me_rounded : Icons.notifications_active_rounded;
+    final dialogBg = isDark ? BeyanColors.tone(0xFF02211C) : const Color(0xFFFFFFFF);
+    final titleColor = isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF0A463B);
+    final bodyColor = isDark ? Colors.white.withValues(alpha: 0.8) : const Color(0xFF475B56);
+    final pointTextColor = isDark ? Colors.white.withValues(alpha: 0.9) : const Color(0xFF102420);
+    final goldCheck = isDark ? BeyanColors.tone(0xFFD4AF37) : const Color(0xFF9E7B20);
 
     return Dialog(
       backgroundColor: Colors.transparent,
@@ -66,20 +72,20 @@ class BeyanSoftPermissionDialog extends ConsumerWidget {
       child: Container(
         constraints: const BoxConstraints(maxWidth: 400),
         decoration: BoxDecoration(
-          color: BeyanColors.tone(0xFF02211C),
+          color: dialogBg,
           borderRadius: BorderRadius.circular(28),
           border: Border.all(
-            color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.5),
+            color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.5 : 0.4),
             width: 1.5,
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.5),
+              color: Colors.black.withValues(alpha: isDark ? 0.5 : 0.14),
               blurRadius: 30,
               offset: const Offset(0, 10),
             ),
             BoxShadow(
-              color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.15),
+              color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.15 : 0.10),
               blurRadius: 20,
               spreadRadius: 2,
             ),
@@ -107,7 +113,7 @@ class BeyanSoftPermissionDialog extends ConsumerWidget {
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.4),
+                      color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.4 : 0.28),
                       blurRadius: 18,
                       spreadRadius: 2,
                     ),
@@ -131,7 +137,7 @@ class BeyanSoftPermissionDialog extends ConsumerWidget {
                 style: GoogleFonts.cinzel(
                   fontSize: 19,
                   fontWeight: FontWeight.bold,
-                  color: BeyanColors.tone(0xFFFFDF7A),
+                  color: titleColor,
                   letterSpacing: 0.5,
                 ),
               ),
@@ -144,7 +150,7 @@ class BeyanSoftPermissionDialog extends ConsumerWidget {
                 textAlign: TextAlign.center,
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 13,
-                  color: Colors.white.withValues(alpha: 0.8),
+                  color: bodyColor,
                   height: 1.45,
                 ),
               ),
@@ -155,10 +161,10 @@ class BeyanSoftPermissionDialog extends ConsumerWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.04),
+                  color: isDark ? Colors.white.withValues(alpha: 0.04) : const Color(0xFFF6F4EE),
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.08),
+                    color: isDark ? Colors.white.withValues(alpha: 0.08) : const Color(0xFFD4AF37).withValues(alpha: 0.28),
                     width: 0.8,
                   ),
                 ),
@@ -172,7 +178,7 @@ class BeyanSoftPermissionDialog extends ConsumerWidget {
                           Icon(
                             Icons.check_circle_rounded,
                             size: 16,
-                            color: BeyanColors.tone(0xFFD4AF37),
+                            color: goldCheck,
                           ),
                           const SizedBox(width: 10),
                           Expanded(
@@ -180,7 +186,7 @@ class BeyanSoftPermissionDialog extends ConsumerWidget {
                               point,
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 12,
-                                color: Colors.white.withValues(alpha: 0.9),
+                                color: pointTextColor,
                                 height: 1.35,
                               ),
                             ),
@@ -208,7 +214,7 @@ class BeyanSoftPermissionDialog extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(16),
                   boxShadow: [
                     BoxShadow(
-                      color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.35),
+                      color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.35 : 0.25),
                       blurRadius: 12,
                       offset: const Offset(0, 4),
                     ),
@@ -246,14 +252,14 @@ class BeyanSoftPermissionDialog extends ConsumerWidget {
                   BeyanNavigatorGuard.safePop(context, false);
                 },
                 style: TextButton.styleFrom(
-                  foregroundColor: Colors.white60,
+                  foregroundColor: isDark ? Colors.white60 : const Color(0xFF475B56),
                   padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
                 ),
                 child: Text(
                   secondaryBtnText,
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 13,
-                    color: Colors.white54,
+                    color: isDark ? Colors.white54 : const Color(0xFF475B56),
                   ),
                 ),
               ),

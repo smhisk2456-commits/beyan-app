@@ -48,13 +48,20 @@ class _CalculationMethodSheetState extends State<CalculationMethodSheet> {
   @override
   Widget build(BuildContext context) {
     final strings = widget.ref.watch(appStringsProvider);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final goldAccent = isDark ? BeyanColors.tone(0xFFD4AF37) : const Color(0xFF8A6B1A);
 
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 16),
       decoration: BoxDecoration(
-        color: BeyanColors.tone(0xFF02211C),
+        color: isDark ? BeyanColors.tone(0xFF02211C) : const Color(0xFFF6F4EE),
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        border: Border(top: BorderSide(color: BeyanColors.tone(0xFFD4AF37), width: 1.5)),
+        border: Border(
+          top: BorderSide(
+            color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 1.0 : 0.60),
+            width: 1.5,
+          ),
+        ),
       ),
       child: SafeArea(
         child: Column(
@@ -75,7 +82,7 @@ class _CalculationMethodSheetState extends State<CalculationMethodSheet> {
                     width: 48,
                     height: 5,
                     decoration: BoxDecoration(
-                      color: Colors.white38,
+                      color: isDark ? Colors.white38 : Colors.black26,
                       borderRadius: BorderRadius.circular(2.5),
                     ),
                   ),
@@ -95,20 +102,23 @@ class _CalculationMethodSheetState extends State<CalculationMethodSheet> {
                           style: TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.bold,
-                            color: BeyanColors.tone(0xFFFFDF7A),
+                            color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF0A463B),
                           ),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           strings.calculationMethodDesc,
-                          style: const TextStyle(color: Colors.white60, fontSize: 12),
+                          style: TextStyle(
+                            color: isDark ? Colors.white60 : const Color(0xFF475B56),
+                            fontSize: 12,
+                          ),
                         ),
                       ],
                     ),
                   ),
                   IconButton(
                     icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 28),
-                    color: Colors.white70,
+                    color: isDark ? Colors.white70 : const Color(0xFF102420),
                     tooltip: 'Kapat',
                     onPressed: () => BeyanNavigatorGuard.safePop(context),
                   ),
@@ -122,19 +132,22 @@ class _CalculationMethodSheetState extends State<CalculationMethodSheet> {
               return ListTile(
                 leading: Icon(
                   isSelected ? Icons.radio_button_checked : Icons.radio_button_off,
-                  color: BeyanColors.tone(0xFFD4AF37),
+                  color: goldAccent,
                 ),
                 title: Text(
                   method.localizedName(strings.language.code),
                   style: TextStyle(
-                    color: Colors.white,
+                    color: isDark ? Colors.white : const Color(0xFF102420),
                     fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                     fontSize: 14,
                   ),
                 ),
                 subtitle: Text(
                   strings.language == AppLanguage.turkish ? method.enName : method.trName,
-                  style: const TextStyle(color: Colors.white54, fontSize: 11.5),
+                  style: TextStyle(
+                    color: isDark ? Colors.white54 : const Color(0xFF475B56),
+                    fontSize: 11.5,
+                  ),
                 ),
                 onTap: () async {
                   HapticFeedback.lightImpact();

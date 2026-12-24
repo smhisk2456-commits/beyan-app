@@ -178,24 +178,34 @@ class _OnboardingTrialPaywallScreenState
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final strings = ref.watch(appStringsProvider);
     final now = DateTime.now();
     final billingStartDate = now.add(const Duration(days: 3));
     final billingDateFormatted =
         DateFormat('d MMM yyyy', strings.language.code).format(billingStartDate);
+    final titleColor = isDark ? Colors.white : const Color(0xFF102420);
+    final mutedColor = isDark ? Colors.white.withValues(alpha: 0.72) : const Color(0xFF475B56);
+    final accentGold = isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A);
 
     return Scaffold(
-      backgroundColor: BeyanColors.tone(0xFF021612),
+      backgroundColor: isDark ? BeyanColors.tone(0xFF021612) : const Color(0xFFF6F4EE),
       body: Container(
         width: double.infinity,
         height: double.infinity,
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [
-              BeyanColors.tone(0xFF011410),
-              BeyanColors.tone(0xFF04261F),
-              BeyanColors.tone(0xFF011511),
-            ],
+            colors: isDark
+                ? [
+                    BeyanColors.tone(0xFF011410),
+                    BeyanColors.tone(0xFF04261F),
+                    BeyanColors.tone(0xFF011511),
+                  ]
+                : const [
+                    Color(0xFFFFFFFE),
+                    Color(0xFFF6F4EE),
+                    Color(0xFFF2EEE4),
+                  ],
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
           ),
@@ -219,7 +229,9 @@ class _OnboardingTrialPaywallScreenState
                       child: Text(
                         strings.restorePurchases,
                         style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.65),
+                          color: isDark
+                              ? Colors.white.withValues(alpha: 0.65)
+                              : const Color(0xFF475B56),
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                         ),
@@ -233,12 +245,14 @@ class _OnboardingTrialPaywallScreenState
                       child: Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.1),
+                          color: isDark
+                              ? Colors.white.withValues(alpha: 0.1)
+                              : const Color(0xFF0A463B).withValues(alpha: 0.08),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.close_rounded,
-                          color: Colors.white70,
+                          color: isDark ? Colors.white70 : const Color(0xFF102420),
                           size: 20,
                         ),
                       ),
@@ -291,10 +305,10 @@ class _OnboardingTrialPaywallScreenState
                       Text(
                         strings.paywallTitle,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.w800,
-                          color: Colors.white,
+                          color: titleColor,
                           letterSpacing: -0.3,
                         ),
                       ),
@@ -304,7 +318,7 @@ class _OnboardingTrialPaywallScreenState
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 13,
-                          color: Colors.white.withValues(alpha: 0.72),
+                          color: mutedColor,
                           height: 1.35,
                         ),
                       ),
@@ -312,6 +326,7 @@ class _OnboardingTrialPaywallScreenState
 
                       // ── Ana Premium Kozları (AI Rehber & Makam Öncelikli) ────────
                       _buildFeatureRow(
+                        isDark: isDark,
                         icon: Icons.auto_awesome_rounded,
                         tag: _t(strings.language,
                             tr: 'ÖNE ÇIKAN',
@@ -323,6 +338,7 @@ class _OnboardingTrialPaywallScreenState
                       ),
                       const SizedBox(height: 12),
                       _buildFeatureRow(
+                        isDark: isDark,
                         icon: Icons.volume_up_rounded,
                         tag: _t(strings.language,
                             tr: 'LÜKS SES',
@@ -334,6 +350,7 @@ class _OnboardingTrialPaywallScreenState
                       ),
                       const SizedBox(height: 12),
                       _buildFeatureRow(
+                        isDark: isDark,
                         icon: Icons.block_rounded,
                         tag: null,
                         title: strings.paywallFeatAdFree,
@@ -341,6 +358,7 @@ class _OnboardingTrialPaywallScreenState
                       ),
                       const SizedBox(height: 12),
                       _buildFeatureRow(
+                        isDark: isDark,
                         icon: Icons.dark_mode_rounded,
                         tag: null,
                         title: strings.paywallFeatThemes,
@@ -351,6 +369,7 @@ class _OnboardingTrialPaywallScreenState
                       // ── Dinamik Süreç / Güvence Çizelgesi ────────────────────
                       if (_selectedTier == PremiumTier.yearly) ...[
                         _buildTimelineStep(
+                          isDark: isDark,
                           icon: Icons.lock_open_rounded,
                           title: _t(strings.language,
                               tr: 'Bugün: Tüm Kilitler Açılır',
@@ -365,6 +384,7 @@ class _OnboardingTrialPaywallScreenState
                           isLast: false,
                         ),
                         _buildTimelineStep(
+                          isDark: isDark,
                           icon: Icons.notifications_active_outlined,
                           title: _t(strings.language,
                               tr: '2 Gün İçinde: Hatırlatma',
@@ -379,6 +399,7 @@ class _OnboardingTrialPaywallScreenState
                           isLast: false,
                         ),
                         _buildTimelineStep(
+                          isDark: isDark,
                           icon: Icons.check_circle_outline_rounded,
                           title: _t(strings.language,
                               tr: '3. Gün: Faturalandırma Başlar',
@@ -394,6 +415,7 @@ class _OnboardingTrialPaywallScreenState
                         ),
                       ] else if (_selectedTier == PremiumTier.lifetime) ...[
                         _buildTimelineStep(
+                          isDark: isDark,
                           icon: Icons.all_inclusive_rounded,
                           title: _t(strings.language,
                               tr: 'Ömür Boyu Tek Seferlik Ödeme',
@@ -408,6 +430,7 @@ class _OnboardingTrialPaywallScreenState
                           isLast: false,
                         ),
                         _buildTimelineStep(
+                          isDark: isDark,
                           icon: Icons.verified_rounded,
                           title: _t(strings.language,
                               tr: 'Gelecek Tüm Güncellemeler Dahil',
@@ -423,6 +446,7 @@ class _OnboardingTrialPaywallScreenState
                         ),
                       ] else ...[
                         _buildTimelineStep(
+                          isDark: isDark,
                           icon: Icons.calendar_month_rounded,
                           title: _t(strings.language,
                               tr: 'Aylık Esnek Kullanım',
@@ -443,6 +467,7 @@ class _OnboardingTrialPaywallScreenState
                       // ── Paket Seçim Kartları (Aylık • Yıllık • Ömür Boyu) ────
                       // 1. Aylık Kart
                       _buildPricingCard(
+                        isDark: isDark,
                         subBadge: _t(strings.language,
                             tr: 'İstediğin zaman iptal',
                             en: 'Cancel anytime',
@@ -459,6 +484,7 @@ class _OnboardingTrialPaywallScreenState
 
                       // 2. Yıllık Kart (3 Gün Deneme - En Popüler)
                       _buildPricingCard(
+                        isDark: isDark,
                         topBadge: '${strings.badgeMostPopular} • %60',
                         subBadge: strings.badgeFreeTrial,
                         title: strings.planYearly,
@@ -480,6 +506,7 @@ class _OnboardingTrialPaywallScreenState
 
                       // 3. Ömür Boyu Kart (Sonsuz Erişim - En Avantajlı)
                       _buildPricingCard(
+                        isDark: isDark,
                         topBadge: strings.badgeBestValue,
                         subBadge: strings.badgeNoSubscription,
                         title: strings.planLifetime,
@@ -504,7 +531,7 @@ class _OnboardingTrialPaywallScreenState
                               _selectedTier == PremiumTier.lifetime
                                   ? Icons.all_inclusive_rounded
                                   : Icons.check_circle_outline_rounded,
-                              color: BeyanColors.tone(0xFFFFDF7A),
+                              color: accentGold,
                               size: 16,
                             ),
                             const SizedBox(width: 6),
@@ -518,8 +545,8 @@ class _OnboardingTrialPaywallScreenState
                                           en: 'Cancel anytime in App Store',
                                           ar: 'إلغاء في أي وقت من المتجر',
                                           id: 'Batalkan kapan saja di App Store')),
-                              style: const TextStyle(
-                                color: Colors.white70,
+                              style: TextStyle(
+                                color: isDark ? Colors.white70 : const Color(0xFF475B56),
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -536,10 +563,14 @@ class _OnboardingTrialPaywallScreenState
                         child: ElevatedButton(
                           onPressed: _isLoading ? null : _startPurchase,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: _selectedTier == PremiumTier.lifetime
-                                ? BeyanColors.tone(0xFFFFDF7A)
-                                : BeyanColors.tone(0xFFD6EDE0),
-                            foregroundColor: BeyanColors.tone(0xFF022720),
+                            backgroundColor: isDark
+                                ? (_selectedTier == PremiumTier.lifetime
+                                    ? BeyanColors.tone(0xFFFFDF7A)
+                                    : BeyanColors.tone(0xFFD6EDE0))
+                                : const Color(0xFF0A463B),
+                            foregroundColor: isDark
+                                ? BeyanColors.tone(0xFF022720)
+                                : Colors.white,
                             elevation: 0,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(16),
@@ -551,7 +582,9 @@ class _OnboardingTrialPaywallScreenState
                                   height: 22,
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2.2,
-                                    color: BeyanColors.tone(0xFF022720),
+                                    color: isDark
+                                        ? BeyanColors.tone(0xFF022720)
+                                        : Colors.white,
                                   ),
                                 )
                               : Text(
@@ -593,7 +626,9 @@ class _OnboardingTrialPaywallScreenState
                                       id: '₺49,99 / bulan • Batalkan kapan saja')),
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.65),
+                            color: isDark
+                                ? Colors.white.withValues(alpha: 0.65)
+                                : const Color(0xFF475B56),
                             fontSize: 12,
                           ),
                         ),
@@ -605,11 +640,25 @@ class _OnboardingTrialPaywallScreenState
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          _buildFooterLink(strings.restorePurchases, _restore),
-                          const Text('  •  ', style: TextStyle(color: Colors.white30)),
-                          _buildFooterLink(strings.privacyPolicy, () {}),
-                          const Text('  •  ', style: TextStyle(color: Colors.white30)),
-                          _buildFooterLink(strings.termsOfUse, () {}),
+                          _buildFooterLink(strings.restorePurchases, _restore, isDark),
+                          Text(
+                            '  •  ',
+                            style: TextStyle(
+                              color: isDark
+                                  ? Colors.white30
+                                  : const Color(0xFF475B56).withValues(alpha: 0.4),
+                            ),
+                          ),
+                          _buildFooterLink(strings.privacyPolicy, () {}, isDark),
+                          Text(
+                            '  •  ',
+                            style: TextStyle(
+                              color: isDark
+                                  ? Colors.white30
+                                  : const Color(0xFF475B56).withValues(alpha: 0.4),
+                            ),
+                          ),
+                          _buildFooterLink(strings.termsOfUse, () {}, isDark),
                         ],
                       ),
                     ],
@@ -624,18 +673,22 @@ class _OnboardingTrialPaywallScreenState
   }
 
   Widget _buildFeatureRow({
+    required bool isDark,
     required IconData icon,
     required String? tag,
     required String title,
     required String subtitle,
   }) {
+    final accentGold = isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.05),
+        color: isDark ? Colors.white.withValues(alpha: 0.05) : const Color(0xFFFFFFFF),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.08),
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.08)
+              : const Color(0xFFD4AF37).withValues(alpha: 0.30),
         ),
       ),
       child: Row(
@@ -644,12 +697,14 @@ class _OnboardingTrialPaywallScreenState
           Container(
             padding: const EdgeInsets.all(9),
             decoration: BoxDecoration(
-              color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.15),
+              color: isDark
+                  ? BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.15)
+                  : const Color(0xFFD4AF37).withValues(alpha: 0.14),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(
               icon,
-              color: BeyanColors.tone(0xFFFFDF7A),
+              color: accentGold,
               size: 22,
             ),
           ),
@@ -663,8 +718,8 @@ class _OnboardingTrialPaywallScreenState
                     Expanded(
                       child: Text(
                         title,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: isDark ? Colors.white : const Color(0xFF102420),
                           fontSize: 14.5,
                           fontWeight: FontWeight.bold,
                         ),
@@ -675,7 +730,7 @@ class _OnboardingTrialPaywallScreenState
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
-                          color: BeyanColors.tone(0xFFFFDF7A),
+                          color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFFD4AF37),
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
@@ -694,7 +749,9 @@ class _OnboardingTrialPaywallScreenState
                 Text(
                   subtitle,
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.65),
+                    color: isDark
+                        ? Colors.white.withValues(alpha: 0.65)
+                        : const Color(0xFF475B56),
                     fontSize: 12,
                     height: 1.3,
                   ),
@@ -708,6 +765,7 @@ class _OnboardingTrialPaywallScreenState
   }
 
   Widget _buildTimelineStep({
+    required bool isDark,
     required IconData icon,
     required String title,
     required String subtitle,
@@ -723,12 +781,14 @@ class _OnboardingTrialPaywallScreenState
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: BeyanColors.tone(0xFFBCE3CE),
+                  color: isDark
+                      ? BeyanColors.tone(0xFFBCE3CE)
+                      : const Color(0xFF0A463B).withValues(alpha: 0.12),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   icon,
-                  color: BeyanColors.tone(0xFF052B24),
+                  color: isDark ? BeyanColors.tone(0xFF052B24) : const Color(0xFF0A463B),
                   size: 19,
                 ),
               ),
@@ -736,7 +796,9 @@ class _OnboardingTrialPaywallScreenState
                 Expanded(
                   child: Container(
                     width: 2,
-                    color: BeyanColors.tone(0xFFBCE3CE).withValues(alpha: 0.6),
+                    color: isDark
+                        ? BeyanColors.tone(0xFFBCE3CE).withValues(alpha: 0.6)
+                        : const Color(0xFF0A463B).withValues(alpha: 0.25),
                     margin: const EdgeInsets.symmetric(vertical: 4),
                   ),
                 ),
@@ -751,8 +813,8 @@ class _OnboardingTrialPaywallScreenState
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: isDark ? Colors.white : const Color(0xFF102420),
                       fontWeight: FontWeight.bold,
                       fontSize: 14,
                     ),
@@ -761,7 +823,9 @@ class _OnboardingTrialPaywallScreenState
                   Text(
                     subtitle,
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.72),
+                      color: isDark
+                          ? Colors.white.withValues(alpha: 0.72)
+                          : const Color(0xFF475B56),
                       fontSize: 12,
                       height: 1.35,
                     ),
@@ -776,6 +840,7 @@ class _OnboardingTrialPaywallScreenState
   }
 
   Widget _buildPricingCard({
+    required bool isDark,
     String? topBadge,
     String? subBadge,
     required String title,
@@ -785,6 +850,7 @@ class _OnboardingTrialPaywallScreenState
     required bool isSelected,
     required VoidCallback onTap,
   }) {
+    final accentGold = isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A);
     return InkWell(
       borderRadius: BorderRadius.circular(18),
       onTap: () {
@@ -797,20 +863,23 @@ class _OnboardingTrialPaywallScreenState
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
             decoration: BoxDecoration(
-              color: isSelected
-                  ? BeyanColors.tone(0xFF06332B)
-                  : BeyanColors.tone(0xFF08221D),
+              color: isDark
+                  ? (isSelected ? BeyanColors.tone(0xFF06332B) : BeyanColors.tone(0xFF08221D))
+                  : (isSelected ? const Color(0xFFFFFDF7) : const Color(0xFFFFFFFF)),
               borderRadius: BorderRadius.circular(18),
               border: Border.all(
                 color: isSelected
-                    ? BeyanColors.tone(0xFFFFDF7A)
-                    : Colors.white.withValues(alpha: 0.15),
+                    ? (isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFFD4AF37))
+                    : (isDark
+                        ? Colors.white.withValues(alpha: 0.15)
+                        : const Color(0xFFD4AF37).withValues(alpha: 0.30)),
                 width: isSelected ? 1.8 : 1,
               ),
               boxShadow: isSelected
                   ? [
                       BoxShadow(
-                        color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.18),
+                        color: (isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFFD4AF37))
+                            .withValues(alpha: isDark ? 0.18 : 0.15),
                         blurRadius: 16,
                         spreadRadius: 1,
                       ),
@@ -825,12 +894,14 @@ class _OnboardingTrialPaywallScreenState
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: isSelected
-                        ? BeyanColors.tone(0xFFFFDF7A)
+                        ? (isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFFD4AF37))
                         : Colors.transparent,
                     border: Border.all(
                       color: isSelected
-                          ? BeyanColors.tone(0xFFFFDF7A)
-                          : Colors.white38,
+                          ? (isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFFB5922E))
+                          : (isDark
+                              ? Colors.white38
+                              : const Color(0xFF475B56).withValues(alpha: 0.4)),
                       width: 1.5,
                     ),
                   ),
@@ -851,8 +922,8 @@ class _OnboardingTrialPaywallScreenState
                         title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: isDark ? Colors.white : const Color(0xFF102420),
                           fontWeight: FontWeight.bold,
                           fontSize: 15,
                         ),
@@ -864,7 +935,9 @@ class _OnboardingTrialPaywallScreenState
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            color: isSelected ? BeyanColors.tone(0xFFFFDF7A) : Colors.white60,
+                            color: isSelected
+                                ? accentGold
+                                : (isDark ? Colors.white60 : const Color(0xFF475B56)),
                             fontSize: 10.5,
                             fontWeight: FontWeight.w700,
                           ),
@@ -879,8 +952,8 @@ class _OnboardingTrialPaywallScreenState
                   children: [
                     Text(
                       price,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: isDark ? Colors.white : const Color(0xFF0A463B),
                         fontWeight: FontWeight.w800,
                         fontSize: 16,
                       ),
@@ -893,8 +966,10 @@ class _OnboardingTrialPaywallScreenState
                           if (oldPrice != null) ...[
                             Text(
                               oldPrice,
-                              style: const TextStyle(
-                                color: Colors.white38,
+                              style: TextStyle(
+                                color: isDark
+                                    ? Colors.white38
+                                    : const Color(0xFF475B56).withValues(alpha: 0.65),
                                 fontSize: 10.5,
                                 decoration: TextDecoration.lineThrough,
                               ),
@@ -905,8 +980,8 @@ class _OnboardingTrialPaywallScreenState
                             totalPrice,
                             style: TextStyle(
                               color: isSelected
-                                  ? BeyanColors.tone(0xFFFFDF7A)
-                                  : Colors.white70,
+                                  ? accentGold
+                                  : (isDark ? Colors.white70 : const Color(0xFF475B56)),
                               fontSize: 10.5,
                               fontWeight: FontWeight.bold,
                             ),
@@ -934,7 +1009,7 @@ class _OnboardingTrialPaywallScreenState
                   borderRadius: BorderRadius.circular(8),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.3),
+                      color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.14),
                       blurRadius: 4,
                       offset: const Offset(0, 2),
                     ),
@@ -956,13 +1031,13 @@ class _OnboardingTrialPaywallScreenState
     );
   }
 
-  Widget _buildFooterLink(String label, VoidCallback onTap) {
+  Widget _buildFooterLink(String label, VoidCallback onTap, bool isDark) {
     return InkWell(
       onTap: onTap,
       child: Text(
         label,
         style: TextStyle(
-          color: Colors.white.withValues(alpha: 0.5),
+          color: isDark ? Colors.white.withValues(alpha: 0.5) : const Color(0xFF475B56),
           fontSize: 11,
         ),
       ),

@@ -281,7 +281,7 @@ class _MushafPageViewState extends ConsumerState<MushafPageView> {
                       width: 48,
                       height: 5,
                       decoration: BoxDecoration(
-                        color: Colors.white38,
+                        color: isDark ? Colors.white38 : const Color(0xFFD0C9B8),
                         borderRadius: BorderRadius.circular(2.5),
                       ),
                     ),
@@ -306,13 +306,17 @@ class _MushafPageViewState extends ConsumerState<MushafPageView> {
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: BeyanColors.tone(0xFFD4AF37),
+                        color: isDark ? BeyanColors.tone(0xFFD4AF37) : const Color(0xFF8A6B1A),
                       ),
                     ),
                   ),
                   const Spacer(),
                   IconButton(
-                    icon: Icon(Icons.copy_rounded, color: BeyanColors.tone(0xFFD4AF37), size: 20),
+                    icon: Icon(
+                      Icons.copy_rounded,
+                      color: isDark ? BeyanColors.tone(0xFFD4AF37) : const Color(0xFF8A6B1A),
+                      size: 20,
+                    ),
                     tooltip: strings.copyAndShare,
                     onPressed: () {
                       HapticFeedback.lightImpact();
@@ -350,7 +354,7 @@ class _MushafPageViewState extends ConsumerState<MushafPageView> {
                     fontSize: 21,
                     height: 1.8,
                     fontWeight: FontWeight.w600,
-                    color: BeyanColors.tone(0xFFFFDF7A),
+                    color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF0A463B),
                   ),
                 ),
               ),
@@ -423,10 +427,10 @@ class _MushafPageViewState extends ConsumerState<MushafPageView> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           decoration: BoxDecoration(
-            color: isDark ? BeyanColors.tone(0xFF031A16) : const Color(0xFFF6F3E9),
+            color: isDark ? BeyanColors.tone(0xFF031A16) : const Color(0xFFF6F4EE),
             border: Border(
               bottom: BorderSide(
-                color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.3 : 0.25),
+                color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.3 : 0.35),
                 width: 1,
               ),
             ),
@@ -440,21 +444,27 @@ class _MushafPageViewState extends ConsumerState<MushafPageView> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(
-                    color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.15),
+                    color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.15 : 0.12),
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.3)),
+                    border: Border.all(
+                      color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.3 : 0.4),
+                    ),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.format_list_bulleted_rounded, size: 14, color: BeyanColors.tone(0xFFD4AF37)),
+                      Icon(
+                        Icons.format_list_bulleted_rounded,
+                        size: 14,
+                        color: isDark ? BeyanColors.tone(0xFFD4AF37) : const Color(0xFF8A6B1A),
+                      ),
                       const SizedBox(width: 4),
                       Text(
                         'Ayet Listesi',
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
-                          color: BeyanColors.tone(0xFFD4AF37),
+                          color: isDark ? BeyanColors.tone(0xFFD4AF37) : const Color(0xFF8A6B1A),
                         ),
                       ),
                     ],
@@ -466,7 +476,7 @@ class _MushafPageViewState extends ConsumerState<MushafPageView> {
               // Yazı Boyutu A- / A+
               IconButton(
                 icon: const Icon(Icons.text_decrease_rounded, size: 18),
-                color: BeyanColors.tone(0xFFD4AF37),
+                color: isDark ? BeyanColors.tone(0xFFD4AF37) : const Color(0xFF8A6B1A),
                 tooltip: 'Yazı Boyutunu Küçült',
                 onPressed: () {
                   if (_fontSize > 18.0) {
@@ -476,11 +486,15 @@ class _MushafPageViewState extends ConsumerState<MushafPageView> {
               ),
               Text(
                 '${_fontSize.toInt()}',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: BeyanColors.tone(0xFFD4AF37)),
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: isDark ? BeyanColors.tone(0xFFD4AF37) : const Color(0xFF102420),
+                ),
               ),
               IconButton(
                 icon: const Icon(Icons.text_increase_rounded, size: 18),
-                color: BeyanColors.tone(0xFFD4AF37),
+                color: isDark ? BeyanColors.tone(0xFFD4AF37) : const Color(0xFF8A6B1A),
                 tooltip: 'Yazı Boyutunu Büyüt',
                 onPressed: () {
                   if (_fontSize < 32.0) {
@@ -494,7 +508,9 @@ class _MushafPageViewState extends ConsumerState<MushafPageView> {
               IconButton(
                 icon: Icon(
                   _showInlineTranslation ? Icons.translate_rounded : Icons.g_translate_outlined,
-                  color: _showInlineTranslation ? BeyanColors.tone(0xFFFFDF7A) : Colors.white60,
+                  color: _showInlineTranslation
+                      ? (isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A))
+                      : (isDark ? Colors.white60 : const Color(0xFF102420)),
                   size: 20,
                 ),
                 tooltip: _showInlineTranslation ? 'Meal Gizle' : 'Meal Göster',
@@ -626,7 +642,9 @@ class _MushafPageViewState extends ConsumerState<MushafPageView> {
                                     Icon(
                                       Icons.swipe_rounded,
                                       size: 13,
-                                      color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.7),
+                                      color: isDark
+                                          ? BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.7)
+                                          : const Color(0xFF8A6B1A).withValues(alpha: 0.8),
                                     ),
                                     const SizedBox(width: 6),
                                     Text(
@@ -662,7 +680,7 @@ class _MushafPageViewState extends ConsumerState<MushafPageView> {
                                     fontFamily: 'Amiri',
                                     fontSize: 20,
                                     fontWeight: FontWeight.w600,
-                                    color: BeyanColors.tone(0xFFFFDF7A),
+                                    color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF0A463B),
                                   ),
                                 ),
                               ),
@@ -744,7 +762,7 @@ class _MushafPageViewState extends ConsumerState<MushafPageView> {
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,
-                                  color: BeyanColors.tone(0xFFD4AF37),
+                                  color: isDark ? BeyanColors.tone(0xFFD4AF37) : const Color(0xFF8A6B1A),
                                   letterSpacing: 1.5,
                                 ),
                               ),
@@ -850,10 +868,10 @@ class _MushafPageViewState extends ConsumerState<MushafPageView> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
           decoration: BoxDecoration(
-            color: isDark ? BeyanColors.tone(0xFF031A16) : const Color(0xFFF6F3E9),
+            color: isDark ? BeyanColors.tone(0xFF031A16) : const Color(0xFFF6F4EE),
             border: Border(
               top: BorderSide(
-                color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.3 : 0.25),
+                color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.3 : 0.35),
                 width: 1,
               ),
             ),
@@ -864,7 +882,9 @@ class _MushafPageViewState extends ConsumerState<MushafPageView> {
               // Önceki Sayfa
               IconButton(
                 icon: const Icon(Icons.arrow_back_ios_rounded, size: 18),
-                color: _currentPageIndex > 0 ? BeyanColors.tone(0xFFD4AF37) : Colors.white24,
+                color: _currentPageIndex > 0
+                    ? (isDark ? BeyanColors.tone(0xFFD4AF37) : const Color(0xFF8A6B1A))
+                    : (isDark ? Colors.white24 : const Color(0xFFC5BFB0)),
                 onPressed: _currentPageIndex > 0
                     ? () {
                         HapticFeedback.selectionClick();
@@ -880,16 +900,18 @@ class _MushafPageViewState extends ConsumerState<MushafPageView> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
                 decoration: BoxDecoration(
-                  color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.15),
+                  color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.15 : 0.12),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.35)),
+                  border: Border.all(
+                    color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.35 : 0.4),
+                  ),
                 ),
                 child: Text(
                   'Sayfa ${_currentPageIndex + 1} / $totalPages',
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
-                    color: BeyanColors.tone(0xFFD4AF37),
+                    color: isDark ? BeyanColors.tone(0xFFD4AF37) : const Color(0xFF8A6B1A),
                   ),
                 ),
               ),
@@ -897,7 +919,9 @@ class _MushafPageViewState extends ConsumerState<MushafPageView> {
               // Sonraki Sayfa
               IconButton(
                 icon: const Icon(Icons.arrow_forward_ios_rounded, size: 18),
-                color: _currentPageIndex < totalPages - 1 ? BeyanColors.tone(0xFFD4AF37) : Colors.white24,
+                color: _currentPageIndex < totalPages - 1
+                    ? (isDark ? BeyanColors.tone(0xFFD4AF37) : const Color(0xFF8A6B1A))
+                    : (isDark ? Colors.white24 : const Color(0xFFC5BFB0)),
                 onPressed: _currentPageIndex < totalPages - 1
                     ? () {
                         HapticFeedback.selectionClick();
