@@ -42,11 +42,12 @@ class ThemeNotifier extends StateNotifier<ThemeState> {
 
   ThemeNotifier()
       : super(const ThemeState(
-          mode: ThemeMode.dark,
+          mode: ThemeMode.light,
           palette: AppThemePalette.emerald,
           isDynamicPrayerTheme: false,
         )) {
     BeyanColors.setPalette(AppThemePalette.emerald);
+    BeyanColors.setBrightness(false);
     _loadFromPrefs();
   }
 
@@ -79,7 +80,7 @@ class ThemeNotifier extends StateNotifier<ThemeState> {
       final dynamicPrayerTheme = prefs.getBool(_keyDynamicPrayerTheme) ?? false;
 
       final ThemeMode mode =
-          modeStr == 'light' ? ThemeMode.light : ThemeMode.dark;
+          modeStr == 'dark' ? ThemeMode.dark : ThemeMode.light;
 
       AppThemePalette palette = AppThemePalette.emerald;
       if (paletteStr != null) {

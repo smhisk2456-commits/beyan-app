@@ -12,7 +12,7 @@ class BeyanColors {
   BeyanColors._();
 
   static AppThemePalette _palette = AppThemePalette.emerald;
-  static bool _isDark = true;
+  static bool _isDark = false;
   static final Map<int, Color> _cache = {};
 
   /// Aktif palet
