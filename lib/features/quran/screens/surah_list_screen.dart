@@ -1131,7 +1131,7 @@ class _SurahListScreenState extends ConsumerState<SurahListScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.search_off_rounded, size: 52, color: AppColors.textHint),
+              Icon(Icons.search_off_rounded, size: 52, color: AppColors.textHint),
               const SizedBox(height: 12),
               Text(
                 strings.noSurahFound,
