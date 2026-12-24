@@ -1148,11 +1148,11 @@ class _SurahDetailScreenState extends ConsumerState<SurahDetailScreen> {
         SliverAppBar(
           expandedHeight: 210,
           pinned: true,
-          backgroundColor: isDark ? BeyanColors.tone(0xFF01201B) : effectivePalette.lightBackground,
+          backgroundColor: isDark ? BeyanColors.tone(0xFF01201B) : effectivePalette.lightSurface,
           leading: IconButton(
             icon: Icon(
               Icons.arrow_back_ios_new_rounded,
-              color: isDark ? Colors.white : AppColors.textPrimary,
+              color: isDark ? Colors.white : const Color(0xFF102420),
               size: 20,
             ),
             tooltip: strings.language == AppLanguage.turkish ? 'Geri Dön' : 'Back',
@@ -1164,7 +1164,7 @@ class _SurahDetailScreenState extends ConsumerState<SurahDetailScreen> {
           title: Text(
             widget.surah.localizedName(strings.language.code),
             style: TextStyle(
-              color: isDark ? Colors.white : AppColors.textPrimary,
+              color: isDark ? Colors.white : const Color(0xFF102420),
               fontSize: 18,
               fontWeight: FontWeight.bold,
             ),
@@ -1175,7 +1175,10 @@ class _SurahDetailScreenState extends ConsumerState<SurahDetailScreen> {
           actions: [
             // 1. Orijinal Mushaf Sayfa Moduna Geçiş Butonu
             IconButton(
-              icon: Icon(Icons.auto_stories_rounded, color: BeyanColors.tone(0xFFFFDF7A)),
+              icon: Icon(
+                Icons.auto_stories_rounded,
+                color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF9E7B20),
+              ),
               tooltip: strings.language == AppLanguage.turkish ? 'Orijinal Mushaf Sayfa Modu' : 'Original Mushaf Page View',
               onPressed: () {
                 HapticFeedback.lightImpact();
@@ -1186,7 +1189,7 @@ class _SurahDetailScreenState extends ConsumerState<SurahDetailScreen> {
             IconButton(
               icon: Icon(
                 isThisSurahPlaying ? Icons.pause_circle_filled_rounded : Icons.play_circle_fill_rounded,
-                color: BeyanColors.tone(0xFFFFDF7A),
+                color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF9E7B20),
                 size: 28,
               ),
               tooltip: isThisSurahPlaying
@@ -1220,7 +1223,10 @@ class _SurahDetailScreenState extends ConsumerState<SurahDetailScreen> {
               icon: Badge(
                 isLabelVisible: hasActiveToolBadge,
                 backgroundColor: BeyanColors.tone(0xFFFFDF7A),
-                child: const Icon(Icons.tune_rounded, color: Colors.white),
+                child: Icon(
+                  Icons.tune_rounded,
+                  color: isDark ? Colors.white : const Color(0xFF102420),
+                ),
               ),
               tooltip: strings.language == AppLanguage.turkish ? 'Okuma & Tilavet Araçları' : 'Reading & Audio Tools',
               onPressed: () => _showReadingToolsSheet(context, strings),
@@ -1229,7 +1235,9 @@ class _SurahDetailScreenState extends ConsumerState<SurahDetailScreen> {
             IconButton(
               icon: Icon(
                 _isZenMode ? Icons.fullscreen_exit_rounded : Icons.spa_rounded,
-                color: _isZenMode ? BeyanColors.tone(0xFFFFD54F) : BeyanColors.tone(0xFFFFDF7A),
+                color: isDark
+                    ? (_isZenMode ? BeyanColors.tone(0xFFFFD54F) : BeyanColors.tone(0xFFFFDF7A))
+                    : const Color(0xFF9E7B20),
               ),
               tooltip: _isZenMode
                   ? (strings.language == AppLanguage.turkish ? 'Zen Modundan Çık' : 'Exit Zen Mode')
@@ -1247,10 +1255,15 @@ class _SurahDetailScreenState extends ConsumerState<SurahDetailScreen> {
                 gradient: LinearGradient(
                   colors: isDark
                       ? [BeyanColors.tone(0xFF064E43), BeyanColors.tone(0xFF011B18)]
-                      : [AppColors.tealDark, AppColors.primary],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
+                      : [const Color(0xFFFFFFFF), const Color(0xFFF3EFE5)],
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
                 ),
+                border: isDark
+                    ? null
+                    : const Border(
+                        bottom: BorderSide(color: Color(0xFFE3DED1), width: 1),
+                      ),
               ),
               child: SafeArea(
                 child: Column(
@@ -1261,13 +1274,17 @@ class _SurahDetailScreenState extends ConsumerState<SurahDetailScreen> {
                       widget.surah.nameArabic,
                       fontSize: 38.0,
                       lineHeight: 1.6,
-                      color: Colors.white,
+                      color: isDark ? Colors.white : const Color(0xFF0A463B),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 6),
                     Text(
                       '${widget.surah.localizedName(strings.language.code)}  ·  ${strings.language == AppLanguage.english ? widget.surah.nameArabic : widget.surah.nameEnglish}',
-                      style: const TextStyle(color: Colors.white70, fontSize: 15, letterSpacing: 0.3),
+                      style: TextStyle(
+                        color: isDark ? Colors.white70 : const Color(0xFF475B56),
+                        fontSize: 15,
+                        letterSpacing: 0.3,
+                      ),
                     ),
                     const SizedBox(height: 12),
                     Row(
@@ -1346,19 +1363,29 @@ class _StatBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.15),
+        color: isDark ? Colors.white.withValues(alpha: 0.15) : const Color(0xFF0A463B).withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white24),
+        border: Border.all(
+          color: isDark ? Colors.white24 : const Color(0xFF0A463B).withValues(alpha: 0.18),
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, color: Colors.white70, size: 12),
+          Icon(icon, color: isDark ? Colors.white70 : const Color(0xFF9E7B20), size: 12),
           const SizedBox(width: 4),
-          Text(label, style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w500)),
+          Text(
+            label,
+            style: TextStyle(
+              color: isDark ? Colors.white : const Color(0xFF0A463B),
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ],
       ),
     );

@@ -15,11 +15,18 @@ class HadithDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bg = isDark ? BeyanColors.tone(0xFF021B16) : const Color(0xFFF6F4EE);
+    final surface = isDark ? BeyanColors.tone(0xFF012720) : const Color(0xFFFFFFFF);
+    final ink = isDark ? Colors.white : const Color(0xFF102420);
+    final bodyInk = isDark ? Colors.white.withValues(alpha: 0.90) : const Color(0xFF233631);
+    final gold = isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF9E7B20);
+
     return Scaffold(
-      backgroundColor: BeyanColors.tone(0xFF021B16),
+      backgroundColor: bg,
       appBar: AppBar(
-        backgroundColor: BeyanColors.tone(0xFF012720),
-        foregroundColor: Colors.white,
+        backgroundColor: surface,
+        foregroundColor: ink,
         elevation: 0,
         centerTitle: true,
         leading: IconButton(
@@ -35,7 +42,7 @@ class HadithDetailScreen extends StatelessWidget {
             tooltip: 'Hadisi Paylaş',
             icon: Icon(
               Icons.ios_share_rounded,
-              color: BeyanColors.tone(0xFFFFDF7A),
+              color: gold,
               size: 20,
             ),
             onPressed: () {
@@ -60,16 +67,16 @@ class HadithDetailScreen extends StatelessWidget {
                 runSpacing: 8,
                 children: [
                   if (hadith.grade.isNotEmpty)
-                    _badge(hadith.grade, const Color(0xFF34D399)),
+                    _badge(hadith.grade, isDark ? const Color(0xFF34D399) : const Color(0xFF0A685A)),
                   if (hadith.attribution.isNotEmpty)
-                    _badge(hadith.attribution, BeyanColors.tone(0xFFFFDF7A)),
+                    _badge(hadith.attribution, gold),
                 ],
               ),
               const SizedBox(height: 14),
               Text(
                 hadith.title,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: ink,
                   fontSize: 21,
                   fontWeight: FontWeight.w800,
                   height: 1.3,
@@ -82,17 +89,23 @@ class HadithDetailScreen extends StatelessWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      BeyanColors.tone(0xFF04322B),
-                      BeyanColors.tone(0xFF02201B),
-                    ],
-                  ),
+                  gradient: isDark
+                      ? LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            BeyanColors.tone(0xFF04322B),
+                            BeyanColors.tone(0xFF02201B),
+                          ],
+                        )
+                      : const LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [Color(0xFFFFFFFF), Color(0xFFF9F6EF)],
+                        ),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.35),
+                    color: gold.withValues(alpha: 0.35),
                   ),
                 ),
                 child: Column(
@@ -102,22 +115,22 @@ class HadithDetailScreen extends StatelessWidget {
                       Text(
                         hadith.hadeethAr,
                         textDirection: TextDirection.rtl,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: 'Amiri',
                           fontSize: 20,
                           height: 1.75,
-                          color: Colors.white,
+                          color: isDark ? Colors.white : const Color(0xFF0A463B),
                         ),
                       ),
                       Divider(
-                        color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.2),
+                        color: gold.withValues(alpha: 0.2),
                         height: 28,
                       ),
                     ],
                     Text(
                       hadith.hadeeth,
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.94),
+                        color: bodyInk,
                         fontSize: 15,
                         height: 1.65,
                       ),
@@ -128,13 +141,13 @@ class HadithDetailScreen extends StatelessWidget {
                         Icon(
                           Icons.verified_rounded,
                           size: 15,
-                          color: BeyanColors.tone(0xFFFFDF7A),
+                          color: gold,
                         ),
                         const SizedBox(width: 6),
                         Text(
                           'Kaynak: ${hadith.source}',
                           style: TextStyle(
-                            color: BeyanColors.tone(0xFFFFDF7A),
+                            color: gold,
                             fontSize: 12.5,
                             fontWeight: FontWeight.w700,
                           ),
@@ -151,7 +164,7 @@ class HadithDetailScreen extends StatelessWidget {
                 Text(
                   'Açıklama',
                   style: TextStyle(
-                    color: BeyanColors.tone(0xFFFFDF7A),
+                    color: gold,
                     fontSize: 14.5,
                     fontWeight: FontWeight.bold,
                   ),
@@ -161,14 +174,16 @@ class HadithDetailScreen extends StatelessWidget {
                   width: double.infinity,
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.04),
+                    color: isDark ? Colors.white.withValues(alpha: 0.04) : Colors.white,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                    border: Border.all(
+                      color: isDark ? Colors.white.withValues(alpha: 0.08) : const Color(0xFFE3DED1),
+                    ),
                   ),
                   child: Text(
                     hadith.explanation,
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.86),
+                      color: bodyInk,
                       fontSize: 14,
                       height: 1.6,
                     ),
@@ -182,7 +197,7 @@ class HadithDetailScreen extends StatelessWidget {
                 Text(
                   'Hadisten Faydalar',
                   style: TextStyle(
-                    color: BeyanColors.tone(0xFFFFDF7A),
+                    color: gold,
                     fontSize: 14.5,
                     fontWeight: FontWeight.bold,
                   ),
@@ -200,7 +215,7 @@ class HadithDetailScreen extends StatelessWidget {
                             width: 6,
                             height: 6,
                             decoration: BoxDecoration(
-                              color: BeyanColors.tone(0xFFFFDF7A),
+                              color: gold,
                               shape: BoxShape.circle,
                             ),
                           ),
@@ -210,7 +225,7 @@ class HadithDetailScreen extends StatelessWidget {
                           child: Text(
                             hint,
                             style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.84),
+                              color: bodyInk,
                               fontSize: 13.5,
                               height: 1.55,
                             ),
@@ -227,7 +242,7 @@ class HadithDetailScreen extends StatelessWidget {
                 child: Text(
                   'Kaynak: ${hadith.source} • IslamHouse',
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.45),
+                    color: isDark ? Colors.white.withValues(alpha: 0.45) : const Color(0xFF6B7C77),
                     fontSize: 11.5,
                     fontWeight: FontWeight.w500,
                   ),

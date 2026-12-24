@@ -93,6 +93,7 @@ class _PrayerCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final effectivePalette = ref.watch(effectivePaletteProvider);
     BeyanColors.setPalette(effectivePalette);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final strings = ref.watch(appStringsProvider);
     final langCode = strings.language.code;
     final next = daily.nextPrayerEntry;
@@ -101,11 +102,18 @@ class _PrayerCard extends ConsumerWidget {
     final isApproaching = timeRemaining.inMinutes < 15 && !timeRemaining.isNegative;
 
     // Tüm ekran ve alt bar ile %100 aynı birleşik palet gradyanı
-    final List<Color> gradientColors = effectivePalette.prayerCardGradient;
+    final List<Color> gradientColors = isDark
+        ? effectivePalette.prayerCardGradient
+        : const [Color(0xFFFFFFFF), Color(0xFFF9F6EE), Color(0xFFF3EFE3)];
     final Color glowColor = effectivePalette.prayerCardGlow;
     final Color borderColor = isApproaching
-        ? BeyanColors.tone(0xFFFFDF7A)
-        : effectivePalette.accentGold.withValues(alpha: 0.42);
+        ? (isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFFB8922E))
+        : (isDark
+            ? effectivePalette.accentGold.withValues(alpha: 0.42)
+            : const Color(0xFFD4AF37).withValues(alpha: 0.35));
+    final Color accentGold = isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF9E7B20);
+    final Color titleInk = isDark ? Colors.white : const Color(0xFF0A463B);
+    final Color mutedInk = isDark ? Colors.white60 : const Color(0xFF475B56);
 
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
@@ -121,18 +129,26 @@ class _PrayerCard extends ConsumerWidget {
           color: borderColor,
           width: isApproaching ? 1.6 : 1.2,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: (isApproaching ? BeyanColors.tone(0xFFFFDF7A) : glowColor).withValues(alpha: isApproaching ? 0.35 : 0.22),
-            blurRadius: isApproaching ? 28 : 20,
-            offset: const Offset(0, 8),
-          ),
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.3),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        boxShadow: isDark
+            ? [
+                BoxShadow(
+                  color: (isApproaching ? BeyanColors.tone(0xFFFFDF7A) : glowColor).withValues(alpha: isApproaching ? 0.35 : 0.22),
+                  blurRadius: isApproaching ? 28 : 20,
+                  offset: const Offset(0, 8),
+                ),
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.3),
+                  blurRadius: 16,
+                  offset: const Offset(0, 4),
+                ),
+              ]
+            : [
+                BoxShadow(
+                  color: const Color(0xFF0A463B).withValues(alpha: 0.06),
+                  blurRadius: 20,
+                  offset: const Offset(0, 6),
+                ),
+              ],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(24),
@@ -143,7 +159,7 @@ class _PrayerCard extends ConsumerWidget {
               child: IgnorePointer(
                 child: CustomPaint(
                   painter: _IslamicPalaceWatermarkPainter(
-                    color: BeyanColors.tone(0xFFFFDF7A),
+                    color: accentGold,
                   ),
                 ),
               ),
@@ -173,7 +189,7 @@ class _PrayerCard extends ConsumerWidget {
                           Text(
                             strings.nextPrayer,
                             style: TextStyle(
-                              color: BeyanColors.tone(0xFFFFDF7A),
+                              color: accentGold,
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                               letterSpacing: 0.5,
@@ -182,8 +198,8 @@ class _PrayerCard extends ConsumerWidget {
                           const SizedBox(height: 4),
                           Text(
                             next?.name.localizedName(langCode) ?? '--',
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: titleInk,
                               fontSize: 32,
                               fontWeight: FontWeight.bold,
                               height: 1.1,
@@ -196,7 +212,7 @@ class _PrayerCard extends ConsumerWidget {
                                 : (next?.name.arabic ?? ''),
                             style: TextStyle(
                               fontFamily: strings.language == AppLanguage.arabic ? null : 'Amiri',
-                              color: Colors.white60,
+                              color: mutedInk,
                               fontSize: 17,
                               height: 1.5,
                             ),
@@ -212,10 +228,10 @@ class _PrayerCard extends ConsumerWidget {
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4.5),
                                   decoration: BoxDecoration(
-                                    color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.18),
+                                    color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.18 : 0.12),
                                     borderRadius: BorderRadius.circular(10),
                                     border: Border.all(
-                                      color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.45),
+                                      color: accentGold.withValues(alpha: 0.45),
                                       width: 1,
                                     ),
                                   ),
@@ -225,13 +241,13 @@ class _PrayerCard extends ConsumerWidget {
                                       Icon(
                                         Icons.mosque_outlined,
                                         size: 13,
-                                        color: BeyanColors.tone(0xFFFFDF7A),
+                                        color: accentGold,
                                       ),
                                       const SizedBox(width: 5),
                                       Text(
                                         next.name.localizedRakat(langCode),
                                         style: TextStyle(
-                                          color: BeyanColors.tone(0xFFFFDF7A),
+                                          color: accentGold,
                                           fontSize: 11,
                                           fontWeight: FontWeight.w600,
                                           letterSpacing: 0.2,
@@ -242,7 +258,7 @@ class _PrayerCard extends ConsumerWidget {
                                       Icon(
                                         Icons.info_outline_rounded,
                                         size: 11,
-                                        color: BeyanColors.tone(0xFFFFDF7A),
+                                        color: accentGold,
                                       ),
                                     ],
                                   ),
@@ -267,11 +283,11 @@ class _PrayerCard extends ConsumerWidget {
                             alignment: Alignment.centerRight,
                             child: Text(
                               next != null ? _fmt(next.time) : '--:--',
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: titleInk,
                                 fontSize: 36,
-                                fontWeight: FontWeight.w300,
-                                fontFeatures: [FontFeature.tabularFigures()],
+                                fontWeight: FontWeight.w400,
+                                fontFeatures: const [FontFeature.tabularFigures()],
                               ),
                             ),
                           ),
@@ -412,6 +428,8 @@ class _LocationRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accentGold = isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF9E7B20);
     final now = DateTime.now();
     final hijri = HijriCalendarService.instance.getHijriDate(now);
     String dateStr;
@@ -489,8 +507,8 @@ class _LocationRow extends ConsumerWidget {
                           displayLocation,
                           style: TextStyle(
                             color: daily.isDefaultFallback
-                                ? const Color(0xFFFFDF7A)
-                                : Colors.white,
+                                ? accentGold
+                                : (isDark ? Colors.white : const Color(0xFF0A463B)),
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                           ),
@@ -500,7 +518,7 @@ class _LocationRow extends ConsumerWidget {
                       ),
                       Icon(
                         Icons.keyboard_arrow_down_rounded,
-                        color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.8),
+                        color: accentGold.withValues(alpha: 0.8),
                         size: 14,
                       ),
                     ],
@@ -530,12 +548,12 @@ class _LocationRow extends ConsumerWidget {
                         color: (daily.isDefaultFallback
                                 ? const Color(0xFFFFB74D)
                                 : BeyanColors.tone(0xFFD4AF37))
-                            .withValues(alpha: 0.22),
+                            .withValues(alpha: isDark ? 0.22 : 0.14),
                         borderRadius: BorderRadius.circular(6),
                         border: Border.all(
                           color: (daily.isDefaultFallback
                                   ? const Color(0xFFFFB74D)
-                                  : BeyanColors.tone(0xFFFFDF7A))
+                                  : accentGold)
                               .withValues(alpha: 0.45),
                           width: 0.8,
                         ),
@@ -548,7 +566,7 @@ class _LocationRow extends ConsumerWidget {
                                 ? Icons.edit_location_alt_rounded
                                 : Icons.mosque_rounded,
                             size: 9.5,
-                            color: BeyanColors.tone(0xFFFFDF7A),
+                            color: accentGold,
                           ),
                           const SizedBox(width: 3),
                           Text(
@@ -557,7 +575,7 @@ class _LocationRow extends ConsumerWidget {
                                 : strings.mosquesPill,
                             maxLines: 1,
                             style: TextStyle(
-                              color: BeyanColors.tone(0xFFFFDF7A),
+                              color: accentGold,
                               fontSize: 9.5,
                               fontWeight: FontWeight.bold,
                             ),
@@ -577,7 +595,7 @@ class _LocationRow extends ConsumerWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
             decoration: BoxDecoration(
-              color: Colors.black.withValues(alpha: 0.25),
+              color: isDark ? Colors.black.withValues(alpha: 0.25) : const Color(0xFFEEEAE0),
               borderRadius: BorderRadius.circular(10),
               border: Border.all(color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.3), width: 0.8),
             ),
@@ -587,7 +605,7 @@ class _LocationRow extends ConsumerWidget {
               child: Text(
                 '$hijriStr • $dateStr',
                 style: TextStyle(
-                  color: BeyanColors.tone(0xFFFFDF7A),
+                  color: accentGold,
                   fontSize: 10.5,
                   fontWeight: FontWeight.w600,
                 ),
@@ -612,22 +630,25 @@ class _CountdownBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accentGold = isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF9E7B20);
+
     return FittedBox(
       fit: BoxFit.scaleDown,
       alignment: Alignment.centerRight,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
         decoration: BoxDecoration(
-          color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isApproaching ? 0.28 : 0.18),
+          color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isApproaching ? 0.28 : (isDark ? 0.18 : 0.12)),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: isApproaching ? 0.85 : 0.4),
+            color: accentGold.withValues(alpha: isApproaching ? 0.85 : 0.42),
             width: isApproaching ? 1.3 : 1,
           ),
           boxShadow: isApproaching
               ? [
                   BoxShadow(
-                    color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.28),
+                    color: accentGold.withValues(alpha: 0.28),
                     blurRadius: 10,
                     spreadRadius: 1,
                   ),
@@ -640,13 +661,13 @@ class _CountdownBadge extends StatelessWidget {
             Icon(
               isApproaching ? Icons.notifications_active_outlined : Icons.timer_outlined,
               size: 13,
-              color: BeyanColors.tone(0xFFFFDF7A),
+              color: accentGold,
             ),
             const SizedBox(width: 5),
             Text(
               text,
               style: TextStyle(
-                color: BeyanColors.tone(0xFFFFDF7A),
+                color: accentGold,
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
                 fontFeatures: const [FontFeature.tabularFigures()],
@@ -676,6 +697,8 @@ class _ProgressBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accentGold = isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF9E7B20);
     final clamped = progress.clamp(0.0, 1.0);
     final percent = (clamped * 100).toInt();
 
@@ -690,7 +713,7 @@ class _ProgressBar extends StatelessWidget {
               Container(
                 height: 7,
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.15),
+                  color: isDark ? Colors.white.withValues(alpha: 0.15) : const Color(0xFFE6E0D2),
                   borderRadius: BorderRadius.circular(4),
                 ),
               ),
@@ -710,7 +733,7 @@ class _ProgressBar extends StatelessWidget {
                         borderRadius: BorderRadius.circular(4),
                         boxShadow: [
                           BoxShadow(
-                            color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.45),
+                            color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: isDark ? 0.45 : 0.25),
                             blurRadius: 6,
                             spreadRadius: 1,
                           ),
@@ -740,7 +763,16 @@ class _ProgressBar extends StatelessWidget {
                     ),
                     const SizedBox(width: 5),
                     Flexible(
-                      child: Text(fromLabel, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 11.5, fontWeight: FontWeight.w500)),
+                      child: Text(
+                        fromLabel,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: isDark ? Colors.white70 : const Color(0xFF475B56),
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -749,17 +781,17 @@ class _ProgressBar extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
                 decoration: BoxDecoration(
-                  color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.2),
+                  color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.2 : 0.14),
                   borderRadius: BorderRadius.circular(6),
                   border: Border.all(
-                    color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.35),
+                    color: accentGold.withValues(alpha: 0.35),
                     width: 0.8,
                   ),
                 ),
                 child: Text(
                   '%$percent',
                   style: TextStyle(
-                    color: BeyanColors.tone(0xFFFFDF7A),
+                    color: accentGold,
                     fontSize: 10.5,
                     fontWeight: FontWeight.bold,
                   ),
@@ -772,7 +804,16 @@ class _ProgressBar extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     Flexible(
-                      child: Text(toLabel, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: BeyanColors.tone(0xFFFFDF7A), fontSize: 11.5, fontWeight: FontWeight.w600)),
+                      child: Text(
+                        toLabel,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: accentGold,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ),
                     const SizedBox(width: 5),
                     Container(
@@ -780,7 +821,7 @@ class _ProgressBar extends StatelessWidget {
                       height: 6,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.5),
+                        color: accentGold.withValues(alpha: 0.55),
                       ),
                     ),
                   ],
@@ -802,11 +843,12 @@ class _MiniPrayerRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final nextName = daily.nextPrayerEntry?.name;
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.22),
+        color: isDark ? Colors.black.withValues(alpha: 0.22) : const Color(0xFFEEEAE0),
         borderRadius: const BorderRadius.only(
           bottomLeft: Radius.circular(24),
           bottomRight: Radius.circular(24),
@@ -849,6 +891,8 @@ class _MiniPrayerItem extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accentGold = isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF9E7B20);
     final h = entry.time.hour.toString().padLeft(2, '0');
     final m = entry.time.minute.toString().padLeft(2, '0');
 
@@ -859,10 +903,14 @@ class _MiniPrayerItem extends ConsumerWidget {
         duration: const Duration(milliseconds: 250),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
         decoration: BoxDecoration(
-          color: isActive ? BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.24) : Colors.transparent,
+          color: isActive
+              ? (isDark
+                  ? BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.24)
+                  : Colors.white)
+              : Colors.transparent,
           borderRadius: BorderRadius.circular(14),
           border: isActive
-              ? Border.all(color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.55), width: 1)
+              ? Border.all(color: accentGold.withValues(alpha: 0.65), width: 1)
               : null,
         ),
         child: Column(
@@ -870,7 +918,7 @@ class _MiniPrayerItem extends ConsumerWidget {
             Text(
               entry.name.localizedName(langCode),
               style: TextStyle(
-                color: isActive ? BeyanColors.tone(0xFFFFDF7A) : Colors.white60,
+                color: isActive ? accentGold : (isDark ? Colors.white60 : const Color(0xFF475B56)),
                 fontSize: 11,
                 fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
               ),
@@ -879,7 +927,9 @@ class _MiniPrayerItem extends ConsumerWidget {
             Text(
               '$h:$m',
               style: TextStyle(
-                color: isActive ? Colors.white : Colors.white70,
+                color: isActive
+                    ? (isDark ? Colors.white : const Color(0xFF0A463B))
+                    : (isDark ? Colors.white70 : const Color(0xFF233631)),
                 fontSize: 13,
                 fontWeight: isActive ? FontWeight.bold : FontWeight.w400,
                 fontFeatures: const [FontFeature.tabularFigures()],
@@ -891,14 +941,14 @@ class _MiniPrayerItem extends ConsumerWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.1),
+                  color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.05),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
                   '${entry.name.rakatTotal}R',
                   style: TextStyle(
                     fontSize: 9,
-                    color: isActive ? BeyanColors.tone(0xFFFFDF7A) : Colors.white38,
+                    color: isActive ? accentGold : (isDark ? Colors.white38 : const Color(0xFF6B7C77)),
                     fontWeight: FontWeight.w600,
                   ),
                 ),

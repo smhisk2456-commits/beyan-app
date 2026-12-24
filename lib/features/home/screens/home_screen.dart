@@ -215,6 +215,7 @@ class _UpcomingReligiousDayBanner extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = ref.watch(appStringsProvider);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final days = day.daysRemaining as int;
     final isToday = day.isToday as bool;
     final statusText = isToday ? strings.today : strings.daysRemainingText(days);
@@ -233,16 +234,31 @@ class _UpcomingReligiousDayBanner extends ConsumerWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: atmosphere != null
-                  ? atmosphere!.cardGradient
-                  : [BeyanColors.tone(0xFF03312B), BeyanColors.tone(0xFF01241F)],
-            ),
+            gradient: isDark
+                ? LinearGradient(
+                    colors: atmosphere != null
+                        ? atmosphere!.cardGradient
+                        : [BeyanColors.tone(0xFF03312B), BeyanColors.tone(0xFF01241F)],
+                  )
+                : const LinearGradient(
+                    colors: [Color(0xFFFFFFFF), Color(0xFFF6F2E8)],
+                  ),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: (atmosphere?.cardBorder ?? BeyanColors.tone(0xFFD4AF37)).withValues(alpha: 0.4),
+              color: isDark
+                  ? (atmosphere?.cardBorder ?? BeyanColors.tone(0xFFD4AF37)).withValues(alpha: 0.4)
+                  : const Color(0xFFD4AF37).withValues(alpha: 0.35),
               width: 1,
             ),
+            boxShadow: isDark
+                ? null
+                : [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.04),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
           ),
           child: Row(
             children: [
@@ -259,7 +275,7 @@ class _UpcomingReligiousDayBanner extends ConsumerWidget {
                 child: Text(
                   '${day.localizedTitle(strings.language.code)} • $statusText',
                   style: TextStyle(
-                    color: BeyanColors.tone(0xFFFFDF7A),
+                    color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF0A463B),
                     fontSize: 12.5,
                     fontWeight: FontWeight.w600,
                   ),
@@ -267,7 +283,11 @@ class _UpcomingReligiousDayBanner extends ConsumerWidget {
               ),
               Text(
                 strings.calendarArrow,
-                style: const TextStyle(color: Colors.white70, fontSize: 11),
+                style: TextStyle(
+                  color: isDark ? Colors.white70 : const Color(0xFF8A6B1A),
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ],
           ),
@@ -723,7 +743,7 @@ class _SpiritualLifeHub extends ConsumerWidget {
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w600,
-                    color: BeyanColors.tone(0xFFFFDF7A),
+                    color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A),
                   ),
                 ),
               ),
@@ -1062,25 +1082,36 @@ class _DailyInspirationCardState extends ConsumerState<_DailyInspirationCard> {
     final hadith = ref.watch(dailyHadithProvider).valueOrNull ?? HadithEntry.fallbackSahurHadith;
     final dua = ref.watch(dailyFeaturedDuaProvider);
 
+    final lightGold = const Color(0xFF8A6B1A);
+    final accentGold = isDark ? BeyanColors.tone(0xFFFFDF7A) : lightGold;
+    final bodyTextColor = isDark ? Colors.white.withValues(alpha: 0.92) : const Color(0xFF233631);
+    final arabicTextColor = isDark ? Colors.white : const Color(0xFF0A463B);
+
     return Container(
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            BeyanColors.tone(0xFF012E2B),
-            BeyanColors.tone(0xFF023E36),
-            isDark ? BeyanColors.tone(0xFF011C19) : BeyanColors.tone(0xFF012723),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        gradient: isDark
+            ? LinearGradient(
+                colors: [
+                  BeyanColors.tone(0xFF012E2B),
+                  BeyanColors.tone(0xFF023E36),
+                  BeyanColors.tone(0xFF011C19),
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              )
+            : const LinearGradient(
+                colors: [Color(0xFFFFFFFF), Color(0xFFF9F6EF)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
         borderRadius: BorderRadius.circular(22),
         border: Border.all(
-          color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.35),
+          color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.35 : 0.28),
           width: 1,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.25),
+            color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.05),
             blurRadius: 14,
             offset: const Offset(0, 4),
           ),
@@ -1089,13 +1120,15 @@ class _DailyInspirationCardState extends ConsumerState<_DailyInspirationCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Segmented Tab Switcher (Âyet-i Kerîme / Günün Duası)
+          // Segmented Tab Switcher (Âyet-i Kerîme / Günün Hadisi / Günün Duası)
           Padding(
             padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
             child: Container(
               padding: const EdgeInsets.all(3),
               decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.25),
+                color: isDark
+                    ? Colors.black.withValues(alpha: 0.25)
+                    : const Color(0xFFEEEAE0),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
                   color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.25),
@@ -1120,7 +1153,7 @@ class _DailyInspirationCardState extends ConsumerState<_DailyInspirationCard> {
                             Icon(
                               Icons.menu_book_rounded,
                               size: 14,
-                              color: _tabIndex == 0 ? Colors.black87 : BeyanColors.tone(0xFFFFDF7A),
+                              color: _tabIndex == 0 ? Colors.black87 : accentGold,
                             ),
                             const SizedBox(width: 5),
                             Flexible(
@@ -1131,7 +1164,9 @@ class _DailyInspirationCardState extends ConsumerState<_DailyInspirationCard> {
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.bold,
-                                    color: _tabIndex == 0 ? Colors.black87 : Colors.white70,
+                                    color: _tabIndex == 0
+                                        ? Colors.black87
+                                        : (isDark ? Colors.white70 : const Color(0xFF475B56)),
                                   ),
                                   maxLines: 1,
                                 ),
@@ -1158,7 +1193,7 @@ class _DailyInspirationCardState extends ConsumerState<_DailyInspirationCard> {
                             Icon(
                               Icons.auto_stories_rounded,
                               size: 14,
-                              color: _tabIndex == 1 ? Colors.black87 : BeyanColors.tone(0xFFFFDF7A),
+                              color: _tabIndex == 1 ? Colors.black87 : accentGold,
                             ),
                             const SizedBox(width: 4),
                             Flexible(
@@ -1169,7 +1204,9 @@ class _DailyInspirationCardState extends ConsumerState<_DailyInspirationCard> {
                                   style: TextStyle(
                                     fontSize: 11.5,
                                     fontWeight: FontWeight.bold,
-                                    color: _tabIndex == 1 ? Colors.black87 : Colors.white70,
+                                    color: _tabIndex == 1
+                                        ? Colors.black87
+                                        : (isDark ? Colors.white70 : const Color(0xFF475B56)),
                                   ),
                                   maxLines: 1,
                                 ),
@@ -1196,7 +1233,7 @@ class _DailyInspirationCardState extends ConsumerState<_DailyInspirationCard> {
                             Icon(
                               Icons.favorite_rounded,
                               size: 14,
-                              color: _tabIndex == 2 ? Colors.black87 : BeyanColors.tone(0xFFFFDF7A),
+                              color: _tabIndex == 2 ? Colors.black87 : accentGold,
                             ),
                             const SizedBox(width: 4),
                             Flexible(
@@ -1207,7 +1244,9 @@ class _DailyInspirationCardState extends ConsumerState<_DailyInspirationCard> {
                                   style: TextStyle(
                                     fontSize: 11.5,
                                     fontWeight: FontWeight.bold,
-                                    color: _tabIndex == 2 ? Colors.black87 : Colors.white70,
+                                    color: _tabIndex == 2
+                                        ? Colors.black87
+                                        : (isDark ? Colors.white70 : const Color(0xFF475B56)),
                                   ),
                                   maxLines: 1,
                                 ),
@@ -1232,11 +1271,11 @@ class _DailyInspirationCardState extends ConsumerState<_DailyInspirationCard> {
                     children: [
                       Text(
                         verse.arabicText,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: 'Amiri',
                           fontSize: 17,
                           height: 1.6,
-                          color: Colors.white,
+                          color: arabicTextColor,
                         ),
                         textDirection: TextDirection.rtl,
                       ),
@@ -1246,7 +1285,7 @@ class _DailyInspirationCardState extends ConsumerState<_DailyInspirationCard> {
                         style: TextStyle(
                           fontSize: 12.5,
                           height: 1.45,
-                          color: Colors.white.withValues(alpha: 0.9),
+                          color: bodyTextColor,
                           fontStyle: FontStyle.italic,
                         ),
                       ),
@@ -1258,7 +1297,7 @@ class _DailyInspirationCardState extends ConsumerState<_DailyInspirationCard> {
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                               decoration: BoxDecoration(
-                                color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.18),
+                                color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.18 : 0.12),
                                 borderRadius: BorderRadius.circular(8),
                                 border: Border.all(
                                   color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.35),
@@ -1270,7 +1309,7 @@ class _DailyInspirationCardState extends ConsumerState<_DailyInspirationCard> {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  color: BeyanColors.tone(0xFFFFDF7A),
+                                  color: accentGold,
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -1288,13 +1327,13 @@ class _DailyInspirationCardState extends ConsumerState<_DailyInspirationCard> {
                                 Text(
                                   strings.tabQuran,
                                   style: TextStyle(
-                                    color: BeyanColors.tone(0xFFFFDF7A),
+                                    color: accentGold,
                                     fontSize: 11,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
                                 const SizedBox(width: 4),
-                                Icon(Icons.arrow_forward_rounded, size: 13, color: BeyanColors.tone(0xFFFFDF7A)),
+                                Icon(Icons.arrow_forward_rounded, size: 13, color: accentGold),
                               ],
                             ),
                           ),
@@ -1309,11 +1348,11 @@ class _DailyInspirationCardState extends ConsumerState<_DailyInspirationCard> {
                           if (hadith.hadeethAr.isNotEmpty) ...[
                             Text(
                               hadith.hadeethAr,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontFamily: 'Amiri',
                                 fontSize: 17,
                                 height: 1.65,
-                                color: Colors.white,
+                                color: arabicTextColor,
                               ),
                               textDirection: TextDirection.rtl,
                             ),
@@ -1324,7 +1363,7 @@ class _DailyInspirationCardState extends ConsumerState<_DailyInspirationCard> {
                             style: TextStyle(
                               fontSize: 12.8,
                               height: 1.5,
-                              color: Colors.white.withValues(alpha: 0.92),
+                              color: bodyTextColor,
                             ),
                           ),
                           const SizedBox(height: 10),
@@ -1335,7 +1374,7 @@ class _DailyInspirationCardState extends ConsumerState<_DailyInspirationCard> {
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                                   decoration: BoxDecoration(
-                                    color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.18),
+                                    color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.18 : 0.12),
                                     borderRadius: BorderRadius.circular(8),
                                     border: Border.all(
                                       color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.35),
@@ -1347,7 +1386,7 @@ class _DailyInspirationCardState extends ConsumerState<_DailyInspirationCard> {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
-                                      color: BeyanColors.tone(0xFFFFDF7A),
+                                      color: accentGold,
                                       fontSize: 10.8,
                                       fontWeight: FontWeight.w700,
                                     ),
@@ -1370,7 +1409,7 @@ class _DailyInspirationCardState extends ConsumerState<_DailyInspirationCard> {
                                     Text(
                                       'Şerh & Detay',
                                       style: TextStyle(
-                                        color: BeyanColors.tone(0xFFFFDF7A),
+                                        color: accentGold,
                                         fontSize: 11,
                                         fontWeight: FontWeight.w600,
                                       ),
@@ -1379,7 +1418,7 @@ class _DailyInspirationCardState extends ConsumerState<_DailyInspirationCard> {
                                     Icon(
                                       Icons.arrow_forward_rounded,
                                       size: 13,
-                                      color: BeyanColors.tone(0xFFFFDF7A),
+                                      color: accentGold,
                                     ),
                                   ],
                                 ),
@@ -1393,11 +1432,11 @@ class _DailyInspirationCardState extends ConsumerState<_DailyInspirationCard> {
                         children: [
                           Text(
                             dua.arabicText,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: 'Amiri',
                           fontSize: 17,
                           height: 1.6,
-                          color: Colors.white,
+                          color: arabicTextColor,
                         ),
                         textDirection: TextDirection.rtl,
                       ),
@@ -1407,7 +1446,7 @@ class _DailyInspirationCardState extends ConsumerState<_DailyInspirationCard> {
                         style: TextStyle(
                           fontSize: 12.5,
                           height: 1.45,
-                          color: Colors.white.withValues(alpha: 0.9),
+                          color: bodyTextColor,
                           fontStyle: FontStyle.italic,
                         ),
                       ),
@@ -1418,7 +1457,7 @@ class _DailyInspirationCardState extends ConsumerState<_DailyInspirationCard> {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                             decoration: BoxDecoration(
-                              color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.18),
+                              color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.18 : 0.12),
                               borderRadius: BorderRadius.circular(8),
                               border: Border.all(
                                 color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.35),
@@ -1428,7 +1467,7 @@ class _DailyInspirationCardState extends ConsumerState<_DailyInspirationCard> {
                             child: Text(
                               dua.localizedReference(strings.language.code),
                               style: TextStyle(
-                                color: BeyanColors.tone(0xFFFFDF7A),
+                                color: accentGold,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -1447,13 +1486,13 @@ class _DailyInspirationCardState extends ConsumerState<_DailyInspirationCard> {
                                 Text(
                                   strings.allDuasLink,
                                   style: TextStyle(
-                                    color: BeyanColors.tone(0xFFFFDF7A),
+                                    color: accentGold,
                                     fontSize: 11,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
                                 const SizedBox(width: 4),
-                                Icon(Icons.arrow_forward_rounded, size: 13, color: BeyanColors.tone(0xFFFFDF7A)),
+                                Icon(Icons.arrow_forward_rounded, size: 13, color: accentGold),
                               ],
                             ),
                           ),
@@ -1568,7 +1607,9 @@ class _ActionCardState extends State<_ActionCard> {
     final borderColor = widget.atmosphere != null
         ? widget.atmosphere!.actionCardBorder.withValues(alpha: 0.6)
         : (widget.isDark ? BeyanColors.tone(0xFF133B34) : BeyanColors.tone(0xFFE2EBE8));
-    final iconColor = widget.atmosphere?.accentGold ?? BeyanColors.tone(0xFFFFDF7A);
+    final iconColor = widget.isDark
+        ? (widget.atmosphere?.accentGold ?? BeyanColors.tone(0xFFFFDF7A))
+        : const Color(0xFF9E7B20);
 
     return Expanded(
       child: GestureDetector(
@@ -1907,7 +1948,7 @@ class _SpiritualMoodsSection extends ConsumerWidget {
                   ),
                   child: Icon(
                     Icons.favorite_rounded,
-                    color: BeyanColors.tone(0xFFFFDF7A),
+                    color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF9E7B20),
                     size: 16,
                   ),
                 ),
@@ -1921,7 +1962,7 @@ class _SpiritualMoodsSection extends ConsumerWidget {
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
-                          color: BeyanColors.tone(0xFFFFDF7A),
+                          color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF0A463B),
                         ),
                       ),
                       Text(
