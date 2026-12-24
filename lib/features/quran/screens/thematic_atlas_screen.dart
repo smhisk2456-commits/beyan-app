@@ -50,9 +50,17 @@ class _ThematicAtlasScreenState extends ConsumerState<ThematicAtlasScreen> {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: isDark ? AppColors.darkSurface : AppColors.teal,
+        backgroundColor: isDark ? AppColors.darkSurface : const Color(0xFFFFFFFF),
+        foregroundColor: isDark ? Colors.white : const Color(0xFF102420),
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: isDark ? 0 : 1,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
+          icon: Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: isDark ? Colors.white : const Color(0xFF102420),
+            size: 20,
+          ),
           tooltip: strings.language == AppLanguage.turkish ? 'Geri Dön' : 'Back',
           onPressed: () {
             HapticFeedback.lightImpact();
@@ -65,7 +73,12 @@ class _ThematicAtlasScreenState extends ConsumerState<ThematicAtlasScreen> {
               strings.language == AppLanguage.turkish
                   ? 'Tematik Kur\'an Fihristi'
                   : 'Thematic Quran Atlas',
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, letterSpacing: 0.2),
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 16,
+                letterSpacing: 0.2,
+                color: isDark ? Colors.white : const Color(0xFF102420),
+              ),
             ),
             Text(
               strings.language == AppLanguage.turkish
@@ -74,7 +87,7 @@ class _ThematicAtlasScreenState extends ConsumerState<ThematicAtlasScreen> {
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w500,
-                color: BeyanColors.tone(0xFFFFDF7A),
+                color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A),
               ),
             ),
           ],
@@ -118,10 +131,18 @@ class _ThematicAtlasScreenState extends ConsumerState<ThematicAtlasScreen> {
                           fontSize: 12.5,
                           color: isDark ? Colors.white54 : Colors.black45,
                         ),
-                        prefixIcon: Icon(Icons.search_rounded, color: BeyanColors.tone(0xFFD4AF37), size: 20),
+                        prefixIcon: Icon(
+                          Icons.search_rounded,
+                          color: isDark ? BeyanColors.tone(0xFFD4AF37) : const Color(0xFF8A6B1A),
+                          size: 20,
+                        ),
                         suffixIcon: _searchController.text.isNotEmpty
                             ? IconButton(
-                                icon: const Icon(Icons.clear_rounded, size: 18),
+                                icon: Icon(
+                                  Icons.clear_rounded,
+                                  size: 18,
+                                  color: isDark ? Colors.white70 : const Color(0xFF475B56),
+                                ),
                                 onPressed: () {
                                   _searchController.clear();
                                   setState(() {});
@@ -188,7 +209,11 @@ class _ThematicAtlasScreenState extends ConsumerState<ThematicAtlasScreen> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.search_off_rounded, size: 54, color: BeyanColors.tone(0xFFD4AF37)),
+                          Icon(
+                            Icons.search_off_rounded,
+                            size: 54,
+                            color: isDark ? BeyanColors.tone(0xFFD4AF37) : const Color(0xFF8A6B1A),
+                          ),
                           const SizedBox(height: 12),
                           Text(
                             strings.language == AppLanguage.turkish
@@ -257,12 +282,12 @@ class _ThematicAtlasScreenState extends ConsumerState<ThematicAtlasScreen> {
         decoration: BoxDecoration(
           color: isSelected
               ? BeyanColors.tone(0xFFD4AF37)
-              : (isDark ? BeyanColors.tone(0xFF04201A) : Colors.white),
+              : (isDark ? BeyanColors.tone(0xFF04201A) : const Color(0xFFF4F1E8)),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: isSelected
-                ? BeyanColors.tone(0xFFFFDF7A)
-                : BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.3 : 0.2),
+                ? (isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFFB5922E))
+                : BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.3 : 0.35),
             width: 1,
           ),
           boxShadow: isSelected
@@ -282,7 +307,7 @@ class _ThematicAtlasScreenState extends ConsumerState<ThematicAtlasScreen> {
             fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
             color: isSelected
                 ? BeyanColors.tone(0xFF01201B)
-                : (isDark ? Colors.white70 : Colors.black87),
+                : (isDark ? Colors.white70 : const Color(0xFF102420)),
           ),
         ),
       ),
@@ -398,7 +423,9 @@ class _ThematicAtlasScreenState extends ConsumerState<ThematicAtlasScreen> {
                   const SizedBox(width: 6),
                   Icon(
                     Icons.chevron_right_rounded,
-                    color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.7),
+                    color: isDark
+                        ? BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.7)
+                        : const Color(0xFF8A6B1A).withValues(alpha: 0.8),
                     size: 22,
                   ),
                 ],

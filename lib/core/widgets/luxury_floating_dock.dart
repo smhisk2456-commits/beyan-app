@@ -152,7 +152,7 @@ class LuxuryFloatingDock extends ConsumerWidget {
               // ── Merkez Yükseltilmiş Kur'an Mührü (Index 2) ──────
               Positioned(
                 top: -8,
-                child: _buildCenterSeal(context, strings),
+                child: _buildCenterSeal(context, strings, isDark),
               ),
             ],
           ),
@@ -258,7 +258,7 @@ class LuxuryFloatingDock extends ConsumerWidget {
   }
 
   /// Merkezde yükseltilmiş altın & zümrüt Kur'an-ı Kerim mührü (Index 2)
-  Widget _buildCenterSeal(BuildContext context, AppStrings strings) {
+  Widget _buildCenterSeal(BuildContext context, AppStrings strings, bool isDark) {
     final isSelected = currentIndex == 2;
 
     return GestureDetector(
@@ -276,23 +276,29 @@ class LuxuryFloatingDock extends ConsumerWidget {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             gradient: LinearGradient(
-              colors: [
-                BeyanColors.tone(0xFFFFEA75),
-                BeyanColors.tone(0xFFD4AF37),
-                BeyanColors.tone(0xFF996515),
-              ],
+              colors: isDark
+                  ? [
+                      BeyanColors.tone(0xFFFFEA75),
+                      BeyanColors.tone(0xFFD4AF37),
+                      BeyanColors.tone(0xFF996515),
+                    ]
+                  : const [
+                      Color(0xFFE7CA6B),
+                      Color(0xFFC9A238),
+                      Color(0xFF9E7B20),
+                    ],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
             boxShadow: [
               BoxShadow(
-                color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isSelected ? 0.65 : 0.4),
+                color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? (isSelected ? 0.65 : 0.4) : (isSelected ? 0.42 : 0.25)),
                 blurRadius: isSelected ? 20 : 16,
                 offset: const Offset(0, 4),
                 spreadRadius: isSelected ? 3 : 1,
               ),
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.3),
+                color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.12),
                 blurRadius: 10,
                 offset: const Offset(0, 3),
               ),
@@ -304,9 +310,13 @@ class LuxuryFloatingDock extends ConsumerWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: RadialGradient(
-                  colors: isSelected
-                      ? [BeyanColors.tone(0xFF0A6B5C), BeyanColors.tone(0xFF023E36)]
-                      : [BeyanColors.tone(0xFF064E43), BeyanColors.tone(0xFF012E2B)],
+                  colors: isDark
+                      ? (isSelected
+                          ? [BeyanColors.tone(0xFF0A6B5C), BeyanColors.tone(0xFF023E36)]
+                          : [BeyanColors.tone(0xFF064E43), BeyanColors.tone(0xFF012E2B)])
+                      : (isSelected
+                          ? const [Color(0xFFFFFDF7), Color(0xFFF3EBDA)]
+                          : const [Color(0xFFFFFFFF), Color(0xFFF6F2E8)]),
                   center: const Alignment(0.0, -0.2),
                   radius: 0.85,
                 ),
@@ -318,14 +328,18 @@ class LuxuryFloatingDock extends ConsumerWidget {
                     child: IgnorePointer(
                       child: CustomPaint(
                         painter: _RubElHizbSealPainter(
-                          color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: isSelected ? 0.34 : 0.20),
+                          color: isDark
+                              ? BeyanColors.tone(0xFFFFDF7A).withValues(alpha: isSelected ? 0.34 : 0.20)
+                              : const Color(0xFF9E7B20).withValues(alpha: isSelected ? 0.30 : 0.18),
                         ),
                       ),
                     ),
                   ),
                   Icon(
                     Icons.menu_book_rounded,
-                    color: BeyanColors.tone(0xFFFFEA75),
+                    color: isDark
+                        ? BeyanColors.tone(0xFFFFEA75)
+                        : (isSelected ? const Color(0xFF0A463B) : const Color(0xFF8A6B1A)),
                     size: 25,
                   ),
                 ],

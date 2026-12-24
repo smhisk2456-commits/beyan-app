@@ -103,16 +103,19 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
         maxHeight: MediaQuery.of(context).size.height * 0.88,
       ),
       decoration: BoxDecoration(
-        color: BeyanColors.tone(0xFF02211C),
+        color: isDark ? BeyanColors.tone(0xFF02211C) : const Color(0xFFF6F4EE),
         borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
         border: Border(
-          top: BorderSide(color: BeyanColors.tone(0xFFD4AF37), width: 1.8),
+          top: BorderSide(
+            color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 1.0 : 0.65),
+            width: 1.8,
+          ),
         ),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
-            color: Colors.black54,
+            color: isDark ? Colors.black54 : const Color(0xFF0A463B).withValues(alpha: 0.14),
             blurRadius: 20,
-            offset: Offset(0, -5),
+            offset: const Offset(0, -5),
           ),
         ],
       ),
@@ -137,7 +140,7 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
                     width: 48,
                     height: 5,
                     decoration: BoxDecoration(
-                      color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.5),
+                      color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.5 : 0.45),
                       borderRadius: BorderRadius.circular(2.5),
                     ),
                   ),
@@ -157,19 +160,23 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       gradient: LinearGradient(
-                        colors: [BeyanColors.tone(0xFF004D40), BeyanColors.tone(0xFF00241E)],
+                        colors: isDark
+                            ? [BeyanColors.tone(0xFF004D40), BeyanColors.tone(0xFF00241E)]
+                            : const [Color(0xFFFFFFFF), Color(0xFFF4F1E8)],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
                       border: Border.all(
-                        color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.6),
+                        color: isDark
+                            ? BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.6)
+                            : const Color(0xFFD4AF37).withValues(alpha: 0.55),
                         width: 1.2,
                       ),
                     ),
                     child: Center(
                       child: Icon(
                         _prayerIcon(prayerName),
-                        color: BeyanColors.tone(0xFFFFDF7A),
+                        color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF0A463B),
                         size: 22,
                       ),
                     ),
@@ -183,8 +190,8 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
                           children: [
                             Text(
                               prayerName.localizedName(strings.language.code),
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: isDark ? Colors.white : const Color(0xFF102420),
                                 fontSize: 19,
                                 fontWeight: FontWeight.bold,
                                 letterSpacing: 0.3,
@@ -195,7 +202,9 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
                               prayerName.arabic,
                               style: TextStyle(
                                 fontFamily: 'Amiri',
-                                color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.8),
+                                color: isDark
+                                    ? BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.8)
+                                    : const Color(0xFF0A463B),
                                 fontSize: 16,
                               ),
                             ),
@@ -205,7 +214,9 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
                         Text(
                           _headerSubtitle(prayerName, lang),
                           style: TextStyle(
-                            color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.9),
+                            color: isDark
+                                ? BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.9)
+                                : const Color(0xFF8A6B1A),
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                           ),
@@ -219,16 +230,25 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
                       padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: Colors.white.withValues(alpha: 0.08),
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.08)
+                            : const Color(0xFF0A463B).withValues(alpha: 0.07),
                       ),
-                      child: const Icon(Icons.close_rounded, color: Colors.white70, size: 18),
+                      child: Icon(
+                        Icons.close_rounded,
+                        color: isDark ? Colors.white70 : const Color(0xFF102420),
+                        size: 18,
+                      ),
                     ),
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 12),
-            const Divider(color: Colors.white12, height: 1),
+            Divider(
+              color: isDark ? Colors.white12 : const Color(0xFF0A463B).withValues(alpha: 0.10),
+              height: 1,
+            ),
 
             // İçerik Listesi (Kaydırılabilir)
             Flexible(
@@ -236,12 +256,12 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
                 padding: const EdgeInsets.fromLTRB(18, 14, 18, 24),
                 children: [
                   // ── 💧 Abdest Rehberi Hızlı Erişim Kartı ─────────────
-                  _buildWuduQuickAccessCard(context),
+                  _buildWuduQuickAccessCard(context, isDark),
 
                   const SizedBox(height: 10),
 
                   // ── ⭐ Önemli & Nafile Namazlar Hızlı Erişim Kartı ─────
-                  _buildNafilaQuickAccessCard(context),
+                  _buildNafilaQuickAccessCard(context, isDark),
 
                   const SizedBox(height: 14),
 
@@ -252,6 +272,7 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
                     subtitle: PrayerHowToGuide.exampleCaption(prayerName, lang),
                     badge: _howToBadge(lang, howToSteps.length),
                     isExpanded: _isHowToExpanded,
+                    isDark: isDark,
                     onTap: () {
                       HapticFeedback.lightImpact();
                       setState(() {
@@ -267,7 +288,7 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           ...howToSteps.asMap().entries.map(
-                                (e) => _buildHowToStepCard(e.key + 1, e.value, lang),
+                                (e) => _buildHowToStepCard(e.key + 1, e.value, lang, isDark),
                               ),
                         ],
                       ),
@@ -284,6 +305,7 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
                   _buildSectionHeader(
                     icon: Icons.format_list_numbered_rounded,
                     title: strings.rakatsAndOrderTitle,
+                    isDark: isDark,
                   ),
                   const SizedBox(height: 8),
                   ...steps.map((step) => _buildStepCard(step, isDark)),
@@ -296,9 +318,12 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
                       icon: Icons.stars_rounded,
                       title: strings.recommendedSurahsTitle,
                       badge: strings.tapToReadBadge,
+                      isDark: isDark,
                     ),
                     const SizedBox(height: 8),
-                    ...featuredSurahs.map((item) => _buildSurahCard(context, ref, item, isFeatured: true)),
+                    ...featuredSurahs.map(
+                      (item) => _buildSurahCard(context, ref, item, isDark, isFeatured: true),
+                    ),
                     const SizedBox(height: 18),
                   ],
 
@@ -309,6 +334,7 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
                     subtitle: strings.prayerSurahTapHint,
                     badge: strings.tenShortSurahsBadge,
                     isExpanded: _isZammiSurahsExpanded,
+                    isDark: isDark,
                     onTap: () {
                       HapticFeedback.lightImpact();
                       setState(() {
@@ -323,7 +349,9 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          ...generalSurahs.map((item) => _buildSurahCard(context, ref, item)),
+                          ...generalSurahs.map(
+                            (item) => _buildSurahCard(context, ref, item, isDark),
+                          ),
                         ],
                       ),
                     ),
@@ -341,7 +369,8 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
     );
   }
 
-  Widget _buildWuduQuickAccessCard(BuildContext context) {
+  Widget _buildWuduQuickAccessCard(BuildContext context, bool isDark) {
+    final goldText = isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A);
     return InkWell(
       onTap: () {
         HapticFeedback.lightImpact();
@@ -352,21 +381,30 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [
-              BeyanColors.tone(0xFF034A3E),
-              BeyanColors.tone(0xFF012B24),
-            ],
+            colors: isDark
+                ? [
+                    BeyanColors.tone(0xFF034A3E),
+                    BeyanColors.tone(0xFF012B24),
+                  ]
+                : const [
+                    Color(0xFFFFFFFF),
+                    Color(0xFFF4F1E8),
+                  ],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.45),
+            color: isDark
+                ? BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.45)
+                : const Color(0xFFD4AF37).withValues(alpha: 0.35),
             width: 1.0,
           ),
           boxShadow: [
             BoxShadow(
-              color: BeyanColors.tone(0xFF034A3E).withValues(alpha: 0.25),
+              color: isDark
+                  ? BeyanColors.tone(0xFF034A3E).withValues(alpha: 0.25)
+                  : const Color(0xFF0A463B).withValues(alpha: 0.06),
               blurRadius: 10,
               offset: const Offset(0, 3),
             ),
@@ -378,9 +416,11 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.15),
+                color: isDark
+                    ? BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.15)
+                    : const Color(0xFFD4AF37).withValues(alpha: 0.14),
                 border: Border.all(
-                  color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.5),
+                  color: goldText.withValues(alpha: 0.45),
                   width: 1,
                 ),
               ),
@@ -396,7 +436,7 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
                       Text(
                         'Abdest Nasıl Alınır?',
                         style: TextStyle(
-                          color: BeyanColors.tone(0xFFFFDF7A),
+                          color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF0A463B),
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
                         ),
@@ -405,13 +445,15 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
                         decoration: BoxDecoration(
-                          color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.2),
+                          color: isDark
+                              ? BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.2)
+                              : const Color(0xFFD4AF37).withValues(alpha: 0.16),
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
                           'YENİ',
                           style: TextStyle(
-                            color: BeyanColors.tone(0xFFFFDF7A),
+                            color: goldText,
                             fontSize: 9,
                             fontWeight: FontWeight.bold,
                           ),
@@ -420,10 +462,10 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
                     ],
                   ),
                   const SizedBox(height: 2),
-                  const Text(
+                  Text(
                     'Namaz, boy abdesti (gusül) ve teyemmüm rehberi',
                     style: TextStyle(
-                      color: Colors.white70,
+                      color: isDark ? Colors.white70 : const Color(0xFF475B56),
                       fontSize: 11,
                     ),
                   ),
@@ -432,7 +474,7 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
             ),
             Icon(
               Icons.arrow_forward_ios_rounded,
-              color: BeyanColors.tone(0xFFFFDF7A),
+              color: goldText,
               size: 14,
             ),
           ],
@@ -441,8 +483,8 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
     );
   }
 
-  Widget _buildNafilaQuickAccessCard(BuildContext context) {
-    final gold = BeyanColors.tone(0xFFFFDF7A);
+  Widget _buildNafilaQuickAccessCard(BuildContext context, bool isDark) {
+    final gold = isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A);
     return InkWell(
       onTap: () {
         HapticFeedback.lightImpact();
@@ -453,21 +495,30 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [
-              BeyanColors.tone(0xFF044237),
-              BeyanColors.tone(0xFF012B24),
-            ],
+            colors: isDark
+                ? [
+                    BeyanColors.tone(0xFF044237),
+                    BeyanColors.tone(0xFF012B24),
+                  ]
+                : const [
+                    Color(0xFFFFFFFF),
+                    Color(0xFFF4F1E8),
+                  ],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: gold.withValues(alpha: 0.5),
+            color: isDark
+                ? gold.withValues(alpha: 0.5)
+                : const Color(0xFFD4AF37).withValues(alpha: 0.35),
             width: 1.1,
           ),
           boxShadow: [
             BoxShadow(
-              color: gold.withValues(alpha: 0.12),
+              color: isDark
+                  ? gold.withValues(alpha: 0.12)
+                  : const Color(0xFF0A463B).withValues(alpha: 0.06),
               blurRadius: 10,
               offset: const Offset(0, 3),
             ),
@@ -479,9 +530,11 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: gold.withValues(alpha: 0.18),
+                color: isDark
+                    ? gold.withValues(alpha: 0.18)
+                    : const Color(0xFFD4AF37).withValues(alpha: 0.14),
                 border: Border.all(
-                  color: gold.withValues(alpha: 0.55),
+                  color: gold.withValues(alpha: 0.45),
                   width: 1,
                 ),
               ),
@@ -497,7 +550,7 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
                       Text(
                         'Önemli & Nafile Namazlar',
                         style: TextStyle(
-                          color: gold,
+                          color: isDark ? gold : const Color(0xFF0A463B),
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
                         ),
@@ -506,7 +559,7 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
                         decoration: BoxDecoration(
-                          color: gold,
+                          color: isDark ? gold : const Color(0xFFD4AF37),
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
@@ -521,10 +574,10 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
                     ],
                   ),
                   const SizedBox(height: 2),
-                  const Text(
+                  Text(
                     'Teveccüh, Teheccüd, Kuşluk, İstihâre & 15 Sünnet',
                     style: TextStyle(
-                      color: Colors.white70,
+                      color: isDark ? Colors.white70 : const Color(0xFF475B56),
                       fontSize: 11,
                     ),
                   ),
@@ -546,16 +599,19 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
     required IconData icon,
     required String title,
     String? badge,
+    required bool isDark,
   }) {
+    final headingColor = isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF0A463B);
+    final badgeColor = isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A);
     return Row(
       children: [
-        Icon(icon, size: 17, color: BeyanColors.tone(0xFFFFDF7A)),
+        Icon(icon, size: 17, color: headingColor),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
             title,
             style: TextStyle(
-              color: BeyanColors.tone(0xFFFFDF7A),
+              color: headingColor,
               fontSize: 14.5,
               fontWeight: FontWeight.bold,
               letterSpacing: 0.2,
@@ -566,17 +622,17 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(
-              color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.18),
+              color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.18 : 0.14),
               borderRadius: BorderRadius.circular(8),
               border: Border.all(
-                color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.4),
+                color: badgeColor.withValues(alpha: 0.4),
                 width: 0.8,
               ),
             ),
             child: Text(
               badge,
               style: TextStyle(
-                color: BeyanColors.tone(0xFFFFDF7A),
+                color: badgeColor,
                 fontSize: 10.5,
                 fontWeight: FontWeight.w600,
               ),
@@ -592,20 +648,27 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
     String? subtitle,
     String? badge,
     required bool isExpanded,
+    required bool isDark,
     required VoidCallback onTap,
   }) {
+    final accentGold = isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A);
+    final iconColor = isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF0A463B);
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(16),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: isExpanded ? 0.08 : 0.04),
+          color: isDark
+              ? Colors.white.withValues(alpha: isExpanded ? 0.08 : 0.04)
+              : Colors.white,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isExpanded
-                ? BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.5)
-                : Colors.white12,
+            color: isDark
+                ? (isExpanded
+                    ? BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.5)
+                    : Colors.white12)
+                : const Color(0xFFD4AF37).withValues(alpha: isExpanded ? 0.65 : 0.35),
             width: 1.0,
           ),
         ),
@@ -615,9 +678,9 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
               padding: const EdgeInsets.all(7),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.15),
+                color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.15 : 0.14),
               ),
-              child: Icon(icon, size: 18, color: BeyanColors.tone(0xFFFFDF7A)),
+              child: Icon(icon, size: 18, color: iconColor),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -627,7 +690,7 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
                   Text(
                     title,
                     style: TextStyle(
-                      color: BeyanColors.tone(0xFFFFDF7A),
+                      color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF102420),
                       fontSize: 14.5,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 0.2,
@@ -638,7 +701,9 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
                     Text(
                       subtitle,
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.6),
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.6)
+                            : const Color(0xFF475B56),
                         fontSize: 11,
                       ),
                       maxLines: 1,
@@ -652,17 +717,17 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.18),
+                  color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.18 : 0.14),
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
-                    color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.4),
+                    color: accentGold.withValues(alpha: 0.4),
                     width: 0.8,
                   ),
                 ),
                 child: Text(
                   badge,
                   style: TextStyle(
-                    color: BeyanColors.tone(0xFFFFDF7A),
+                    color: accentGold,
                     fontSize: 10.5,
                     fontWeight: FontWeight.w600,
                   ),
@@ -679,12 +744,14 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
                 padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Colors.white.withValues(alpha: 0.08),
+                  color: isDark
+                      ? Colors.white.withValues(alpha: 0.08)
+                      : const Color(0xFF0A463B).withValues(alpha: 0.07),
                 ),
                 child: Icon(
                   Icons.keyboard_arrow_down_rounded,
                   size: 20,
-                  color: BeyanColors.tone(0xFFFFDF7A),
+                  color: iconColor,
                 ),
               ),
             ),
@@ -720,8 +787,9 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
     }
   }
 
-  Widget _buildHowToStepCard(int index, PrayerHowToStep step, AppLanguage lang) {
+  Widget _buildHowToStepCard(int index, PrayerHowToStep step, AppLanguage lang, bool isDark) {
     final hasDetails = step.hasRecitation || step.note != null;
+    final goldText = isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A);
 
     final header = Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -732,9 +800,9 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
           margin: const EdgeInsets.only(top: 1),
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.18),
+            color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.18 : 0.14),
             border: Border.all(
-              color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.6),
+              color: goldText.withValues(alpha: isDark ? 0.6 : 0.45),
               width: 1,
             ),
           ),
@@ -742,7 +810,7 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
             child: Text(
               '$index',
               style: TextStyle(
-                color: BeyanColors.tone(0xFFFFDF7A),
+                color: goldText,
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
               ),
@@ -756,8 +824,8 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
             children: [
               Text(
                 step.title,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: isDark ? Colors.white : const Color(0xFF102420),
                   fontSize: 13.5,
                   fontWeight: FontWeight.bold,
                 ),
@@ -766,7 +834,9 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
               Text(
                 step.description,
                 style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.75),
+                  color: isDark
+                      ? Colors.white.withValues(alpha: 0.75)
+                      : const Color(0xFF475B56),
                   fontSize: 11.8,
                   height: 1.4,
                 ),
@@ -778,9 +848,14 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
     );
 
     final decoration = BoxDecoration(
-      color: BeyanColors.tone(0xFF042F28),
+      color: isDark ? BeyanColors.tone(0xFF042F28) : Colors.white,
       borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: Colors.white.withValues(alpha: 0.08), width: 1),
+      border: Border.all(
+        color: isDark
+            ? Colors.white.withValues(alpha: 0.08)
+            : const Color(0xFFD4AF37).withValues(alpha: 0.30),
+        width: 1,
+      ),
     );
 
     if (!hasDetails) {
@@ -809,8 +884,8 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
         child: ExpansionTile(
           tilePadding: const EdgeInsets.fromLTRB(12, 4, 8, 4),
           childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
-          iconColor: BeyanColors.tone(0xFFFFDF7A),
-          collapsedIconColor: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.7),
+          iconColor: goldText,
+          collapsedIconColor: goldText.withValues(alpha: 0.75),
           title: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -820,7 +895,7 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
                 child: Text(
                   readLabel,
                   style: TextStyle(
-                    color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.75),
+                    color: goldText.withValues(alpha: 0.85),
                     fontSize: 10.5,
                     fontWeight: FontWeight.w600,
                   ),
@@ -834,7 +909,7 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                 decoration: BoxDecoration(
-                  color: BeyanColors.tone(0xFF021A16),
+                  color: isDark ? BeyanColors.tone(0xFF021A16) : const Color(0xFFF4F1E8),
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
                     color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.35),
@@ -847,7 +922,7 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
                   textDirection: TextDirection.rtl,
                   style: TextStyle(
                     fontFamily: 'Amiri',
-                    color: BeyanColors.tone(0xFFFFDF7A),
+                    color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF0A463B),
                     fontSize: 19,
                     height: 1.9,
                   ),
@@ -862,6 +937,7 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
                   _ => 'Transliteration',
                 },
                 step.transliteration!,
+                isDark,
                 italic: true,
               ),
             ],
@@ -874,6 +950,7 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
                   _ => 'Meaning',
                 },
                 step.meaning!,
+                isDark,
               ),
             ],
             if (step.note != null) ...[
@@ -888,13 +965,15 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.info_outline_rounded, size: 14, color: BeyanColors.tone(0xFFFFDF7A)),
+                    Icon(Icons.info_outline_rounded, size: 14, color: goldText),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
                         step.note!,
                         style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.8),
+                          color: isDark
+                              ? Colors.white.withValues(alpha: 0.8)
+                              : const Color(0xFF475B56),
                           fontSize: 11.2,
                           height: 1.4,
                         ),
@@ -910,7 +989,7 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
     );
   }
 
-  Widget _buildHowToLabeledText(String label, String text, {bool italic = false}) {
+  Widget _buildHowToLabeledText(String label, String text, bool isDark, {bool italic = false}) {
     return SizedBox(
       width: double.infinity,
       child: Column(
@@ -919,7 +998,7 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
           Text(
             label,
             style: TextStyle(
-              color: BeyanColors.tone(0xFFFFDF7A),
+              color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A),
               fontSize: 11,
               fontWeight: FontWeight.bold,
               letterSpacing: 0.3,
@@ -929,7 +1008,9 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
           Text(
             text,
             style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.85),
+              color: isDark
+                  ? Colors.white.withValues(alpha: 0.85)
+                  : const Color(0xFF475B56),
               fontSize: 12,
               height: 1.45,
               fontStyle: italic ? FontStyle.italic : FontStyle.normal,
@@ -945,10 +1026,12 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: BeyanColors.tone(0xFF042F28),
+        color: isDark ? BeyanColors.tone(0xFF042F28) : Colors.white,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.08),
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.08)
+              : const Color(0xFFD4AF37).withValues(alpha: 0.30),
           width: 1,
         ),
       ),
@@ -960,11 +1043,11 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
             padding: const EdgeInsets.all(5),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.15),
+              color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.15 : 0.14),
             ),
             child: Icon(
               Icons.check_rounded,
-              color: BeyanColors.tone(0xFFFFDF7A),
+              color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF0A463B),
               size: 13,
             ),
           ),
@@ -978,8 +1061,8 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
                   children: [
                     Text(
                       step.title,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: isDark ? Colors.white : const Color(0xFF102420),
                         fontSize: 13.5,
                         fontWeight: FontWeight.bold,
                       ),
@@ -987,13 +1070,15 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.08),
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.08)
+                            : const Color(0xFFF4F1E8),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
                         step.type,
                         style: TextStyle(
-                          color: BeyanColors.tone(0xFFFFDF7A),
+                          color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A),
                           fontSize: 10,
                           fontWeight: FontWeight.w500,
                         ),
@@ -1006,7 +1091,9 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
                   Text(
                     step.detail,
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.72),
+                      color: isDark
+                          ? Colors.white.withValues(alpha: 0.72)
+                          : const Color(0xFF475B56),
                       fontSize: 11.5,
                       height: 1.35,
                     ),
@@ -1023,18 +1110,24 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
   Widget _buildSurahCard(
     BuildContext context,
     WidgetRef ref,
-    PrayerRecommendedSurah item, {
+    PrayerRecommendedSurah item,
+    bool isDark, {
     bool isFeatured = false,
   }) {
+    final goldText = isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A);
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
-        color: isFeatured ? BeyanColors.tone(0xFF053E34) : BeyanColors.tone(0xFF042F28),
+        color: isDark
+            ? (isFeatured ? BeyanColors.tone(0xFF053E34) : BeyanColors.tone(0xFF042F28))
+            : (isFeatured ? const Color(0xFFFFFCF5) : Colors.white),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: isFeatured
-              ? BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.45)
-              : Colors.white.withValues(alpha: 0.08),
+          color: isDark
+              ? (isFeatured
+                  ? BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.45)
+                  : Colors.white.withValues(alpha: 0.08))
+              : const Color(0xFFD4AF37).withValues(alpha: isFeatured ? 0.55 : 0.30),
           width: isFeatured ? 1.2 : 1,
         ),
       ),
@@ -1053,11 +1146,13 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
                   height: 38,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: isFeatured
-                        ? BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.25)
-                        : Colors.white.withValues(alpha: 0.07),
+                    color: isDark
+                        ? (isFeatured
+                            ? BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.25)
+                            : Colors.white.withValues(alpha: 0.07))
+                        : const Color(0xFFD4AF37).withValues(alpha: isFeatured ? 0.18 : 0.12),
                     border: Border.all(
-                      color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isFeatured ? 0.8 : 0.3),
+                      color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isFeatured ? 0.7 : 0.35),
                       width: 1,
                     ),
                   ),
@@ -1065,7 +1160,7 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
                     child: Text(
                       '${item.surahId}',
                       style: TextStyle(
-                        color: BeyanColors.tone(0xFFFFDF7A),
+                        color: goldText,
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
                       ),
@@ -1084,8 +1179,8 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
                           Flexible(
                             child: Text(
                               item.name,
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: isDark ? Colors.white : const Color(0xFF102420),
                                 fontSize: 13.5,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -1099,7 +1194,9 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
                             style: TextStyle(
                               fontFamily: 'Amiri',
                               fontSize: 14,
-                              color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.85),
+                              color: isDark
+                                  ? BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.85)
+                                  : const Color(0xFF0A463B),
                             ),
                           ),
                         ],
@@ -1108,9 +1205,13 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
                       Text(
                         item.note,
                         style: TextStyle(
-                          color: isFeatured
-                              ? BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.88)
-                              : Colors.white.withValues(alpha: 0.68),
+                          color: isDark
+                              ? (isFeatured
+                                  ? BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.88)
+                                  : Colors.white.withValues(alpha: 0.68))
+                              : (isFeatured
+                                  ? const Color(0xFF8A6B1A)
+                                  : const Color(0xFF475B56)),
                           fontSize: 11,
                           height: 1.3,
                         ),
@@ -1126,10 +1227,10 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
                   decoration: BoxDecoration(
-                    color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.15),
+                    color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.15 : 0.14),
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(
-                      color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.3),
+                      color: goldText.withValues(alpha: 0.35),
                       width: 0.8,
                     ),
                   ),
@@ -1138,13 +1239,13 @@ class _PrayerGuideSheetState extends ConsumerState<PrayerGuideSheet> {
                     children: [
                       Icon(
                         Icons.auto_stories_rounded,
-                        color: BeyanColors.tone(0xFFFFDF7A),
+                        color: goldText,
                         size: 13,
                       ),
                       const SizedBox(width: 4),
                       Icon(
                         Icons.chevron_right_rounded,
-                        color: BeyanColors.tone(0xFFFFDF7A),
+                        color: goldText,
                         size: 15,
                       ),
                     ],
