@@ -123,8 +123,10 @@ class IslamicApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final currentLang = ref.watch(appLanguageProvider);
+    final themeState = ref.watch(themeProvider);
     final effectivePalette = ref.watch(effectivePaletteProvider);
     BeyanColors.setPalette(effectivePalette);
+    BeyanColors.setBrightness(themeState.mode == ThemeMode.dark);
 
     return MaterialApp(
       navigatorKey: DeepLinkService.navigatorKey,
@@ -146,10 +148,10 @@ class IslamicApp extends ConsumerWidget {
         Locale('de'),
         Locale('ru'),
       ],
-      themeAnimationDuration: Duration.zero,
-      theme: AppTheme.buildTheme(effectivePalette, isDark: true),
+      themeAnimationDuration: const Duration(milliseconds: 220),
+      theme: AppTheme.buildTheme(effectivePalette, isDark: false),
       darkTheme: AppTheme.buildTheme(effectivePalette, isDark: true),
-      themeMode: ThemeMode.dark,
+      themeMode: themeState.mode,
       home: const SplashScreen(),
     );
   }

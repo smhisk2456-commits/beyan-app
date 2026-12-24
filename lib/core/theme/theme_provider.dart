@@ -74,10 +74,12 @@ class ThemeNotifier extends StateNotifier<ThemeState> {
   Future<void> _loadFromPrefs() async {
     try {
       final prefs = await SharedPreferences.getInstance();
+      final modeStr = prefs.getString(_keyThemeMode);
       final paletteStr = prefs.getString(_keyThemePalette);
       final dynamicPrayerTheme = prefs.getBool(_keyDynamicPrayerTheme) ?? false;
 
-      const ThemeMode mode = ThemeMode.dark;
+      final ThemeMode mode =
+          modeStr == 'light' ? ThemeMode.light : ThemeMode.dark;
 
       AppThemePalette palette = AppThemePalette.emerald;
       if (paletteStr != null) {
@@ -88,6 +90,7 @@ class ThemeNotifier extends StateNotifier<ThemeState> {
       }
 
       BeyanColors.setPalette(palette);
+      BeyanColors.setBrightness(mode == ThemeMode.dark);
       state = ThemeState(
         mode: mode,
         palette: palette,
@@ -97,9 +100,14 @@ class ThemeNotifier extends StateNotifier<ThemeState> {
   }
 
   Future<void> setThemeMode(ThemeMode mode) async {
-    state = state.copyWith(mode: ThemeMode.dark);
+    final resolved = mode == ThemeMode.light ? ThemeMode.light : ThemeMode.dark;
+    BeyanColors.setBrightness(resolved == ThemeMode.dark);
+    state = state.copyWith(mode: resolved);
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_keyThemeMode, 'dark');
+    await prefs.setString(
+      _keyThemeMode,
+      resolved == ThemeMode.light ? 'light' : 'dark',
+    );
   }
 
   Future<void> setPalette(AppThemePalette palette) async {

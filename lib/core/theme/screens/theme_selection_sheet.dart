@@ -146,6 +146,111 @@ class ThemeSelectionSheet extends ConsumerWidget {
               ),
               const SizedBox(height: 16),
 
+              // Görünüm Modu (Koyu / Açık Tema)
+              Container(
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? Colors.white.withValues(alpha: 0.06)
+                      : const Color(0xFFEEEAE0),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: effectivePalette.accentGold.withValues(alpha: 0.22),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(10),
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          themeNotifier.setThemeMode(ThemeMode.dark);
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          decoration: BoxDecoration(
+                            color: themeState.mode == ThemeMode.dark
+                                ? effectivePalette.accentGold
+                                : Colors.transparent,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.dark_mode_rounded,
+                                size: 17,
+                                color: themeState.mode == ThemeMode.dark
+                                    ? const Color(0xFF0A1F1B)
+                                    : subtitleColor,
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                strings.language == AppLanguage.turkish
+                                    ? 'Koyu Tema'
+                                    : 'Dark Mode',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.bold,
+                                  color: themeState.mode == ThemeMode.dark
+                                      ? const Color(0xFF0A1F1B)
+                                      : subtitleColor,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(10),
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          themeNotifier.setThemeMode(ThemeMode.light);
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          decoration: BoxDecoration(
+                            color: themeState.mode == ThemeMode.light
+                                ? effectivePalette.primaryColor
+                                : Colors.transparent,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.light_mode_rounded,
+                                size: 17,
+                                color: themeState.mode == ThemeMode.light
+                                    ? Colors.white
+                                    : subtitleColor,
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                strings.language == AppLanguage.turkish
+                                    ? 'Açık Tema'
+                                    : 'Light Mode',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.bold,
+                                  color: themeState.mode == ThemeMode.light
+                                      ? Colors.white
+                                      : subtitleColor,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 18),
+
               // Lüks Renk Paletleri
               Text(
                 strings.colorPaletteSection,

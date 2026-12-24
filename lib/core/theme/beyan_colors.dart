@@ -12,16 +12,25 @@ class BeyanColors {
   BeyanColors._();
 
   static AppThemePalette _palette = AppThemePalette.emerald;
+  static bool _isDark = true;
   static final Map<int, Color> _cache = {};
 
   /// Aktif palet
   static AppThemePalette get palette => _palette;
+
+  /// Aktif tema koyu mu?
+  static bool get isDark => _isDark;
 
   /// Aktif paleti değiştirir (önbelleği temizler).
   static void setPalette(AppThemePalette p) {
     if (p == _palette) return;
     _palette = p;
     _cache.clear();
+  }
+
+  /// Aktif tema parlaklığını değiştirir (koyu / açık).
+  static void setBrightness(bool isDark) {
+    _isDark = isDark;
   }
 
   /// Zümrüt referans tonunu aktif palete uyarlar.

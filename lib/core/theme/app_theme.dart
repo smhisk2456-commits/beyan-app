@@ -174,14 +174,17 @@ extension AppThemePaletteExtension on AppThemePalette {
         primaryColor,
       ];
 
-  /// Lüks karanlık tema zemin tonu (açık tema tamamen kaldırıldığı için daima darkBackground döner)
-  Color get lightBackground => darkBackground;
+  /// Açık tema zemin tonu (sıcak fildişi / inci beyazı)
+  Color get lightBackground {
+    if (this == AppThemePalette.oledBlack) return const Color(0xFFF5F5F7);
+    return const Color(0xFFF6F4EE);
+  }
 
-  /// Lüks karanlık tema yüzey tonu
-  Color get lightSurface => darkSurface;
+  /// Açık tema yüzey tonu
+  Color get lightSurface => const Color(0xFFFFFFFF);
 
-  /// Lüks karanlık tema kart tonu
-  Color get lightCard => darkCard;
+  /// Açık tema kart tonu
+  Color get lightCard => const Color(0xFFFFFFFF);
 }
 
 /// Palet duyarlı geri uyumluluk renkleri (Daima lüks karanlık İslami palet garantisi).
@@ -206,18 +209,23 @@ abstract class AppColors {
   static Color get darkSurface => BeyanColors.tone(0xFF0D2823);
   static Color get darkCard => BeyanColors.tone(0xFF133630);
 
-  static const Color textPrimary = Color(0xFFFFFFFF);
-  static const Color textSecondary = Color(0xB3FFFFFF);
-  static const Color textHint = Color(0x66FFFFFF);
+  static Color get textPrimary =>
+      BeyanColors.isDark ? const Color(0xFFFFFFFF) : const Color(0xFF102420);
+  static Color get textSecondary =>
+      BeyanColors.isDark ? const Color(0xB3FFFFFF) : const Color(0xFF475B56);
+  static Color get textHint =>
+      BeyanColors.isDark ? const Color(0x66FFFFFF) : const Color(0xFF7B8C87);
   static const Color textOnPrimary = Color(0xFFFFFFFF);
 
-  static const Color arabicText = Color(0xFFF5EEDB);
+  static Color get arabicText =>
+      BeyanColors.isDark ? const Color(0xFFF5EEDB) : const Color(0xFF102420);
   static const Color arabicTextDark = Color(0xFFF5EEDB);
 
   static Color get gold => BeyanColors.tone(0xFFD4AF37);
   static Color get goldLight => BeyanColors.tone(0xFFFFDF7A);
   static Color get goldDark => BeyanColors.tone(0xFFAA8018);
-  static Color get divider => BeyanColors.tone(0xFF133B34);
+  static Color get divider =>
+      BeyanColors.isDark ? BeyanColors.tone(0xFF133B34) : const Color(0xFFE3DED1);
   static Color get shadow => BeyanColors.tone(0x1A012E2B);
 }
 
@@ -268,15 +276,137 @@ abstract class AppTextStyles {
 
 /// Dinamik ve Palet Duyarlı Tema Fabrikası.
 abstract class AppTheme {
-  /// Varsayılan Tema (Lüks Karanlık Palet)
-  static ThemeData get lightTheme => buildTheme(AppThemePalette.emerald, isDark: true);
+  /// Varsayılan Açık Tema (Sıcak İnci & Zümrüt)
+  static ThemeData get lightTheme => buildTheme(AppThemePalette.emerald, isDark: false);
 
   /// Varsayılan Dark Theme
   static ThemeData get darkTheme => buildTheme(AppThemePalette.emerald, isDark: true);
 
-  /// Seçili palete göre tema inşa eder (Her zaman lüks karanlık İslami palet kullanılır).
+  /// Seçili palet ve moda göre tema inşa eder.
   static ThemeData buildTheme(AppThemePalette palette, {bool isDark = true}) {
-    return _buildDarkTheme(palette);
+    return isDark ? _buildDarkTheme(palette) : _buildLightTheme(palette);
+  }
+
+  static ThemeData _buildLightTheme(AppThemePalette palette) {
+    final bg = palette.lightBackground;
+    final surface = palette.lightSurface;
+    final card = palette.lightCard;
+    final primary = palette.primaryColor;
+    final gold = palette == AppThemePalette.emerald
+        ? const Color(0xFF9E7B20)
+        : palette.accentGold;
+    const ink = Color(0xFF102420);
+    const inkMuted = Color(0xFF475B56);
+
+    return ThemeData(
+      useMaterial3: true,
+      brightness: Brightness.light,
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.windows: CupertinoPageTransitionsBuilder(),
+        },
+      ),
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: primary,
+        primary: primary,
+        secondary: gold,
+        tertiary: gold,
+        surface: surface,
+        error: const Color(0xFFC62828),
+        brightness: Brightness.light,
+      ),
+      scaffoldBackgroundColor: bg,
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: surface,
+        surfaceTintColor: Colors.transparent,
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: surface,
+        surfaceTintColor: Colors.transparent,
+      ),
+      appBarTheme: AppBarTheme(
+        backgroundColor: bg,
+        foregroundColor: ink,
+        elevation: 0,
+        centerTitle: true,
+        titleTextStyle: GoogleFonts.lato(
+          fontSize: 20,
+          fontWeight: FontWeight.w600,
+          color: ink,
+        ),
+        iconTheme: IconThemeData(color: primary),
+      ),
+      cardTheme: CardThemeData(
+        color: card,
+        elevation: 2,
+        shadowColor: Colors.black12,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: BorderSide(
+            color: const Color(0xFFE3DED1),
+            width: 1,
+          ),
+        ),
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: primary,
+          foregroundColor: Colors.white,
+          elevation: 1,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+          textStyle: GoogleFonts.lato(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ),
+      textTheme: GoogleFonts.latoTextTheme(ThemeData.light().textTheme).copyWith(
+        titleLarge: GoogleFonts.lato(
+          fontSize: 20,
+          fontWeight: FontWeight.w600,
+          color: ink,
+        ),
+        bodyLarge: GoogleFonts.lato(
+          fontSize: 16,
+          color: ink,
+        ),
+        bodyMedium: GoogleFonts.lato(
+          fontSize: 14,
+          color: inkMuted,
+        ),
+      ),
+      dividerTheme: const DividerThemeData(
+        color: Color(0xFFE3DED1),
+        thickness: 1,
+        space: 1,
+      ),
+      bottomNavigationBarTheme: BottomNavigationBarThemeData(
+        backgroundColor: surface,
+        selectedItemColor: primary,
+        unselectedItemColor: const Color(0xFF7B8C87),
+        elevation: 8,
+      ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: primary,
+        contentTextStyle: GoogleFonts.lato(
+          color: Colors.white,
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+        ),
+        actionTextColor: const Color(0xFFFFDF7A),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+        ),
+      ),
+    );
   }
 
   static ThemeData _buildDarkTheme(AppThemePalette palette) {
