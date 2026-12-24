@@ -311,28 +311,41 @@ class _FridayKahfBanner extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = ref.watch(appStringsProvider);
     final lang = strings.language;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final goldAccent = isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A);
+    final titleColor = isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF0A463B);
+    final mutedColor = isDark ? Colors.white70 : const Color(0xFF475B56);
+    final outlineBorder = isDark ? Colors.white24 : const Color(0xFFD4AF37).withValues(alpha: 0.4);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [
-              BeyanColors.tone(0xFF023F36),
-              BeyanColors.tone(0xFF01241E),
-            ],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
+          gradient: isDark
+              ? LinearGradient(
+                  colors: [
+                    BeyanColors.tone(0xFF023F36),
+                    BeyanColors.tone(0xFF01241E),
+                  ],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                )
+              : const LinearGradient(
+                  colors: [Color(0xFFFFFFFF), Color(0xFFF6F2E8)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
           borderRadius: BorderRadius.circular(22),
           border: Border.all(
-            color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.6),
+            color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.6 : 0.4),
             width: 1.4,
           ),
           boxShadow: [
             BoxShadow(
-              color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.18),
+              color: isDark
+                  ? BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.18)
+                  : const Color(0xFF0A463B).withValues(alpha: 0.06),
               blurRadius: 18,
               offset: const Offset(0, 5),
             ),
@@ -347,11 +360,11 @@ class _FridayKahfBanner extends ConsumerWidget {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.20),
+                    color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.20 : 0.14),
                     shape: BoxShape.circle,
-                    border: Border.all(color: BeyanColors.tone(0xFFFFDF7A), width: 1.2),
+                    border: Border.all(color: goldAccent, width: 1.2),
                   ),
-                  child: Icon(Icons.mosque_rounded, size: 20, color: BeyanColors.tone(0xFFFFDF7A)),
+                  child: Icon(Icons.mosque_rounded, size: 20, color: goldAccent),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -365,7 +378,7 @@ class _FridayKahfBanner extends ConsumerWidget {
                                 ? 'Hayırlı Cumalar'
                                 : (lang == AppLanguage.arabic ? 'جمعة مباركة' : 'Jummah Mubarak'),
                             style: TextStyle(
-                              color: BeyanColors.tone(0xFFFFDF7A),
+                              color: titleColor,
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
                               letterSpacing: 0.3,
@@ -375,13 +388,13 @@ class _FridayKahfBanner extends ConsumerWidget {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                             decoration: BoxDecoration(
-                              color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.25),
+                              color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.25 : 0.16),
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
                               lang == AppLanguage.turkish ? 'MÜBAREK VAKİT' : 'SUNNAH',
                               style: TextStyle(
-                                color: BeyanColors.tone(0xFFFFDF7A),
+                                color: goldAccent,
                                 fontSize: 9.5,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -394,8 +407,8 @@ class _FridayKahfBanner extends ConsumerWidget {
                         lang == AppLanguage.turkish
                             ? 'Cuma, üzerine güneşin doğduğu en hayırlı gündür.'
                             : 'Friday is the best day upon which the sun has risen.',
-                        style: const TextStyle(
-                          color: Colors.white70,
+                        style: TextStyle(
+                          color: mutedColor,
                           fontSize: 11.5,
                         ),
                       ),
@@ -411,13 +424,15 @@ class _FridayKahfBanner extends ConsumerWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.2),
+                color: isDark ? Colors.black.withValues(alpha: 0.2) : const Color(0xFFEEEAE0),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.white10),
+                border: Border.all(
+                  color: isDark ? Colors.white10 : const Color(0xFFD4AF37).withValues(alpha: 0.22),
+                ),
               ),
               child: Row(
                 children: [
-                  Icon(Icons.auto_awesome_rounded, size: 16, color: BeyanColors.tone(0xFFFFDF7A)),
+                  Icon(Icons.auto_awesome_rounded, size: 16, color: goldAccent),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -425,7 +440,7 @@ class _FridayKahfBanner extends ConsumerWidget {
                           ? 'Cuma Sünnetleri: Kehf Sûresi tilaveti, bolca Salavât-ı Şerîfe ve Cuma guslü.'
                           : 'Sunnahs of Friday: Reciting Surah Al-Kahf, abundant Salawat, and Ghusl.',
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.85),
+                        color: isDark ? Colors.white.withValues(alpha: 0.85) : const Color(0xFF233631),
                         fontSize: 11.5,
                         height: 1.35,
                       ),
@@ -492,17 +507,17 @@ class _FridayKahfBanner extends ConsumerWidget {
                       ),
                     );
                   },
-                  icon: const Icon(Icons.fingerprint_rounded, size: 15),
+                  icon: Icon(Icons.fingerprint_rounded, size: 15, color: goldAccent),
                   label: Text(
                     lang == AppLanguage.turkish ? 'Salavât Sayacı' : 'Salawat',
                     style: TextStyle(
-                      color: BeyanColors.tone(0xFFFFDF7A),
+                      color: goldAccent,
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                   style: OutlinedButton.styleFrom(
-                    side: BorderSide(color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.6)),
+                    side: BorderSide(color: goldAccent.withValues(alpha: 0.6)),
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                     minimumSize: Size.zero,
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -525,16 +540,16 @@ class _FridayKahfBanner extends ConsumerWidget {
                       ),
                     );
                   },
-                  icon: const Icon(Icons.share_rounded, size: 14, color: Colors.white70),
+                  icon: Icon(Icons.share_rounded, size: 14, color: mutedColor),
                   label: Text(
                     lang == AppLanguage.turkish ? 'Tebrik Paylaş' : 'Share Greeting',
-                    style: const TextStyle(
-                      color: Colors.white70,
+                    style: TextStyle(
+                      color: mutedColor,
                       fontSize: 12,
                     ),
                   ),
                   style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: Colors.white24),
+                    side: BorderSide(color: outlineBorder),
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                     minimumSize: Size.zero,
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -553,13 +568,13 @@ class _FridayKahfBanner extends ConsumerWidget {
                   icon: const Text('💧', style: TextStyle(fontSize: 13)),
                   label: Text(
                     lang == AppLanguage.turkish ? 'Cuma Guslü' : 'Ghusl',
-                    style: const TextStyle(
-                      color: Colors.white70,
+                    style: TextStyle(
+                      color: mutedColor,
                       fontSize: 12,
                     ),
                   ),
                   style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: Colors.white24),
+                    side: BorderSide(color: outlineBorder),
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                     minimumSize: Size.zero,
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -595,6 +610,10 @@ class _LastReadQuranCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = ref.watch(appStringsProvider);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final goldAccent = isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF9E7B20);
+    final titleColor = isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF0A463B);
+    final subtitleColor = isDark ? Colors.white70 : const Color(0xFF475B56);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
@@ -626,19 +645,23 @@ class _LastReadQuranCard extends ConsumerWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: atmosphere != null
-                  ? atmosphere!.cardGradient
-                  : [BeyanColors.tone(0xFF012E2B), BeyanColors.tone(0xFF02463B)],
-            ),
+            gradient: isDark
+                ? LinearGradient(
+                    colors: atmosphere != null
+                        ? atmosphere!.cardGradient
+                        : [BeyanColors.tone(0xFF012E2B), BeyanColors.tone(0xFF02463B)],
+                  )
+                : const LinearGradient(
+                    colors: [Color(0xFFFFFFFF), Color(0xFFF6F2E8)],
+                  ),
             borderRadius: BorderRadius.circular(18),
             border: Border.all(
-              color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.5),
+              color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.5 : 0.35),
               width: 1,
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.2),
+                color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04),
                 blurRadius: 10,
                 offset: const Offset(0, 4),
               ),
@@ -649,10 +672,10 @@ class _LastReadQuranCard extends ConsumerWidget {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.2),
+                  color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.2 : 0.14),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(Icons.menu_book_rounded, color: BeyanColors.tone(0xFFFFDF7A), size: 20),
+                child: Icon(Icons.menu_book_rounded, color: goldAccent, size: 20),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -664,18 +687,18 @@ class _LastReadQuranCard extends ConsumerWidget {
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
-                        color: BeyanColors.tone(0xFFFFDF7A),
+                        color: titleColor,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       strings.surahVerseLabel(lastRead.surahName, lastRead.verseNumber),
-                      style: const TextStyle(fontSize: 12, color: Colors.white70),
+                      style: TextStyle(fontSize: 12, color: subtitleColor),
                     ),
                   ],
                 ),
               ),
-              Icon(Icons.arrow_forward_ios_rounded, color: BeyanColors.tone(0xFFFFDF7A), size: 14),
+              Icon(Icons.arrow_forward_ios_rounded, color: goldAccent, size: 14),
             ],
           ),
         ),
@@ -897,6 +920,10 @@ class _HubCardState extends State<_HubCard> {
   Widget build(BuildContext context) {
     final gold = BeyanColors.tone(0xFFFFDF7A);
     final primaryAccent = widget.accentColor ?? BeyanColors.tone(0xFFD4AF37);
+    final lightIconColor = widget.accentColor == const Color(0xFF34D399)
+        ? const Color(0xFF047857)
+        : const Color(0xFF9E7B20);
+    final displayAccent = widget.isDark ? primaryAccent : lightIconColor;
 
     return GestureDetector(
       onTapDown: (_) => setState(() => _isPressed = true),
@@ -934,7 +961,7 @@ class _HubCardState extends State<_HubCard> {
                   ),
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(
-                    color: primaryAccent.withValues(alpha: widget.isDark ? 0.38 : 0.25),
+                    color: displayAccent.withValues(alpha: widget.isDark ? 0.38 : 0.25),
                     width: 1.1,
                   ),
                   boxShadow: [
@@ -956,7 +983,7 @@ class _HubCardState extends State<_HubCard> {
                         child: Icon(
                           widget.icon,
                           size: 54,
-                          color: primaryAccent.withValues(alpha: widget.isDark ? 0.075 : 0.05),
+                          color: displayAccent.withValues(alpha: widget.isDark ? 0.075 : 0.05),
                         ),
                       ),
                     ),
@@ -971,15 +998,15 @@ class _HubCardState extends State<_HubCard> {
                               width: 32,
                               height: 32,
                               decoration: BoxDecoration(
-                                color: primaryAccent.withValues(alpha: 0.18),
+                                color: displayAccent.withValues(alpha: widget.isDark ? 0.18 : 0.11),
                                 shape: BoxShape.circle,
                                 border: Border.all(
-                                  color: primaryAccent.withValues(alpha: 0.45),
+                                  color: displayAccent.withValues(alpha: 0.42),
                                   width: 1,
                                 ),
                               ),
                               child: Center(
-                                child: Icon(widget.icon, color: primaryAccent, size: 17),
+                                child: Icon(widget.icon, color: displayAccent, size: 17),
                               ),
                             ),
                             const SizedBox(width: 6),
@@ -987,10 +1014,10 @@ class _HubCardState extends State<_HubCard> {
                               child: Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                 decoration: BoxDecoration(
-                                  color: primaryAccent.withValues(alpha: 0.15),
+                                  color: displayAccent.withValues(alpha: widget.isDark ? 0.15 : 0.10),
                                   borderRadius: BorderRadius.circular(6),
                                   border: Border.all(
-                                    color: primaryAccent.withValues(alpha: 0.32),
+                                    color: displayAccent.withValues(alpha: 0.32),
                                     width: 0.8,
                                   ),
                                 ),

@@ -227,24 +227,35 @@ class _NextPrayerBanner extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final effectivePalette = ref.watch(effectivePaletteProvider);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final next = daily.nextPrayerEntry;
     final service = _PrayerTimeServiceHelper();
+
+    final primaryText = isDark ? Colors.white : const Color(0xFF0A463B);
+    final secondaryText = isDark ? Colors.white70 : const Color(0xFF475B56);
+    final arabicTextColor = isDark ? Colors.white60 : const Color(0xFF475B56);
+    final goldText = isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A);
 
     return Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: effectivePalette.prayerCardGradient,
+          colors: isDark
+              ? effectivePalette.prayerCardGradient
+              : const [Color(0xFFFFFFFF), Color(0xFFF4F1E8)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: effectivePalette.accentGold.withValues(alpha: 0.4),
+          color: (isDark ? effectivePalette.accentGold : const Color(0xFFD4AF37))
+              .withValues(alpha: isDark ? 0.4 : 0.45),
           width: 1.2,
         ),
         boxShadow: [
           BoxShadow(
-            color: effectivePalette.prayerCardGlow.withValues(alpha: 0.22),
+            color: isDark
+                ? effectivePalette.prayerCardGlow.withValues(alpha: 0.22)
+                : const Color(0xFF0A463B).withValues(alpha: 0.08),
             blurRadius: 16,
             offset: const Offset(0, 6),
           ),
@@ -266,7 +277,7 @@ class _NextPrayerBanner extends ConsumerWidget {
                       width: 7,
                       height: 7,
                       decoration: BoxDecoration(
-                        color: BeyanColors.tone(0xFFFFDF7A),
+                        color: goldText,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -277,7 +288,7 @@ class _NextPrayerBanner extends ConsumerWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Colors.white70,
+                          color: secondaryText,
                           letterSpacing: 0.5,
                           fontWeight: FontWeight.w600,
                         ),
@@ -292,17 +303,17 @@ class _NextPrayerBanner extends ConsumerWidget {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
                     decoration: BoxDecoration(
-                      color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.25),
+                      color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.25 : 0.14),
                       borderRadius: BorderRadius.circular(6),
                       border: Border.all(
-                        color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.4),
+                        color: goldText.withValues(alpha: 0.4),
                         width: 1,
                       ),
                     ),
                     child: Text(
                       strings.rakatsCount(next.name.rakatTotal),
                       style: TextStyle(
-                        color: BeyanColors.tone(0xFFFFDF7A),
+                        color: goldText,
                         fontSize: 10.5,
                         fontWeight: FontWeight.bold,
                       ),
@@ -323,8 +334,8 @@ class _NextPrayerBanner extends ConsumerWidget {
                   children: [
                     Text(
                       next?.name.localizedName(strings.language.code) ?? '--',
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: primaryText,
                         fontSize: 28,
                         fontWeight: FontWeight.bold,
                       ),
@@ -334,9 +345,9 @@ class _NextPrayerBanner extends ConsumerWidget {
                     // Arapça isim
                     Text(
                       next?.name.arabic ?? '',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Amiri',
-                        color: Colors.white60,
+                        color: arabicTextColor,
                         fontSize: 16,
                         height: 1.4,
                       ),
@@ -358,11 +369,11 @@ class _NextPrayerBanner extends ConsumerWidget {
                       alignment: Alignment.centerRight,
                       child: Text(
                         next != null ? service.fmt(next.time) : '--:--',
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: primaryText,
                           fontSize: 28,
                           fontWeight: FontWeight.w300,
-                          fontFeatures: [FontFeature.tabularFigures()],
+                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
                     ),
@@ -380,18 +391,26 @@ class _NextPrayerBanner extends ConsumerWidget {
                               child: Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                                 decoration: BoxDecoration(
-                                  color: Colors.black.withValues(alpha: 0.25),
+                                  color: isDark
+                                      ? Colors.black.withValues(alpha: 0.25)
+                                      : const Color(0xFF0A463B).withValues(alpha: 0.06),
                                   borderRadius: BorderRadius.circular(8),
+                                  border: isDark
+                                      ? null
+                                      : Border.all(
+                                          color: const Color(0xFFD4AF37).withValues(alpha: 0.35),
+                                          width: 0.8,
+                                        ),
                                 ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Icon(Icons.timer_outlined, size: 12, color: BeyanColors.tone(0xFFFFDF7A)),
+                                    Icon(Icons.timer_outlined, size: 12, color: goldText),
                                     const SizedBox(width: 4),
                                     Text(
                                       '$str ${s.remainingTime}',
                                       style: TextStyle(
-                                        color: BeyanColors.tone(0xFFFFDF7A),
+                                        color: goldText,
                                         fontSize: 11.5,
                                         fontWeight: FontWeight.w600,
                                         fontFeatures: const [FontFeature.tabularFigures()],
@@ -420,10 +439,10 @@ class _NextPrayerBanner extends ConsumerWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
-                  color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.18),
+                  color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.18 : 0.12),
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                    color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.4),
+                    color: goldText.withValues(alpha: isDark ? 0.4 : 0.35),
                     width: 1,
                   ),
                 ),
@@ -433,14 +452,14 @@ class _NextPrayerBanner extends ConsumerWidget {
                     Icon(
                       Icons.mosque_rounded,
                       size: 13,
-                      color: BeyanColors.tone(0xFFFFDF7A),
+                      color: goldText,
                     ),
                     const SizedBox(width: 6),
                     Flexible(
                       child: Text(
                         next.name.localizedRakat(strings.language.code),
                         style: TextStyle(
-                          color: BeyanColors.tone(0xFFFFDF7A),
+                          color: goldText,
                           fontSize: 11.5,
                           fontWeight: FontWeight.w600,
                         ),
@@ -452,7 +471,7 @@ class _NextPrayerBanner extends ConsumerWidget {
                     Icon(
                       Icons.info_outline_rounded,
                       size: 12,
-                      color: BeyanColors.tone(0xFFFFDF7A),
+                      color: goldText,
                     ),
                   ],
                 ),
@@ -482,7 +501,9 @@ class _NextPrayerBanner extends ConsumerWidget {
                           Container(
                             height: 7,
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.14),
+                              color: isDark
+                                  ? Colors.white.withValues(alpha: 0.14)
+                                  : const Color(0xFF0A463B).withValues(alpha: 0.10),
                               borderRadius: BorderRadius.circular(4),
                             ),
                           ),
@@ -497,12 +518,16 @@ class _NextPrayerBanner extends ConsumerWidget {
                                   height: 7,
                                   decoration: BoxDecoration(
                                     gradient: LinearGradient(
-                                      colors: [BeyanColors.tone(0xFFD4AF37), BeyanColors.tone(0xFFFFDF7A), const Color(0xFFFFF3B0)],
+                                      colors: isDark
+                                          ? [BeyanColors.tone(0xFFD4AF37), BeyanColors.tone(0xFFFFDF7A), const Color(0xFFFFF3B0)]
+                                          : const [Color(0xFF8A6B1A), Color(0xFF9E7B20), Color(0xFFD4AF37)],
                                     ),
                                     borderRadius: BorderRadius.circular(4),
                                     boxShadow: [
                                       BoxShadow(
-                                        color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.45),
+                                        color: isDark
+                                            ? BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.45)
+                                            : const Color(0xFF8A6B1A).withValues(alpha: 0.25),
                                         blurRadius: 6,
                                         spreadRadius: 1,
                                       ),
@@ -527,7 +552,7 @@ class _NextPrayerBanner extends ConsumerWidget {
                                   height: 6,
                                   decoration: BoxDecoration(
                                     shape: BoxShape.circle,
-                                    color: BeyanColors.tone(0xFFD4AF37),
+                                    color: isDark ? BeyanColors.tone(0xFFD4AF37) : const Color(0xFF8A6B1A),
                                   ),
                                 ),
                                 const SizedBox(width: 5),
@@ -536,7 +561,7 @@ class _NextPrayerBanner extends ConsumerWidget {
                                     daily.localizedCurrentPrayerName(strings.language.code),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(color: Colors.white70, fontSize: 11.5, fontWeight: FontWeight.w500),
+                                    style: TextStyle(color: secondaryText, fontSize: 11.5, fontWeight: FontWeight.w500),
                                   ),
                                 ),
                               ],
@@ -546,17 +571,17 @@ class _NextPrayerBanner extends ConsumerWidget {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
                             decoration: BoxDecoration(
-                              color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.2),
+                              color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.2 : 0.14),
                               borderRadius: BorderRadius.circular(6),
                               border: Border.all(
-                                color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.35),
+                                color: goldText.withValues(alpha: isDark ? 0.35 : 0.4),
                                 width: 0.8,
                               ),
                             ),
                             child: Text(
                               '%$percent',
                               style: TextStyle(
-                                color: BeyanColors.tone(0xFFFFDF7A),
+                                color: goldText,
                                 fontSize: 10.5,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -573,7 +598,7 @@ class _NextPrayerBanner extends ConsumerWidget {
                                     next?.name.localizedName(strings.language.code) ?? '',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(color: BeyanColors.tone(0xFFFFDF7A), fontSize: 11.5, fontWeight: FontWeight.w600),
+                                    style: TextStyle(color: goldText, fontSize: 11.5, fontWeight: FontWeight.w600),
                                   ),
                                 ),
                                 const SizedBox(width: 5),
@@ -582,7 +607,7 @@ class _NextPrayerBanner extends ConsumerWidget {
                                   height: 6,
                                   decoration: BoxDecoration(
                                     shape: BoxShape.circle,
-                                    color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.5),
+                                    color: goldText.withValues(alpha: isDark ? 0.5 : 0.65),
                                   ),
                                 ),
                               ],
@@ -777,7 +802,7 @@ class _PrayerTimeCard extends ConsumerWidget {
                           Icon(
                             Icons.mosque_rounded,
                             size: 12,
-                            color: BeyanColors.tone(0xFFD4AF37),
+                            color: isDark ? BeyanColors.tone(0xFFD4AF37) : BeyanColors.tone(0xFF8A6B1A),
                           ),
                           const SizedBox(width: 4),
                           Expanded(
@@ -796,7 +821,9 @@ class _PrayerTimeCard extends ConsumerWidget {
                           Icon(
                             Icons.auto_stories_outlined,
                             size: 13,
-                            color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.7),
+                            color: isDark
+                                ? BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.7)
+                                : BeyanColors.tone(0xFF8A6B1A),
                           ),
                         ],
                       ),

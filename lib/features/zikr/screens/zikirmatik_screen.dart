@@ -337,24 +337,31 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
 
   void _confirmReset() {
     final strings = ref.read(appStringsProvider);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     HapticFeedback.mediumImpact();
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: BeyanColors.tone(0xFF032B25),
+        backgroundColor: isDark ? BeyanColors.tone(0xFF032B25) : Colors.white,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
           side: BorderSide(color: BeyanColors.tone(0xFFD4AF37), width: 1),
         ),
-        title: Text(strings.resetConfirmTitle, style: TextStyle(color: BeyanColors.tone(0xFFFFDF7A))),
+        title: Text(
+          strings.resetConfirmTitle,
+          style: TextStyle(color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF0A463B)),
+        ),
         content: Text(
           strings.resetConfirmDesc,
-          style: const TextStyle(color: Colors.white70),
+          style: TextStyle(color: isDark ? Colors.white70 : const Color(0xFF475B56)),
         ),
         actions: [
           TextButton(
             onPressed: () => BeyanNavigatorGuard.safePop(ctx),
-            child: Text(strings.cancel, style: const TextStyle(color: Colors.white60)),
+            child: Text(
+              strings.cancel,
+              style: TextStyle(color: isDark ? Colors.white60 : const Color(0xFF475B56)),
+            ),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -378,38 +385,44 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
 
   void _showAddCustomDhikrDialog() {
     final strings = ref.read(appStringsProvider);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final titleController = TextEditingController();
     final meaningController = TextEditingController();
 
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: BeyanColors.tone(0xFF032B25),
+        backgroundColor: isDark ? BeyanColors.tone(0xFF032B25) : Colors.white,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
           side: BorderSide(color: BeyanColors.tone(0xFFD4AF37), width: 1),
         ),
-        title: Text(strings.addCustomDhikr, style: TextStyle(color: BeyanColors.tone(0xFFFFDF7A))),
+        title: Text(
+          strings.addCustomDhikr,
+          style: TextStyle(color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF0A463B)),
+        ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: titleController,
-              style: const TextStyle(color: Colors.white),
+              style: TextStyle(color: isDark ? Colors.white : const Color(0xFF102420)),
               decoration: InputDecoration(
                 labelText: strings.customDhikrTitleHint,
-                labelStyle: const TextStyle(color: Colors.white70),
+                labelStyle: TextStyle(color: isDark ? Colors.white70 : const Color(0xFF475B56)),
                 enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: BeyanColors.tone(0xFFD4AF37))),
               ),
             ),
             const SizedBox(height: 10),
             TextField(
               controller: meaningController,
-              style: const TextStyle(color: Colors.white),
+              style: TextStyle(color: isDark ? Colors.white : const Color(0xFF102420)),
               decoration: InputDecoration(
                 labelText: strings.customDhikrMeaningHint,
-                labelStyle: const TextStyle(color: Colors.white70),
-                enabledBorder: const UnderlineInputBorder(borderSide: BorderSide(color: Colors.white24)),
+                labelStyle: TextStyle(color: isDark ? Colors.white70 : const Color(0xFF475B56)),
+                enabledBorder: UnderlineInputBorder(
+                  borderSide: BorderSide(color: isDark ? Colors.white24 : Colors.black26),
+                ),
               ),
             ),
           ],
@@ -417,7 +430,10 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
         actions: [
           TextButton(
             onPressed: () => BeyanNavigatorGuard.safePop(ctx),
-            child: Text(strings.cancel, style: const TextStyle(color: Colors.white60)),
+            child: Text(
+              strings.cancel,
+              style: TextStyle(color: isDark ? Colors.white60 : const Color(0xFF475B56)),
+            ),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: BeyanColors.tone(0xFFD4AF37), foregroundColor: Colors.black),
@@ -490,7 +506,9 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
             IconButton(
               icon: Icon(
                 _isFullScreenTapMode ? Icons.touch_app_rounded : Icons.touch_app_outlined,
-                color: _isFullScreenTapMode ? BeyanColors.tone(0xFFFFDF7A) : (isDark ? Colors.white70 : AppColors.textPrimary),
+                color: _isFullScreenTapMode
+                    ? (isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A))
+                    : (isDark ? Colors.white70 : AppColors.textPrimary),
               ),
               tooltip: 'Gözü Kapalı / Tam Ekran Dokunma Modu',
               onPressed: () {
@@ -652,26 +670,35 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [
-                      BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.25),
-                      BeyanColors.tone(0xFF012E2B).withValues(alpha: 0.6),
-                    ],
+                    colors: isDark
+                        ? [
+                            BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.25),
+                            BeyanColors.tone(0xFF012E2B).withValues(alpha: 0.6),
+                          ]
+                        : [
+                            const Color(0xFFFFFFFF),
+                            const Color(0xFFF4F1E8),
+                          ],
                   ),
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
-                    color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.6),
+                    color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.6 : 0.45),
                     width: 1,
                   ),
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.touch_app_rounded, color: BeyanColors.tone(0xFFFFDF7A), size: 18),
+                    Icon(
+                      Icons.touch_app_rounded,
+                      color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A),
+                      size: 18,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         'Gözü Kapalı Mod Aktif • Ekranın her yerine dokunabilirsiniz',
                         style: TextStyle(
-                          color: BeyanColors.tone(0xFFFFDF7A),
+                          color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A),
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                         ),
@@ -685,11 +712,25 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                         decoration: BoxDecoration(
-                          color: Colors.white12,
+                          color: isDark
+                              ? Colors.white12
+                              : const Color(0xFF0A463B).withValues(alpha: 0.08),
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: Colors.white24, width: 0.8),
+                          border: Border.all(
+                            color: isDark
+                                ? Colors.white24
+                                : const Color(0xFF0A463B).withValues(alpha: 0.2),
+                            width: 0.8,
+                          ),
                         ),
-                        child: const Text('Kapat', style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+                        child: Text(
+                          'Kapat',
+                          style: TextStyle(
+                            color: isDark ? Colors.white : const Color(0xFF0A463B),
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ),
                     ),
                   ],
@@ -748,19 +789,23 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
             padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [BeyanColors.tone(0xFF012E2B), BeyanColors.tone(0xFF023E36), BeyanColors.tone(0xFF01201D)],
+                colors: isDark
+                    ? [BeyanColors.tone(0xFF012E2B), BeyanColors.tone(0xFF023E36), BeyanColors.tone(0xFF01201D)]
+                    : const [Color(0xFFFFFFFF), Color(0xFFF4F1E8)],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
               borderRadius: BorderRadius.circular(22),
               border: Border.all(
-                color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.35),
+                color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.35 : 0.45),
                 width: 1.2,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.3),
-                  blurRadius: 18,
+                  color: isDark
+                      ? Colors.black.withValues(alpha: 0.3)
+                      : const Color(0xFF0A463B).withValues(alpha: 0.06),
+                  blurRadius: isDark ? 18 : 14,
                   offset: const Offset(0, 6),
                 ),
               ],
@@ -773,7 +818,7 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
                     fontFamily: 'Amiri',
                     fontSize: 26,
                     height: 1.5,
-                    color: BeyanColors.tone(0xFFFFDF7A),
+                    color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF0A463B),
                     fontWeight: FontWeight.bold,
                   ),
                   textAlign: TextAlign.center,
@@ -782,14 +827,18 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
                 const SizedBox(height: 4),
                 Text(
                   _getDhikrTitle(activeDhikr, currentLang),
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white),
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: isDark ? Colors.white : const Color(0xFF102420),
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   _getDhikrMeaning(activeDhikr, currentLang),
                   style: TextStyle(
                     fontSize: 12,
-                    color: Colors.white.withValues(alpha: 0.65),
+                    color: isDark ? Colors.white.withValues(alpha: 0.65) : const Color(0xFF475B56),
                     fontStyle: FontStyle.italic,
                   ),
                   textAlign: TextAlign.center,
@@ -821,7 +870,7 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
-                      color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.18),
+                      color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.18 : 0.14),
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.5)),
                     ),
@@ -829,7 +878,11 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
                       fit: BoxFit.scaleDown,
                       child: Text(
                         strings.lapsText(_completedLaps),
-                        style: TextStyle(color: BeyanColors.tone(0xFFFFDF7A), fontSize: 11, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                          color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A),
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                   ),
@@ -867,25 +920,33 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       gradient: RadialGradient(
-                        colors: [
-                          BeyanColors.tone(0xFF054C41),
-                          BeyanColors.tone(0xFF02312A),
-                          BeyanColors.tone(0xFF011A16),
-                        ],
+                        colors: isDark
+                            ? [
+                                BeyanColors.tone(0xFF054C41),
+                                BeyanColors.tone(0xFF02312A),
+                                BeyanColors.tone(0xFF011A16),
+                              ]
+                            : const [
+                                Color(0xFFFFFFFF),
+                                Color(0xFFF8F5EE),
+                                Color(0xFFEFEADF),
+                              ],
                         stops: const [0.0, 0.65, 1.0],
                       ),
                       border: Border.all(
-                        color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.85),
+                        color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.85 : 0.70),
                         width: 2.2,
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.28),
-                          blurRadius: 30,
-                          spreadRadius: 2,
+                          color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.28 : 0.18),
+                          blurRadius: isDark ? 30 : 24,
+                          spreadRadius: isDark ? 2 : 1,
                         ),
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.5),
+                          color: isDark
+                              ? Colors.black.withValues(alpha: 0.5)
+                              : const Color(0xFF0A463B).withValues(alpha: 0.10),
                           blurRadius: 18,
                           offset: const Offset(0, 8),
                         ),
@@ -914,18 +975,26 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
                                 style: TextStyle(
                                   fontSize: 56,
                                   fontWeight: FontWeight.bold,
-                                  color: Colors.white,
+                                  color: isDark ? Colors.white : const Color(0xFF0A463B),
                                   letterSpacing: 1.5,
-                                  shadows: [
-                                    Shadow(
-                                      color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.7),
-                                      blurRadius: 18,
-                                    ),
-                                    Shadow(
-                                      color: BeyanColors.tone(0xFFD4AF37),
-                                      blurRadius: 12,
-                                    ),
-                                  ],
+                                  shadows: isDark
+                                      ? [
+                                          Shadow(
+                                            color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.7),
+                                            blurRadius: 18,
+                                          ),
+                                          Shadow(
+                                            color: BeyanColors.tone(0xFFD4AF37),
+                                            blurRadius: 12,
+                                          ),
+                                        ]
+                                      : [
+                                          Shadow(
+                                            color: const Color(0xFF0A463B).withValues(alpha: 0.08),
+                                            blurRadius: 8,
+                                            offset: const Offset(0, 2),
+                                          ),
+                                        ],
                                 ),
                               ),
                             ),
@@ -937,7 +1006,7 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
                                   '/ $_target',
                                   style: TextStyle(
                                     fontSize: 14,
-                                    color: BeyanColors.tone(0xFFFFDF7A),
+                                    color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A),
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
@@ -946,9 +1015,9 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
                             const SizedBox(height: 8),
                             Text(
                               strings.tapToCount,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11,
-                                color: Colors.white54,
+                                color: isDark ? Colors.white54 : const Color(0xFF8A6B1A),
                                 letterSpacing: 2.2,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -1026,7 +1095,7 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
                       Icon(
                         _hapticMode == 0 ? Icons.vibration_outlined : Icons.vibration_rounded,
                         size: 16,
-                        color: BeyanColors.tone(0xFFFFDF7A),
+                        color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A),
                       ),
                       const SizedBox(width: 4),
                       Text(
@@ -1123,6 +1192,7 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
     final strings = ref.watch(appStringsProvider);
     final hasStreak = streak.currentStreak > 0;
     final nextMilestone = streak.nextMilestone;
+    final goldText = isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A);
 
     return Container(
       padding: const EdgeInsets.all(18),
@@ -1130,18 +1200,20 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
         gradient: LinearGradient(
           colors: isDark
               ? [BeyanColors.tone(0xFF04241E), BeyanColors.tone(0xFF07382E)]
-              : [BeyanColors.tone(0xFF063B32), BeyanColors.tone(0xFF084F43)],
+              : const [Color(0xFFFFFFFF), Color(0xFFF4F1E8)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(22),
         border: Border.all(
-          color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.5),
+          color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.5 : 0.45),
           width: 1.3,
         ),
         boxShadow: [
           BoxShadow(
-            color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.15),
+            color: isDark
+                ? BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.15)
+                : const Color(0xFF0A463B).withValues(alpha: 0.06),
             blurRadius: 18,
             offset: const Offset(0, 6),
           ),
@@ -1159,12 +1231,14 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.2),
+                      color: isDark
+                          ? BeyanColors.tone(0xFFFFDF7A).withValues(alpha: 0.2)
+                          : BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.15),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
                       Icons.local_fire_department_rounded,
-                      color: BeyanColors.tone(0xFFFFDF7A),
+                      color: goldText,
                       size: 20,
                     ),
                   ),
@@ -1179,7 +1253,7 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
-                          color: BeyanColors.tone(0xFFFFDF7A),
+                          color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF0A463B),
                         ),
                       ),
                       Text(
@@ -1189,8 +1263,8 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
                         style: TextStyle(
                           fontSize: 12,
                           color: streak.isTodayCompleted
-                              ? BeyanColors.tone(0xFF85E3B3)
-                              : Colors.white70,
+                              ? (isDark ? BeyanColors.tone(0xFF85E3B3) : const Color(0xFF0A463B))
+                              : (isDark ? Colors.white70 : const Color(0xFF475B56)),
                           fontWeight: streak.isTodayCompleted
                               ? FontWeight.bold
                               : FontWeight.normal,
@@ -1204,24 +1278,23 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
-                  color: Colors.black26,
+                  color: isDark ? Colors.black26 : const Color(0xFF0A463B).withValues(alpha: 0.06),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.3),
+                    color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.35),
                   ),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.emoji_events_rounded,
-                        color: BeyanColors.tone(0xFFFFDF7A), size: 14),
+                    Icon(Icons.emoji_events_rounded, color: goldText, size: 14),
                     const SizedBox(width: 4),
                     Text(
                       strings.bestStreakLabel(streak.bestStreak),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                        color: isDark ? Colors.white : const Color(0xFF102420),
                       ),
                     ),
                   ],
@@ -1244,10 +1317,10 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
                     const SizedBox(width: 6),
                     Text(
                       strings.targetMilestoneLabel(nextMilestone.localizedBadgeName(strings.language.code)),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w600,
-                        color: Colors.white,
+                        color: isDark ? Colors.white : const Color(0xFF102420),
                       ),
                     ),
                   ],
@@ -1257,7 +1330,7 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
-                    color: BeyanColors.tone(0xFFFFDF7A),
+                    color: goldText,
                   ),
                 ),
               ],
@@ -1268,8 +1341,10 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
               child: LinearProgressIndicator(
                 value: streak.milestoneProgress,
                 minHeight: 7,
-                backgroundColor: Colors.white12,
-                valueColor: AlwaysStoppedAnimation<Color>(BeyanColors.tone(0xFFFFDF7A)),
+                backgroundColor: isDark ? Colors.white12 : const Color(0xFF0A463B).withValues(alpha: 0.10),
+                valueColor: AlwaysStoppedAnimation<Color>(
+                  isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF9E7B20),
+                ),
               ),
             ),
             const SizedBox(height: 14),
@@ -1282,7 +1357,7 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
-                color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.15),
+                color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.15 : 0.12),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
                   color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.5),
@@ -1292,20 +1367,18 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.military_tech_rounded,
-                      color: BeyanColors.tone(0xFFFFDF7A), size: 18),
+                  Icon(Icons.military_tech_rounded, color: goldText, size: 18),
                   const SizedBox(width: 8),
                   Text(
                     '${strings.spiritualRewardsBtn} (10-400 Gün)',
                     style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.bold,
-                      color: BeyanColors.tone(0xFFFFDF7A),
+                      color: goldText,
                     ),
                   ),
                   const SizedBox(width: 4),
-                  Icon(Icons.chevron_right_rounded,
-                      color: BeyanColors.tone(0xFFFFDF7A), size: 18),
+                  Icon(Icons.chevron_right_rounded, color: goldText, size: 18),
                 ],
               ),
             ),
@@ -1322,6 +1395,7 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
     final dayOfYear = now.difference(DateTime(now.year, 1, 1)).inDays;
     final verse = DailyCompletionVerse.getByIndex(dayOfYear + _verseShuffleOffset);
     final streakDay = streakData.currentStreak > 0 ? streakData.currentStreak : 1;
+    final goldText = isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A);
 
     return Container(
       padding: const EdgeInsets.all(20),
@@ -1329,7 +1403,7 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
         gradient: LinearGradient(
           colors: isDark
               ? [BeyanColors.tone(0xFF042F26), BeyanColors.tone(0xFF02231C)]
-              : [BeyanColors.tone(0xFF063F34), BeyanColors.tone(0xFF022A23)],
+              : const [Color(0xFFFFFFFF), Color(0xFFF4F1E8)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -1340,7 +1414,7 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
         ),
         boxShadow: [
           BoxShadow(
-            color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.25),
+            color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.25 : 0.14),
             blurRadius: 20,
             offset: const Offset(0, 6),
           ),
@@ -1388,16 +1462,16 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
                       style: TextStyle(
                         fontSize: 16.5,
                         fontWeight: FontWeight.bold,
-                        color: BeyanColors.tone(0xFFFFDF7A),
+                        color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF0A463B),
                         letterSpacing: -0.2,
                       ),
                     ),
                     const SizedBox(height: 3),
                     Text(
                       strings.allTasksCompletedMessage,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: Colors.white,
+                        color: isDark ? Colors.white : const Color(0xFF475B56),
                         height: 1.3,
                       ),
                     ),
@@ -1413,7 +1487,9 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             decoration: BoxDecoration(
-              color: Colors.black.withValues(alpha: 0.35),
+              color: isDark
+                  ? Colors.black.withValues(alpha: 0.35)
+                  : const Color(0xFF0A463B).withValues(alpha: 0.04),
               borderRadius: BorderRadius.circular(18),
               border: Border.all(
                 color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.35),
@@ -1428,12 +1504,12 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
                   children: [
                     Row(
                       children: [
-                        Icon(Icons.auto_awesome, color: BeyanColors.tone(0xFFFFDF7A), size: 15),
+                        Icon(Icons.auto_awesome, color: goldText, size: 15),
                         const SizedBox(width: 6),
                         Text(
                           '${strings.dailyCompletionVerseBadge} • ${verse.verseReference}',
                           style: TextStyle(
-                            color: BeyanColors.tone(0xFFFFDF7A),
+                            color: goldText,
                             fontWeight: FontWeight.bold,
                             fontSize: 12.5,
                           ),
@@ -1451,17 +1527,26 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.1),
+                          color: isDark
+                              ? Colors.white.withValues(alpha: 0.1)
+                              : const Color(0xFF0A463B).withValues(alpha: 0.07),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.refresh_rounded, color: Colors.white70, size: 13),
+                            Icon(
+                              Icons.refresh_rounded,
+                              color: isDark ? Colors.white70 : const Color(0xFF475B56),
+                              size: 13,
+                            ),
                             const SizedBox(width: 4),
                             Text(
                               strings.anotherVerse,
-                              style: const TextStyle(color: Colors.white70, fontSize: 11),
+                              style: TextStyle(
+                                color: isDark ? Colors.white70 : const Color(0xFF475B56),
+                                fontSize: 11,
+                              ),
                             ),
                           ],
                         ),
@@ -1479,7 +1564,7 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
                     fontFamily: 'Amiri',
                     fontSize: 18,
                     height: 1.6,
-                    color: BeyanColors.tone(0xFFFFDF7A),
+                    color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF0A463B),
                   ),
                   textAlign: TextAlign.center,
                   textDirection: TextDirection.rtl,
@@ -1490,9 +1575,9 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
                 // Meal
                 Text(
                   verse.localizedMeaning(strings.language.code),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12.5,
-                    color: Colors.white,
+                    color: isDark ? Colors.white : const Color(0xFF102420),
                     fontStyle: FontStyle.italic,
                     height: 1.4,
                   ),
@@ -1505,7 +1590,7 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
                 Text(
                   '🤲 ${verse.localizedSpiritualNote(strings.language.code)}',
                   style: TextStyle(
-                    color: BeyanColors.tone(0xFF85E3B3),
+                    color: isDark ? BeyanColors.tone(0xFF85E3B3) : const Color(0xFF0A463B),
                     fontSize: 11.5,
                     fontWeight: FontWeight.w500,
                   ),
@@ -1526,10 +1611,14 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [BeyanColors.tone(0xFF012E2B), BeyanColors.tone(0xFF034A3E)],
+          colors: isDark
+              ? [BeyanColors.tone(0xFF012E2B), BeyanColors.tone(0xFF034A3E)]
+              : const [Color(0xFFFFFFFF), Color(0xFFF4F1E8)],
         ),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.4)),
+        border: Border.all(
+          color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.4 : 0.45),
+        ),
       ),
       child: Row(
         children: [
@@ -1542,13 +1631,19 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
                 child: CircularProgressIndicator(
                   value: todayEntry.completionRatio,
                   strokeWidth: 6,
-                  backgroundColor: Colors.white12,
-                  valueColor: AlwaysStoppedAnimation<Color>(BeyanColors.tone(0xFFD4AF37)),
+                  backgroundColor: isDark ? Colors.white12 : const Color(0xFF0A463B).withValues(alpha: 0.10),
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    isDark ? BeyanColors.tone(0xFFD4AF37) : const Color(0xFF9E7B20),
+                  ),
                 ),
               ),
               Text(
                 '$completedCount/7',
-                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.white),
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: isDark ? Colors.white : const Color(0xFF0A463B),
+                ),
               ),
             ],
           ),
@@ -1559,14 +1654,21 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
               children: [
                 Text(
                   strings.dailyProgressTitle,
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: BeyanColors.tone(0xFFFFDF7A)),
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF0A463B),
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   completedCount == 0
                       ? strings.dailyProgressSubtitle
                       : strings.remainingTasksText(7 - completedCount),
-                  style: const TextStyle(fontSize: 12, color: Colors.white70),
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: isDark ? Colors.white70 : const Color(0xFF475B56),
+                  ),
                 ),
               ],
             ),
@@ -1619,7 +1721,7 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
                       width: 48,
                       height: 5,
                       decoration: BoxDecoration(
-                        color: Colors.white38,
+                        color: isDark ? Colors.white38 : Colors.black26,
                         borderRadius: BorderRadius.circular(2.5),
                       ),
                     ),
@@ -1638,21 +1740,24 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
                       style: TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.bold,
-                        color: BeyanColors.tone(0xFFFFDF7A),
+                        color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF0A463B),
                       ),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 4),
                     Text(
                       strings.streaksBannerSubtitle,
-                      style: TextStyle(fontSize: 12, color: Colors.white.withValues(alpha: 0.7)),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: isDark ? Colors.white.withValues(alpha: 0.7) : const Color(0xFF475B56),
+                      ),
                       textAlign: TextAlign.center,
                     ),
                   ],
                 ),
               ),
               const SizedBox(height: 12),
-              const Divider(color: Colors.white12, height: 1),
+              Divider(color: isDark ? Colors.white12 : Colors.black12, height: 1),
 
               // Dönüm Noktaları Listesi
               Expanded(
@@ -1670,13 +1775,13 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
                         color: isUnlocked
-                            ? BeyanColors.tone(0xFF083C32)
-                            : Colors.white.withValues(alpha: 0.04),
+                            ? (isDark ? BeyanColors.tone(0xFF083C32) : const Color(0xFFF4F1E8))
+                            : (isDark ? Colors.white.withValues(alpha: 0.04) : Colors.white),
                         borderRadius: BorderRadius.circular(18),
                         border: Border.all(
                           color: isUnlocked
                               ? BeyanColors.tone(0xFFD4AF37)
-                              : Colors.white12,
+                              : (isDark ? Colors.white12 : Colors.black12),
                           width: isUnlocked ? 1.4 : 1,
                         ),
                         boxShadow: isUnlocked
@@ -1710,8 +1815,8 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
                                           fontSize: 15,
                                           fontWeight: FontWeight.bold,
                                           color: isUnlocked
-                                              ? BeyanColors.tone(0xFFFFDF7A)
-                                              : Colors.white,
+                                              ? (isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF0A463B))
+                                              : (isDark ? Colors.white : const Color(0xFF102420)),
                                         ),
                                       ),
                                       Text(
@@ -1719,8 +1824,8 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
                                         style: TextStyle(
                                           fontSize: 11,
                                           color: isUnlocked
-                                              ? BeyanColors.tone(0xFF85E3B3)
-                                              : Colors.white60,
+                                              ? (isDark ? BeyanColors.tone(0xFF85E3B3) : const Color(0xFF8A6B1A))
+                                              : (isDark ? Colors.white60 : const Color(0xFF475B56)),
                                         ),
                                       ),
                                     ],
@@ -1734,7 +1839,8 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
                                 decoration: BoxDecoration(
                                   color: isUnlocked
                                       ? BeyanColors.tone(0xFFD4AF37)
-                                      : Colors.white10,
+                                      : (isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.06)),
+                                  borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: Text(
                                   isUnlocked
@@ -1743,7 +1849,9 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
                                   style: TextStyle(
                                     fontSize: 10.5,
                                     fontWeight: FontWeight.bold,
-                                    color: isUnlocked ? Colors.black87 : Colors.white60,
+                                    color: isUnlocked
+                                        ? Colors.black87
+                                        : (isDark ? Colors.white60 : const Color(0xFF475B56)),
                                   ),
                                 ),
                               ),
@@ -1756,19 +1864,24 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 10, vertical: 6),
                             decoration: BoxDecoration(
-                              color: Colors.black26,
+                              color: isDark
+                                  ? Colors.black26
+                                  : const Color(0xFF0A463B).withValues(alpha: 0.05),
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: Row(
                               children: [
-                                Icon(Icons.menu_book_rounded,
-                                    color: BeyanColors.tone(0xFFFFDF7A), size: 14),
+                                Icon(
+                                  Icons.menu_book_rounded,
+                                  color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A),
+                                  size: 14,
+                                ),
                                 const SizedBox(width: 6),
                                 Expanded(
                                   child: Text(
                                     '${strings.motivatingSurahLabel}: ${milestone.ayahReference}',
                                     style: TextStyle(
-                                      color: BeyanColors.tone(0xFFFFDF7A),
+                                      color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A),
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
                                     ),
@@ -1787,7 +1900,7 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
                                 fontFamily: 'Amiri',
                                 fontSize: 16,
                                 height: 1.6,
-                                color: BeyanColors.tone(0xFFFFDF7A),
+                                color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF0A463B),
                               ),
                               textAlign: TextAlign.right,
                               textDirection: TextDirection.rtl,
@@ -1795,9 +1908,9 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
                             const SizedBox(height: 6),
                             Text(
                               milestone.localizedMeaning(strings.language.code),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
-                                color: Colors.white70,
+                                color: isDark ? Colors.white70 : const Color(0xFF475B56),
                                 fontStyle: FontStyle.italic,
                                 height: 1.4,
                               ),
@@ -1805,15 +1918,18 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
                             const SizedBox(height: 8),
                             Row(
                               children: [
-                                Icon(Icons.stars_rounded,
-                                    color: BeyanColors.tone(0xFF85E3B3), size: 14),
+                                Icon(
+                                  Icons.stars_rounded,
+                                  color: isDark ? BeyanColors.tone(0xFF85E3B3) : const Color(0xFF0A463B),
+                                  size: 14,
+                                ),
                                 const SizedBox(width: 5),
                                 Expanded(
                                   child: Text(
                                     milestone.localizedSpiritualVirtue(strings.language.code),
                                     style: TextStyle(
                                       fontSize: 11.5,
-                                      color: BeyanColors.tone(0xFF85E3B3),
+                                      color: isDark ? BeyanColors.tone(0xFF85E3B3) : const Color(0xFF0A463B),
                                     ),
                                   ),
                                 ),
@@ -1822,9 +1938,9 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
                           ] else ...[
                             Text(
                               strings.milestoneUnlockHint(milestone.localizedSurahName(strings.language.code), milestone.days),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11.5,
-                                color: Colors.white54,
+                                color: isDark ? Colors.white54 : const Color(0xFF475B56),
                                 fontStyle: FontStyle.italic,
                               ),
                             ),
@@ -1845,6 +1961,8 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
   /// Dönüm Noktasına Ulaşıldığında Tebrik Modalı
   void _showCelebrationDialog(BuildContext context, WorshipStreakMilestone milestone) {
     final strings = ref.read(appStringsProvider);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final goldText = isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A);
     showDialog(
       context: context,
       builder: (ctx) {
@@ -1854,7 +1972,9 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
             padding: const EdgeInsets.all(22),
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [BeyanColors.tone(0xFF012E2B), BeyanColors.tone(0xFF034A3E), BeyanColors.tone(0xFF011C18)],
+                colors: isDark
+                    ? [BeyanColors.tone(0xFF012E2B), BeyanColors.tone(0xFF034A3E), BeyanColors.tone(0xFF011C18)]
+                    : const [Color(0xFFFFFFFF), Color(0xFFF4F1E8)],
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
               ),
@@ -1862,7 +1982,7 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
               border: Border.all(color: BeyanColors.tone(0xFFD4AF37), width: 1.8),
               boxShadow: [
                 BoxShadow(
-                  color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.3),
+                  color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.3 : 0.18),
                   blurRadius: 30,
                   spreadRadius: 2,
                 ),
@@ -1877,7 +1997,7 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
                   Text(
                     strings.celebrationTitle,
                     style: TextStyle(
-                      color: BeyanColors.tone(0xFFFFDF7A),
+                      color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF0A463B),
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 1.2,
@@ -1886,8 +2006,8 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
                   const SizedBox(height: 6),
                   Text(
                     strings.celebrationStreakReached(milestone.days),
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: isDark ? Colors.white : const Color(0xFF102420),
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
                     ),
@@ -1897,14 +2017,14 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                     decoration: BoxDecoration(
-                      color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.2),
+                      color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.2 : 0.14),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: BeyanColors.tone(0xFFD4AF37)),
                     ),
                     child: Text(
                       milestone.localizedBadgeName(strings.language.code),
                       style: TextStyle(
-                        color: BeyanColors.tone(0xFFFFDF7A),
+                        color: goldText,
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
                       ),
@@ -1914,8 +2034,8 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
                   const SizedBox(height: 16),
                   Text(
                     '${strings.motivatingSurahLabel}: ${milestone.localizedSurahName(strings.language.code)}',
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: isDark ? Colors.white : const Color(0xFF102420),
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
                     ),
@@ -1925,7 +2045,7 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
                     width: double.infinity,
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Colors.black38,
+                      color: isDark ? Colors.black38 : const Color(0xFF0A463B).withValues(alpha: 0.05),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Column(
@@ -1936,7 +2056,7 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
                             fontFamily: 'Amiri',
                             fontSize: 17,
                             height: 1.6,
-                            color: BeyanColors.tone(0xFFFFDF7A),
+                            color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF0A463B),
                           ),
                           textAlign: TextAlign.center,
                           textDirection: TextDirection.rtl,
@@ -1944,9 +2064,9 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
                         const SizedBox(height: 8),
                         Text(
                           milestone.localizedMeaning(strings.language.code),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12.5,
-                            color: Colors.white70,
+                            color: isDark ? Colors.white70 : const Color(0xFF475B56),
                             fontStyle: FontStyle.italic,
                             height: 1.4,
                           ),
@@ -1959,7 +2079,7 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
                   Text(
                     milestone.localizedSpiritualVirtue(strings.language.code),
                     style: TextStyle(
-                      color: BeyanColors.tone(0xFF85E3B3),
+                      color: isDark ? BeyanColors.tone(0xFF85E3B3) : const Color(0xFF0A463B),
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
                     ),
@@ -2014,11 +2134,17 @@ class _ZikirmatikScreenState extends ConsumerState<ZikirmatikScreen>
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
             color: isCompleted
-                ? BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.2)
+                ? BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.2 : 0.14)
                 : (isDark ? Colors.white10 : Colors.grey.shade100),
             shape: BoxShape.circle,
           ),
-          child: Icon(icon, color: isCompleted ? BeyanColors.tone(0xFFFFDF7A) : Colors.grey, size: 20),
+          child: Icon(
+            icon,
+            color: isCompleted
+                ? (isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A))
+                : Colors.grey,
+            size: 20,
+          ),
         ),
         title: Text(
           title,

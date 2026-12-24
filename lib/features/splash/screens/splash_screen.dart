@@ -156,8 +156,9 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   Widget build(BuildContext context) {
     debugPrint('>>> SPLASH SCREEN BUILD CALLED');
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? const Color(0xFF01201D) : const Color(0xFFF6F4EE);
+    // Açılış animasyonu sistem/kayıtlı tema tercihinden bağımsız olarak
+    // her zaman sabit sıcak fildişi / beyaz (açık tema) olarak render edilir.
+    const bgColor = Color(0xFFF6F4EE);
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -170,26 +171,18 @@ class _SplashScreenState extends State<SplashScreen>
         child: Container(
           width: double.infinity,
           height: double.infinity,
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
             gradient: LinearGradient(
-              colors: isDark
-                  ? const [
-                      Color(0xFF001512),
-                      Color(0xFF01201D),
-                      Color(0xFF012E2B),
-                      Color(0xFF023E36),
-                      Color(0xFF001714),
-                    ]
-                  : const [
-                      Color(0xFFFFFEFB),
-                      Color(0xFFF8F5EE),
-                      Color(0xFFF3EFE4),
-                      Color(0xFFF7F4EC),
-                      Color(0xFFFFFFFF),
-                    ],
+              colors: [
+                Color(0xFFFFFFFE),
+                Color(0xFFF8F5EE),
+                Color(0xFFF6F4EE),
+                Color(0xFFF7F4EC),
+                Color(0xFFFFFFFF),
+              ],
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              stops: const [0.0, 0.25, 0.5, 0.75, 1.0],
+              stops: [0.0, 0.25, 0.5, 0.75, 1.0],
             ),
           ),
           child: Stack(
@@ -207,17 +200,11 @@ class _SplashScreenState extends State<SplashScreen>
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         gradient: RadialGradient(
-                          colors: isDark
-                              ? [
-                                  const Color(0xFFFFDF7A).withValues(alpha: 0.28),
-                                  const Color(0xFF033E35).withValues(alpha: 0.15),
-                                  Colors.transparent,
-                                ]
-                              : [
-                                  const Color(0xFFD4AF37).withValues(alpha: 0.20),
-                                  const Color(0xFF0A463B).withValues(alpha: 0.05),
-                                  Colors.transparent,
-                                ],
+                          colors: [
+                            const Color(0xFFD4AF37).withValues(alpha: 0.20),
+                            const Color(0xFF0A463B).withValues(alpha: 0.05),
+                            Colors.transparent,
+                          ],
                           stops: const [0.0, 0.5, 1.0],
                         ),
                       ),
@@ -251,22 +238,18 @@ class _SplashScreenState extends State<SplashScreen>
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(38),
                           border: Border.all(
-                            color: isDark
-                                ? const Color(0xFFFFDF7A).withValues(alpha: 0.65)
-                                : const Color(0xFFD4AF37).withValues(alpha: 0.7),
+                            color: const Color(0xFFD4AF37).withValues(alpha: 0.7),
                             width: 1.8,
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFFD4AF37).withValues(alpha: isDark ? 0.38 : 0.25),
-                              blurRadius: isDark ? 40 : 30,
-                              spreadRadius: isDark ? 4 : 2,
+                              color: const Color(0xFFD4AF37).withValues(alpha: 0.25),
+                              blurRadius: 30,
+                              spreadRadius: 2,
                               offset: const Offset(0, 8),
                             ),
                             BoxShadow(
-                              color: isDark
-                                  ? Colors.black.withValues(alpha: 0.55)
-                                  : const Color(0xFF0A463B).withValues(alpha: 0.14),
+                              color: const Color(0xFF0A463B).withValues(alpha: 0.14),
                               blurRadius: 24,
                               offset: const Offset(0, 10),
                             ),
@@ -303,19 +286,12 @@ class _SplashScreenState extends State<SplashScreen>
                         children: [
                           // Beyân Başlığı
                           ShaderMask(
-                            shaderCallback: (bounds) => LinearGradient(
-                              colors: isDark
-                                  ? const [
-                                      Color(0xFFFFF4D0),
-                                      Color(0xFFFFDF7A),
-                                      Color(0xFFD4AF37),
-                                      Color(0xFFA57D1B),
-                                    ]
-                                  : const [
-                                      Color(0xFF0A463B),
-                                      Color(0xFF0F5E4F),
-                                      Color(0xFF8A6B1A),
-                                    ],
+                            shaderCallback: (bounds) => const LinearGradient(
+                              colors: [
+                                Color(0xFF0A463B),
+                                Color(0xFF0F5E4F),
+                                Color(0xFF8A6B1A),
+                              ],
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
                             ).createShader(bounds),
@@ -351,13 +327,13 @@ class _SplashScreenState extends State<SplashScreen>
                           const SizedBox(height: 12),
 
                           // Sade ve Zarif Alt Başlık
-                          Text(
+                          const Text(
                             'Vakitler • Kur\'an • Tesbihat',
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
                               letterSpacing: 2.0,
-                              color: isDark ? const Color(0xFFFFDF7A) : const Color(0xFF8A6B1A),
+                              color: Color(0xFF8A6B1A),
                             ),
                           ),
                         ],
@@ -374,7 +350,7 @@ class _SplashScreenState extends State<SplashScreen>
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: List.generate(3, (index) {
-                              final barColor = isDark ? const Color(0xFFD4AF37) : const Color(0xFF9E7B20);
+                              const barColor = Color(0xFF8A6B1A);
                               return Container(
                                 margin: const EdgeInsets.symmetric(horizontal: 4),
                                 width: index == 1 ? 18 : 6,

@@ -171,18 +171,26 @@ class _NotificationSettingsSheetState extends ConsumerState<NotificationSettings
       }
       return;
     }
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final picked = await showTimePicker(
       context: context,
       initialTime: TimeOfDay(hour: _verseHour, minute: _verseMinute),
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
-            colorScheme: ColorScheme.dark(
-              primary: BeyanColors.tone(0xFFD4AF37),
-              onPrimary: Colors.black,
-              surface: BeyanColors.tone(0xFF032B25),
-              onSurface: Colors.white,
-            ),
+            colorScheme: isDark
+                ? ColorScheme.dark(
+                    primary: BeyanColors.tone(0xFFD4AF37),
+                    onPrimary: Colors.black,
+                    surface: BeyanColors.tone(0xFF032B25),
+                    onSurface: Colors.white,
+                  )
+                : const ColorScheme.light(
+                    primary: Color(0xFF8A6B1A),
+                    onPrimary: Colors.white,
+                    surface: Color(0xFFFFFEFB),
+                    onSurface: Color(0xFF102420),
+                  ),
           ),
           child: child!,
         );
@@ -450,9 +458,9 @@ class _NotificationSettingsSheetState extends ConsumerState<NotificationSettings
                       ),
                       child: Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.warning_amber_rounded,
-                            color: Colors.amber,
+                            color: isDark ? Colors.amber : const Color(0xFF8A6B1A),
                             size: 28,
                           ),
                           const SizedBox(width: 12),
@@ -462,8 +470,8 @@ class _NotificationSettingsSheetState extends ConsumerState<NotificationSettings
                               children: [
                                 Text(
                                   strings.permRequiredTitle,
-                                  style: const TextStyle(
-                                    color: Colors.amber,
+                                  style: TextStyle(
+                                    color: isDark ? Colors.amber : const Color(0xFF8A6B1A),
                                     fontWeight: FontWeight.bold,
                                     fontSize: 13,
                                   ),
@@ -640,22 +648,29 @@ class _NotificationSettingsSheetState extends ConsumerState<NotificationSettings
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          BeyanColors.tone(0xFF033E35),
-                          isDark ? BeyanColors.tone(0xFF01241F) : BeyanColors.tone(0xFF064D43),
-                        ],
-                      ),
+                      gradient: isDark
+                          ? LinearGradient(
+                              colors: [
+                                BeyanColors.tone(0xFF033E35),
+                                BeyanColors.tone(0xFF01241F),
+                              ],
+                            )
+                          : const LinearGradient(
+                              colors: [
+                                Color(0xFFFFFFFF),
+                                Color(0xFFFBF9F3),
+                              ],
+                            ),
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
-                        color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.4),
+                        color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.4 : 0.35),
                       ),
                     ),
                     child: Row(
                       children: [
                         Icon(
                           Icons.power_settings_new_rounded,
-                          color: BeyanColors.tone(0xFFFFDF7A),
+                          color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF0A463B),
                           size: 22,
                         ),
                         const SizedBox(width: 12),
@@ -665,16 +680,16 @@ class _NotificationSettingsSheetState extends ConsumerState<NotificationSettings
                             children: [
                               Text(
                                 strings.allNotifications,
-                                style: const TextStyle(
-                                  color: Colors.white,
+                                style: TextStyle(
+                                  color: isDark ? Colors.white : const Color(0xFF0A463B),
                                   fontWeight: FontWeight.bold,
                                   fontSize: 15,
                                 ),
                               ),
                               Text(
                                 strings.enableAllNotificationsDesc,
-                                style: const TextStyle(
-                                  color: Colors.white70,
+                                style: TextStyle(
+                                  color: isDark ? Colors.white70 : const Color(0xFF475B56),
                                   fontSize: 11,
                                 ),
                               ),
@@ -683,7 +698,7 @@ class _NotificationSettingsSheetState extends ConsumerState<NotificationSettings
                         ),
                         Switch.adaptive(
                           value: _masterEnabled,
-                          activeThumbColor: BeyanColors.tone(0xFFFFDF7A),
+                          activeThumbColor: isDark ? BeyanColors.tone(0xFFFFDF7A) : Colors.white,
                           activeTrackColor: BeyanColors.tone(0xFFD4AF37),
                           onChanged: _toggleMaster,
                         ),
@@ -713,7 +728,7 @@ class _NotificationSettingsSheetState extends ConsumerState<NotificationSettings
                             children: [
                               Icon(
                                 Icons.timer_outlined,
-                                color: BeyanColors.tone(0xFFD4AF37),
+                                color: isDark ? BeyanColors.tone(0xFFD4AF37) : const Color(0xFF8A6B1A),
                                 size: 20,
                               ),
                               const SizedBox(width: 12),
@@ -745,7 +760,7 @@ class _NotificationSettingsSheetState extends ConsumerState<NotificationSettings
                               ),
                               Switch.adaptive(
                                 value: _earlyReminder && _masterEnabled,
-                                activeThumbColor: BeyanColors.tone(0xFFFFDF7A),
+                                activeThumbColor: isDark ? BeyanColors.tone(0xFFFFDF7A) : Colors.white,
                                 activeTrackColor: BeyanColors.tone(0xFFD4AF37),
                                 onChanged: _masterEnabled ? _toggleEarly : null,
                               ),
@@ -770,12 +785,16 @@ class _NotificationSettingsSheetState extends ConsumerState<NotificationSettings
                                     decoration: BoxDecoration(
                                       color: selected
                                           ? BeyanColors.tone(0xFFD4AF37)
-                                          : BeyanColors.tone(0xFF061E19),
+                                          : (isDark
+                                              ? BeyanColors.tone(0xFF061E19)
+                                              : const Color(0xFFF4F1E8)),
                                       borderRadius: BorderRadius.circular(20),
                                       border: Border.all(
                                         color: selected
-                                            ? BeyanColors.tone(0xFFFFDF7A)
-                                            : BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.3),
+                                            ? (isDark
+                                                ? BeyanColors.tone(0xFFFFDF7A)
+                                                : const Color(0xFFB5922E))
+                                            : BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.3 : 0.35),
                                       ),
                                     ),
                                     child: Text(
@@ -786,8 +805,12 @@ class _NotificationSettingsSheetState extends ConsumerState<NotificationSettings
                                         fontSize: 11.5,
                                         fontWeight: FontWeight.w700,
                                         color: selected
-                                            ? BeyanColors.tone(0xFF02201B)
-                                            : Colors.white70,
+                                            ? (isDark
+                                                ? BeyanColors.tone(0xFF02201B)
+                                                : const Color(0xFF0A1F1B))
+                                            : (isDark
+                                                ? Colors.white70
+                                                : const Color(0xFF102420)),
                                       ),
                                     ),
                                   ),
@@ -836,7 +859,7 @@ class _NotificationSettingsSheetState extends ConsumerState<NotificationSettings
                               ),
                               child: Icon(
                                 _currentMakam.icon,
-                                color: BeyanColors.tone(0xFFFFDF7A),
+                                color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF0A463B),
                                 size: 18,
                               ),
                             ),
@@ -861,7 +884,7 @@ class _NotificationSettingsSheetState extends ConsumerState<NotificationSettings
                                     '${_currentMakam.localizedTitle(strings.language.code)} • ${strings.specialAdhanMakamsProDesc}',
                                     style: TextStyle(
                                       fontSize: 11,
-                                      color: BeyanColors.tone(0xFFFFDF7A),
+                                      color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A),
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
@@ -871,8 +894,13 @@ class _NotificationSettingsSheetState extends ConsumerState<NotificationSettings
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                               decoration: BoxDecoration(
-                                color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.15),
+                                color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.15 : 0.16),
                                 borderRadius: BorderRadius.circular(10),
+                                border: isDark
+                                    ? null
+                                    : Border.all(
+                                        color: const Color(0xFFD4AF37).withValues(alpha: 0.45),
+                                      ),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
@@ -882,14 +910,14 @@ class _NotificationSettingsSheetState extends ConsumerState<NotificationSettings
                                     style: TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.bold,
-                                      color: BeyanColors.tone(0xFFFFDF7A),
+                                      color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A),
                                     ),
                                   ),
                                   const SizedBox(width: 4),
                                   Icon(
                                     Icons.arrow_forward_ios_rounded,
                                     size: 10,
-                                    color: BeyanColors.tone(0xFFFFDF7A),
+                                    color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A),
                                   ),
                                 ],
                               ),
@@ -909,7 +937,7 @@ class _NotificationSettingsSheetState extends ConsumerState<NotificationSettings
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 1.1,
-                      color: BeyanColors.tone(0xFFD4AF37),
+                      color: isDark ? BeyanColors.tone(0xFFD4AF37) : const Color(0xFF8A6B1A),
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -953,7 +981,7 @@ class _NotificationSettingsSheetState extends ConsumerState<NotificationSettings
                                   child: Icon(
                                     _getPrayerIcon(p),
                                     color: enabled
-                                        ? BeyanColors.tone(0xFFD4AF37)
+                                        ? (isDark ? BeyanColors.tone(0xFFD4AF37) : const Color(0xFF8A6B1A))
                                         : (isDark ? Colors.white38 : Colors.grey),
                                     size: 18,
                                   ),
@@ -975,7 +1003,7 @@ class _NotificationSettingsSheetState extends ConsumerState<NotificationSettings
                                 ),
                                 trailing: Switch.adaptive(
                                   value: enabled,
-                                  activeThumbColor: BeyanColors.tone(0xFFFFDF7A),
+                                  activeThumbColor: isDark ? BeyanColors.tone(0xFFFFDF7A) : Colors.white,
                                   activeTrackColor: BeyanColors.tone(0xFFD4AF37),
                                   onChanged: _masterEnabled
                                       ? (v) => _togglePrayer(p, v)
@@ -998,16 +1026,23 @@ class _NotificationSettingsSheetState extends ConsumerState<NotificationSettings
                     child: OutlinedButton.icon(
                       onPressed: _sendTest,
                       style: OutlinedButton.styleFrom(
-                        side: BorderSide(color: BeyanColors.tone(0xFFD4AF37), width: 1.2),
+                        side: BorderSide(
+                          color: isDark ? BeyanColors.tone(0xFFD4AF37) : const Color(0xFF8A6B1A),
+                          width: 1.2,
+                        ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
                         ),
                       ),
-                      icon: Icon(Icons.notifications_active, color: BeyanColors.tone(0xFFD4AF37), size: 18),
+                      icon: Icon(
+                        Icons.notifications_active,
+                        color: isDark ? BeyanColors.tone(0xFFD4AF37) : const Color(0xFF8A6B1A),
+                        size: 18,
+                      ),
                       label: Text(
                         strings.testAdhanBtn,
                         style: TextStyle(
-                          color: BeyanColors.tone(0xFFD4AF37),
+                          color: isDark ? BeyanColors.tone(0xFFD4AF37) : const Color(0xFF8A6B1A),
                           fontWeight: FontWeight.bold,
                           fontSize: 14,
                         ),
@@ -1027,7 +1062,7 @@ class _NotificationSettingsSheetState extends ConsumerState<NotificationSettings
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 1.1,
-                      color: BeyanColors.tone(0xFFD4AF37),
+                      color: isDark ? BeyanColors.tone(0xFFD4AF37) : const Color(0xFF8A6B1A),
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -1057,7 +1092,7 @@ class _NotificationSettingsSheetState extends ConsumerState<NotificationSettings
                               ),
                               child: Icon(
                                 Icons.menu_book_rounded,
-                                color: BeyanColors.tone(0xFFFFDF7A),
+                                color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF0A463B),
                                 size: 20,
                               ),
                             ),
@@ -1087,7 +1122,7 @@ class _NotificationSettingsSheetState extends ConsumerState<NotificationSettings
                             ),
                             Switch.adaptive(
                               value: _verseEnabled,
-                              activeThumbColor: BeyanColors.tone(0xFFFFDF7A),
+                              activeThumbColor: isDark ? BeyanColors.tone(0xFFFFDF7A) : Colors.white,
                               activeTrackColor: BeyanColors.tone(0xFFD4AF37),
                               onChanged: _toggleVerse,
                             ),
@@ -1119,7 +1154,7 @@ class _NotificationSettingsSheetState extends ConsumerState<NotificationSettings
                                 children: [
                                   Icon(
                                     Icons.access_time_rounded,
-                                    color: BeyanColors.tone(0xFFD4AF37),
+                                    color: isDark ? BeyanColors.tone(0xFFD4AF37) : const Color(0xFF8A6B1A),
                                     size: 18,
                                   ),
                                   const SizedBox(width: 10),
@@ -1170,9 +1205,13 @@ class _NotificationSettingsSheetState extends ConsumerState<NotificationSettings
                                   Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                                     decoration: BoxDecoration(
-                                      color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.2),
+                                      color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.2 : 0.16),
                                       borderRadius: BorderRadius.circular(8),
-                                      border: Border.all(color: BeyanColors.tone(0xFFD4AF37)),
+                                      border: Border.all(
+                                        color: isDark
+                                            ? BeyanColors.tone(0xFFD4AF37)
+                                            : const Color(0xFF8A6B1A).withValues(alpha: 0.6),
+                                      ),
                                     ),
                                     child: Text(
                                       _verseFrequency == 'hourly_2'
@@ -1193,7 +1232,7 @@ class _NotificationSettingsSheetState extends ConsumerState<NotificationSettings
                                                           : '1 hour')))
                                               : '${_verseHour.toString().padLeft(2, '0')}:${_verseMinute.toString().padLeft(2, '0')}'),
                                       style: TextStyle(
-                                        color: BeyanColors.tone(0xFFFFDF7A),
+                                        color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A),
                                         fontSize: 13,
                                         fontWeight: FontWeight.bold,
                                       ),
@@ -1318,7 +1357,7 @@ class _NotificationSettingsSheetState extends ConsumerState<NotificationSettings
                             child: TextButton.icon(
                               onPressed: _sendTestVerse,
                               style: TextButton.styleFrom(
-                                foregroundColor: BeyanColors.tone(0xFFFFDF7A),
+                                foregroundColor: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A),
                                 padding: const EdgeInsets.symmetric(vertical: 8),
                               ),
                               icon: const Icon(Icons.auto_awesome_rounded, size: 16),
@@ -1350,7 +1389,11 @@ class _NotificationSettingsSheetState extends ConsumerState<NotificationSettings
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(Icons.lightbulb_outline_rounded, color: BeyanColors.tone(0xFF2DD4BF), size: 20),
+                        Icon(
+                          Icons.lightbulb_outline_rounded,
+                          color: isDark ? BeyanColors.tone(0xFF2DD4BF) : const Color(0xFF0A463B),
+                          size: 20,
+                        ),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(

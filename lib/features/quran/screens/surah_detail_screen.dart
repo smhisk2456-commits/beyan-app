@@ -186,13 +186,14 @@ class _SurahDetailScreenState extends ConsumerState<SurahDetailScreen> {
   }
 
   void _showFontSizeSheet(BuildContext context, AppStrings strings) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     showModalBottomSheet(
       context: context,
       enableDrag: true,
       isDismissible: true,
       useSafeArea: true,
-      backgroundColor: BeyanColors.tone(0xFF032B25),
-      barrierColor: Colors.black.withValues(alpha: 0.65),
+      backgroundColor: isDark ? BeyanColors.tone(0xFF032B25) : const Color(0xFFFFFFFF),
+      barrierColor: Colors.black.withValues(alpha: isDark ? 0.65 : 0.45),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -221,7 +222,7 @@ class _SurahDetailScreenState extends ConsumerState<SurahDetailScreen> {
                             width: 48,
                             height: 5,
                             decoration: BoxDecoration(
-                              color: Colors.white38,
+                              color: isDark ? Colors.white38 : const Color(0xFFD0C9B8),
                               borderRadius: BorderRadius.circular(2.5),
                             ),
                           ),
@@ -232,7 +233,7 @@ class _SurahDetailScreenState extends ConsumerState<SurahDetailScreen> {
                     Text(
                       strings.arabicFontSizeTitle,
                       style: TextStyle(
-                        color: BeyanColors.tone(0xFFFFDF7A),
+                        color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A),
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                       ),
@@ -243,20 +244,26 @@ class _SurahDetailScreenState extends ConsumerState<SurahDetailScreen> {
                       style: TextStyle(
                         fontFamily: 'Amiri',
                         fontSize: currentSize,
-                        color: Colors.white,
+                        color: isDark ? Colors.white : const Color(0xFF0A463B),
                       ),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 14),
                     Row(
                       children: [
-                        const Text('A', style: TextStyle(color: Colors.white70, fontSize: 14)),
+                        Text(
+                          'A',
+                          style: TextStyle(
+                            color: isDark ? Colors.white70 : const Color(0xFF475B56),
+                            fontSize: 14,
+                          ),
+                        ),
                         Expanded(
                           child: SliderTheme(
                             data: SliderTheme.of(context).copyWith(
-                              activeTrackColor: BeyanColors.tone(0xFFD4AF37),
-                              inactiveTrackColor: Colors.white24,
-                              thumbColor: BeyanColors.tone(0xFFFFDF7A),
+                              activeTrackColor: isDark ? BeyanColors.tone(0xFFD4AF37) : const Color(0xFF9E7B20),
+                              inactiveTrackColor: isDark ? Colors.white24 : const Color(0xFFE3DED1),
+                              thumbColor: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A),
                             ),
                             child: Slider(
                               value: currentSize,
@@ -270,7 +277,14 @@ class _SurahDetailScreenState extends ConsumerState<SurahDetailScreen> {
                             ),
                           ),
                         ),
-                        const Text('A', style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)),
+                        Text(
+                          'A',
+                          style: TextStyle(
+                            color: isDark ? Colors.white : const Color(0xFF102420),
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ],
                     ),
                   ],
@@ -285,11 +299,14 @@ class _SurahDetailScreenState extends ConsumerState<SurahDetailScreen> {
 
   Widget _buildDownloadButton(BuildContext context, QuranReciter reciter, AppStrings strings) {
     final isDownloaded = ref.watch(quranDownloadsProvider).contains('${reciter.id}_${widget.surah.id}');
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return IconButton(
       icon: Icon(
         isDownloaded ? Icons.download_done_rounded : Icons.download_for_offline_outlined,
-        color: isDownloaded ? const Color(0xFF81C784) : BeyanColors.tone(0xFFFFDF7A),
+        color: isDownloaded
+            ? (isDark ? const Color(0xFF81C784) : const Color(0xFF2E7D32))
+            : (isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A)),
       ),
       tooltip: isDownloaded
           ? (strings.language == AppLanguage.turkish ? 'Çevrimdışı Dinlemeye Hazır' : 'Downloaded for Offline')
@@ -318,7 +335,10 @@ class _SurahDetailScreenState extends ConsumerState<SurahDetailScreen> {
                   SizedBox(
                     width: 16,
                     height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: BeyanColors.tone(0xFFFFDF7A)),
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A),
+                    ),
                   ),
                   const SizedBox(width: 10),
                   Text('${widget.surah.localizedName(strings.language.code)} (${reciter.nameTr}) indiriliyor...'),
@@ -353,13 +373,14 @@ class _SurahDetailScreenState extends ConsumerState<SurahDetailScreen> {
   }
 
   void _showReciterSheet(BuildContext context, AppStrings strings) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     showModalBottomSheet(
       context: context,
       enableDrag: true,
       isDismissible: true,
       useSafeArea: true,
-      backgroundColor: BeyanColors.tone(0xFF032B25),
-      barrierColor: Colors.black.withValues(alpha: 0.65),
+      backgroundColor: isDark ? BeyanColors.tone(0xFF032B25) : const Color(0xFFFFFFFF),
+      barrierColor: Colors.black.withValues(alpha: isDark ? 0.65 : 0.45),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -390,7 +411,7 @@ class _SurahDetailScreenState extends ConsumerState<SurahDetailScreen> {
                             width: 48,
                             height: 5,
                             decoration: BoxDecoration(
-                              color: Colors.white38,
+                              color: isDark ? Colors.white38 : const Color(0xFFD0C9B8),
                               borderRadius: BorderRadius.circular(2.5),
                             ),
                           ),
@@ -401,7 +422,7 @@ class _SurahDetailScreenState extends ConsumerState<SurahDetailScreen> {
                     Text(
                       strings.reciterSelectionTitle,
                       style: TextStyle(
-                        color: BeyanColors.tone(0xFFFFDF7A),
+                        color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A),
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                       ),
@@ -414,12 +435,12 @@ class _SurahDetailScreenState extends ConsumerState<SurahDetailScreen> {
                       return ListTile(
                         leading: Icon(
                           isSel ? Icons.radio_button_checked : Icons.radio_button_off,
-                          color: BeyanColors.tone(0xFFD4AF37),
+                          color: isDark ? BeyanColors.tone(0xFFD4AF37) : const Color(0xFF8A6B1A),
                         ),
                         title: Text(
                           reciter.nameTr,
                           style: TextStyle(
-                            color: Colors.white,
+                            color: isDark ? Colors.white : const Color(0xFF102420),
                             fontWeight: isSel ? FontWeight.bold : FontWeight.normal,
                           ),
                         ),
@@ -427,19 +448,26 @@ class _SurahDetailScreenState extends ConsumerState<SurahDetailScreen> {
                           children: [
                             Text(
                               reciter.nameAr,
-                              style: const TextStyle(fontFamily: 'Amiri', color: Colors.white70),
+                              style: TextStyle(
+                                fontFamily: 'Amiri',
+                                color: isDark ? Colors.white70 : const Color(0xFF475B56),
+                              ),
                             ),
                             if (isDownloaded) ...[
                               const SizedBox(width: 8),
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
                                 decoration: BoxDecoration(
-                                  color: Colors.green.withValues(alpha: 0.2),
+                                  color: Colors.green.withValues(alpha: isDark ? 0.2 : 0.12),
                                   borderRadius: BorderRadius.circular(6),
                                 ),
-                                child: const Text(
+                                child: Text(
                                   'İndirildi',
-                                  style: TextStyle(fontSize: 10, color: Color(0xFF81C784), fontWeight: FontWeight.bold),
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    color: isDark ? const Color(0xFF81C784) : const Color(0xFF2E7D32),
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
                               ),
                             ],
@@ -448,7 +476,9 @@ class _SurahDetailScreenState extends ConsumerState<SurahDetailScreen> {
                         trailing: IconButton(
                           icon: Icon(
                             isDownloaded ? Icons.download_done_rounded : Icons.download_for_offline_outlined,
-                            color: isDownloaded ? const Color(0xFF81C784) : BeyanColors.tone(0xFFD4AF37),
+                            color: isDownloaded
+                                ? (isDark ? const Color(0xFF81C784) : const Color(0xFF2E7D32))
+                                : (isDark ? BeyanColors.tone(0xFFD4AF37) : const Color(0xFF8A6B1A)),
                             size: 22,
                           ),
                           tooltip: isDownloaded ? 'Çevrimdışı İndirildi' : 'Çevrimdışı İndir',
@@ -622,8 +652,22 @@ class _SurahDetailScreenState extends ConsumerState<SurahDetailScreen> {
               padding: const EdgeInsets.only(bottom: 60),
               child: FloatingActionButton.small(
                 onPressed: _scrollToTop,
-                backgroundColor: BeyanColors.tone(0xFF033E35),
-                foregroundColor: BeyanColors.tone(0xFFFFDF7A),
+                backgroundColor: effectiveZenDark
+                    ? BeyanColors.tone(0xFF033E35)
+                    : const Color(0xFFFFFFFF),
+                foregroundColor: effectiveZenDark
+                    ? BeyanColors.tone(0xFFFFDF7A)
+                    : const Color(0xFF0A463B),
+                elevation: effectiveZenDark ? 6 : 3,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  side: BorderSide(
+                    color: effectiveZenDark
+                        ? Colors.transparent
+                        : const Color(0xFFD4AF37).withValues(alpha: 0.55),
+                    width: 1.2,
+                  ),
+                ),
                 child: const Icon(Icons.keyboard_arrow_up_rounded),
               ),
             )
@@ -651,6 +695,7 @@ class _SurahDetailScreenState extends ConsumerState<SurahDetailScreen> {
   }
 
   void _showReadingToolsSheet(BuildContext context, AppStrings strings) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
@@ -658,7 +703,7 @@ class _SurahDetailScreenState extends ConsumerState<SurahDetailScreen> {
       enableDrag: true,
       isDismissible: true,
       useSafeArea: true,
-      barrierColor: Colors.black.withValues(alpha: 0.65),
+      barrierColor: Colors.black.withValues(alpha: isDark ? 0.65 : 0.45),
       builder: (ctx) {
         return Consumer(
           builder: (context, ref, _) {
@@ -678,10 +723,10 @@ class _SurahDetailScreenState extends ConsumerState<SurahDetailScreen> {
             return Container(
               padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
               decoration: BoxDecoration(
-                color: BeyanColors.tone(0xFF01241F),
+                color: isDark ? BeyanColors.tone(0xFF01241F) : const Color(0xFFFFFFFF),
                 borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
                 border: Border.all(
-                  color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.45),
+                  color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.45 : 0.35),
                   width: 1.2,
                 ),
               ),
@@ -707,7 +752,7 @@ class _SurahDetailScreenState extends ConsumerState<SurahDetailScreen> {
                               width: 48,
                               height: 5,
                               decoration: BoxDecoration(
-                                color: Colors.white38,
+                                color: isDark ? Colors.white38 : const Color(0xFFD0C9B8),
                                 borderRadius: BorderRadius.circular(2.5),
                               ),
                             ),
@@ -717,13 +762,17 @@ class _SurahDetailScreenState extends ConsumerState<SurahDetailScreen> {
                       const SizedBox(height: 14),
                       Row(
                         children: [
-                          Icon(Icons.tune_rounded, color: BeyanColors.tone(0xFFFFDF7A), size: 22),
+                          Icon(
+                            Icons.tune_rounded,
+                            color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A),
+                            size: 22,
+                          ),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
                               isTr ? 'Okuma & Tilavet Araçları' : 'Reading & Recitation Tools',
                               style: TextStyle(
-                                color: BeyanColors.tone(0xFFFFDF7A),
+                                color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF0A463B),
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -796,19 +845,29 @@ class _SurahDetailScreenState extends ConsumerState<SurahDetailScreen> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.04),
+                            color: isDark
+                                ? Colors.white.withValues(alpha: 0.04)
+                                : const Color(0xFFF4F1E8),
                             borderRadius: BorderRadius.circular(14),
                             border: Border.all(
-                              color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.25),
+                              color: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.25 : 0.35),
                             ),
                           ),
                           child: Row(
                             children: [
-                              Icon(Icons.palette_outlined, color: BeyanColors.tone(0xFFFFDF7A), size: 18),
+                              Icon(
+                                Icons.palette_outlined,
+                                color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A),
+                                size: 18,
+                              ),
                               const SizedBox(width: 8),
                               Text(
                                 isTr ? 'Okuma Zemini:' : 'Reading Theme:',
-                                style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.bold),
+                                style: TextStyle(
+                                  color: isDark ? Colors.white70 : const Color(0xFF475B56),
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                               const Spacer(),
                               _buildZenThemePill(
@@ -904,6 +963,7 @@ class _SurahDetailScreenState extends ConsumerState<SurahDetailScreen> {
     required bool isSelected,
     required VoidCallback onSelect,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return InkWell(
       borderRadius: BorderRadius.circular(10),
       onTap: () {
@@ -916,12 +976,12 @@ class _SurahDetailScreenState extends ConsumerState<SurahDetailScreen> {
         decoration: BoxDecoration(
           color: isSelected
               ? BeyanColors.tone(0xFFD4AF37)
-              : Colors.white.withValues(alpha: 0.08),
+              : (isDark ? Colors.white.withValues(alpha: 0.08) : const Color(0xFFFFFFFF)),
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
             color: isSelected
-                ? BeyanColors.tone(0xFFFFDF7A)
-                : Colors.white12,
+                ? (isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF9E7B20))
+                : (isDark ? Colors.white12 : const Color(0xFFD8D2C3)),
           ),
         ),
         child: Text(
@@ -929,7 +989,9 @@ class _SurahDetailScreenState extends ConsumerState<SurahDetailScreen> {
           style: TextStyle(
             fontSize: 10.5,
             fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-            color: isSelected ? Colors.black : Colors.white70,
+            color: isSelected
+                ? const Color(0xFF0A1F1B)
+                : (isDark ? Colors.white70 : const Color(0xFF102420)),
           ),
         ),
       ),
@@ -942,6 +1004,7 @@ class _SurahDetailScreenState extends ConsumerState<SurahDetailScreen> {
     required bool isActive,
     required VoidCallback onTap,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return InkWell(
       borderRadius: BorderRadius.circular(14),
       onTap: onTap,
@@ -949,13 +1012,13 @@ class _SurahDetailScreenState extends ConsumerState<SurahDetailScreen> {
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
         decoration: BoxDecoration(
           color: isActive
-              ? BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.22)
-              : Colors.white.withValues(alpha: 0.06),
+              ? BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.22 : 0.16)
+              : (isDark ? Colors.white.withValues(alpha: 0.06) : const Color(0xFFF4F1E8)),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: isActive
-                ? BeyanColors.tone(0xFFFFDF7A)
-                : BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.25),
+                ? (isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF9E7B20))
+                : BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.25 : 0.35),
           ),
         ),
         child: Column(
@@ -963,7 +1026,9 @@ class _SurahDetailScreenState extends ConsumerState<SurahDetailScreen> {
           children: [
             Icon(
               icon,
-              color: isActive ? BeyanColors.tone(0xFFFFDF7A) : Colors.white,
+              color: isActive
+                  ? (isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A))
+                  : (isDark ? Colors.white : const Color(0xFF0A463B)),
               size: 20,
             ),
             const SizedBox(height: 5),
@@ -972,7 +1037,9 @@ class _SurahDetailScreenState extends ConsumerState<SurahDetailScreen> {
               style: TextStyle(
                 fontSize: 10.5,
                 fontWeight: FontWeight.w600,
-                color: isActive ? BeyanColors.tone(0xFFFFDF7A) : Colors.white,
+                color: isActive
+                    ? (isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A))
+                    : (isDark ? Colors.white : const Color(0xFF102420)),
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -990,22 +1057,27 @@ class _SurahDetailScreenState extends ConsumerState<SurahDetailScreen> {
     required bool value,
     required ValueChanged<bool> onChanged,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.04),
+          color: isDark ? Colors.white.withValues(alpha: 0.04) : const Color(0xFFF8F6F0),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: value
-                ? BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.5)
-                : Colors.white10,
+                ? BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.5 : 0.55)
+                : (isDark ? Colors.white10 : const Color(0xFFE3DED1)),
           ),
         ),
         child: Row(
           children: [
-            Icon(icon, color: BeyanColors.tone(0xFFFFDF7A), size: 20),
+            Icon(
+              icon,
+              color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A),
+              size: 20,
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -1013,23 +1085,26 @@ class _SurahDetailScreenState extends ConsumerState<SurahDetailScreen> {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: isDark ? Colors.white : const Color(0xFF102420),
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   Text(
                     subtitle,
-                    style: const TextStyle(color: Colors.white60, fontSize: 11),
+                    style: TextStyle(
+                      color: isDark ? Colors.white60 : const Color(0xFF475B56),
+                      fontSize: 11,
+                    ),
                   ),
                 ],
               ),
             ),
             Switch(
               value: value,
-              activeThumbColor: BeyanColors.tone(0xFFFFDF7A),
-              activeTrackColor: BeyanColors.tone(0xFFD4AF37).withValues(alpha: 0.35),
+              activeThumbColor: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF0A463B),
+              activeTrackColor: BeyanColors.tone(0xFFD4AF37).withValues(alpha: isDark ? 0.35 : 0.5),
               onChanged: onChanged,
             ),
           ],
@@ -1046,7 +1121,6 @@ class _SurahDetailScreenState extends ConsumerState<SurahDetailScreen> {
     int? activeVerseNumber,
     AppStrings strings,
   ) {
-    final effectivePalette = ref.watch(effectivePaletteProvider);
     final hasActiveToolBadge = ref.watch(quranMemorizationProvider).isActive ||
         ref.watch(comparativeMealProvider) ||
         ref.watch(quranAudioProvider.select((s) => s.activeAmbience != null || s.sleepTimerSecondsRemaining != null));
@@ -1055,10 +1129,18 @@ class _SurahDetailScreenState extends ConsumerState<SurahDetailScreen> {
       return Scaffold(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         appBar: AppBar(
+          backgroundColor: isDark ? BeyanColors.tone(0xFF01201B) : const Color(0xFFFFFFFF),
+          foregroundColor: isDark ? Colors.white : const Color(0xFF102420),
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          scrolledUnderElevation: isDark ? 0 : 1,
+          iconTheme: IconThemeData(
+            color: isDark ? Colors.white : const Color(0xFF102420),
+          ),
           leading: IconButton(
             icon: Icon(
               Icons.arrow_back_ios_new_rounded,
-              color: isDark ? Colors.white : AppColors.textPrimary,
+              color: isDark ? Colors.white : const Color(0xFF102420),
               size: 20,
             ),
             tooltip: strings.language == AppLanguage.turkish ? 'Geri Dön' : 'Back',
@@ -1069,7 +1151,11 @@ class _SurahDetailScreenState extends ConsumerState<SurahDetailScreen> {
           ),
           title: Text(
             widget.surah.localizedName(strings.language.code),
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 18,
+              color: isDark ? Colors.white : const Color(0xFF102420),
+            ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -1077,7 +1163,10 @@ class _SurahDetailScreenState extends ConsumerState<SurahDetailScreen> {
           actions: [
             // 1. Ayet Listesi Görünümüne Geçiş
             IconButton(
-              icon: Icon(Icons.format_list_bulleted_rounded, color: BeyanColors.tone(0xFFFFDF7A)),
+              icon: Icon(
+                Icons.format_list_bulleted_rounded,
+                color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A),
+              ),
               tooltip: strings.language == AppLanguage.turkish ? 'Ayet Listesi Görünümüne Geç' : 'Switch to Verse List',
               onPressed: () {
                 HapticFeedback.lightImpact();
@@ -1088,7 +1177,7 @@ class _SurahDetailScreenState extends ConsumerState<SurahDetailScreen> {
             IconButton(
               icon: Icon(
                 isThisSurahPlaying ? Icons.pause_circle_filled_rounded : Icons.play_circle_fill_rounded,
-                color: BeyanColors.tone(0xFFFFDF7A),
+                color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A),
                 size: 27,
               ),
               onPressed: () {
@@ -1116,8 +1205,11 @@ class _SurahDetailScreenState extends ConsumerState<SurahDetailScreen> {
             IconButton(
               icon: Badge(
                 isLabelVisible: hasActiveToolBadge,
-                backgroundColor: BeyanColors.tone(0xFFFFDF7A),
-                child: const Icon(Icons.tune_rounded, color: Colors.white),
+                backgroundColor: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A),
+                child: Icon(
+                  Icons.tune_rounded,
+                  color: isDark ? Colors.white : const Color(0xFF102420),
+                ),
               ),
               tooltip: strings.language == AppLanguage.turkish ? 'Okuma & Tilavet Araçları' : 'Reading & Audio Tools',
               onPressed: () => _showReadingToolsSheet(context, strings),
@@ -1148,7 +1240,14 @@ class _SurahDetailScreenState extends ConsumerState<SurahDetailScreen> {
         SliverAppBar(
           expandedHeight: 210,
           pinned: true,
-          backgroundColor: isDark ? BeyanColors.tone(0xFF01201B) : effectivePalette.lightSurface,
+          backgroundColor: isDark ? BeyanColors.tone(0xFF01201B) : const Color(0xFFFFFFFF),
+          foregroundColor: isDark ? Colors.white : const Color(0xFF102420),
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          scrolledUnderElevation: isDark ? 0 : 1,
+          iconTheme: IconThemeData(
+            color: isDark ? Colors.white : const Color(0xFF102420),
+          ),
           leading: IconButton(
             icon: Icon(
               Icons.arrow_back_ios_new_rounded,
@@ -1222,7 +1321,7 @@ class _SurahDetailScreenState extends ConsumerState<SurahDetailScreen> {
             IconButton(
               icon: Badge(
                 isLabelVisible: hasActiveToolBadge,
-                backgroundColor: BeyanColors.tone(0xFFFFDF7A),
+                backgroundColor: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A),
                 child: Icon(
                   Icons.tune_rounded,
                   color: isDark ? Colors.white : const Color(0xFF102420),
@@ -1412,7 +1511,7 @@ class _BismillahCard extends StatelessWidget {
       child: Column(
         children: [
           ArabicText.bismillah(
-            color: isDark ? AppColors.arabicTextDark : AppColors.tealDark,
+            color: isDark ? AppColors.arabicTextDark : const Color(0xFF0A463B),
           ),
           const SizedBox(height: 6),
           Text(
@@ -1420,7 +1519,7 @@ class _BismillahCard extends StatelessWidget {
             style: TextStyle(
               fontSize: 14,
               fontStyle: FontStyle.italic,
-              color: isDark ? BeyanColors.tone(0xFFFFDF7A) : BeyanColors.tone(0xFF033E35),
+              color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF8A6B1A),
               letterSpacing: 0.3,
             ),
           ),

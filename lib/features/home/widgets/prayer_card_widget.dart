@@ -37,15 +37,22 @@ class PrayerCardWidget extends ConsumerWidget {
 class _LoadingCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       margin: const EdgeInsets.all(16),
       height: 220,
       decoration: BoxDecoration(
-        color: BeyanColors.tone(0xFF012E2B),
+        color: isDark ? BeyanColors.tone(0xFF012E2B) : const Color(0xFFF9F6EE),
         borderRadius: BorderRadius.circular(24),
+        border: isDark
+            ? null
+            : Border.all(color: const Color(0xFFD4AF37).withValues(alpha: 0.25)),
       ),
       child: Center(
-        child: CircularProgressIndicator(color: BeyanColors.tone(0xFFFFDF7A), strokeWidth: 2),
+        child: CircularProgressIndicator(
+          color: isDark ? BeyanColors.tone(0xFFFFDF7A) : const Color(0xFF9E7B20),
+          strokeWidth: 2,
+        ),
       ),
     );
   }
@@ -58,11 +65,12 @@ class _ErrorCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       margin: const EdgeInsets.all(16),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: BeyanColors.tone(0xFF012E2B),
+        color: isDark ? BeyanColors.tone(0xFF012E2B) : Colors.white,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: Colors.redAccent.withValues(alpha: 0.4)),
       ),
@@ -72,7 +80,10 @@ class _ErrorCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             'Namaz vakitleri yüklenemedi: $message',
-            style: const TextStyle(color: Colors.white70, fontSize: 13),
+            style: TextStyle(
+              color: isDark ? Colors.white70 : const Color(0xFF233631),
+              fontSize: 13,
+            ),
             textAlign: TextAlign.center,
           ),
         ],
@@ -497,8 +508,8 @@ class _LocationRow extends ConsumerWidget {
                             ? Icons.location_off_outlined
                             : Icons.location_on_rounded,
                         color: daily.isDefaultFallback
-                            ? const Color(0xFFFFB74D)
-                            : BeyanColors.tone(0xFFFFDF7A),
+                            ? (isDark ? const Color(0xFFFFB74D) : const Color(0xFFD97706))
+                            : accentGold,
                         size: 13.5,
                       ),
                       const SizedBox(width: 3),
@@ -728,7 +739,9 @@ class _ProgressBar extends StatelessWidget {
                       height: 7,
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
-                          colors: [BeyanColors.tone(0xFFD4AF37), BeyanColors.tone(0xFFFFDF7A), const Color(0xFFFFF3B0)],
+                          colors: isDark
+                              ? [BeyanColors.tone(0xFFD4AF37), BeyanColors.tone(0xFFFFDF7A), const Color(0xFFFFF3B0)]
+                              : const [Color(0xFF9E7B20), Color(0xFFC49E35), Color(0xFFD4AF37)],
                         ),
                         borderRadius: BorderRadius.circular(4),
                         boxShadow: [
