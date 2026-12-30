@@ -1,13 +1,14 @@
 <!-- Android Manifest – Konum izinleri ve arka plan servisleri için -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- ── İzinler ────────────────────────────────────────────────── -->
-    <!-- Konum izni (namaz vakitleri için) -->
+    <!-- Ağ erişimi (AdMob, canlı yayın, ses dosyaları ve harita bağlantıları için) -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Konum izni (namaz vakitleri ve Kıble pusulası için) -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-    <!-- Arka plan görevleri için -->
+    <!-- Arka plan widget ve bildirim yenileme için -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <!-- Widget ve Ezan bildirimleri için alarm ve bildirim izinleri -->
     <!-- Not: USE_EXACT_ALARM Google Play tarafından yalnızca saat/takvim uygulamalarına izin verildiği için kaldırıldı -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />

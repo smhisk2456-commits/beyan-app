@@ -5,13 +5,16 @@ Bu projede Google Play teknik uyumluluğu için entegre edilenler ve mağaza pan
 ## Projede Hazır / Entegre Edilenler
 - **Paket Adı (`applicationId`):** `com.smhisk60.beyan`
 - **Minimum & Hedef SDK:** `minSdkVersion 23` (Google Mobile Ads / Play Services uyumlu), `compileSdk` ve `targetSdk` Flutter 3.50 üzerinden güncel API seviyesi.
-- **Gradle & Kotlin Uyumu:** Gradle Wrapper `9.3.1`, Kotlin `2.2.20` (`build.gradle` ve `settings.gradle` hizalı).
+- **Gradle & AGP Uyumu:** Gradle Wrapper `9.5.0`, AGP `9.1.1`, Kotlin `2.2.20` (`build.gradle` ve `settings.gradle` hizalı).
 - **R8 / ProGuard (`android/app/proguard-rules.pro`):** Release derlemelerinde küçültme (`minifyEnabled` + `shrinkResources`) aktif; Flutter, WorkManager, `home_widget`, `flutter_local_notifications`, Gson ve AdMob sınıfları korunuyor.
 - **Manifest Uyumluluğu:**
   - Google Play'in saat/takvim dışı uygulamalarda reddettiği `USE_EXACT_ALARM` izni kaldırıldı; yerine `SCHEDULE_EXACT_ALARM` kullanılıyor.
+  - Kullanılmayan `FOREGROUND_SERVICE` izni kaldırıldı (API 34+ foregroundServiceType red riskini önler).
+  - `INTERNET` izni açıkça tanımlandı.
   - `android:allowBackup="false"` (eski widget/bildirim tercihlerinin bozulmaması için).
   - `android:enableOnBackInvokedCallback="true"` (Android 13+/15 predictive back desteği).
   - Tüm Activity ve Receiver'larda `android:exported` açıkça tanımlı.
+- **Gizlilik Politikası (`PRIVACY_POLICY.md`):** Android yerel bildirim servisi ve Android Reklam Kimliği (AAID) beyanı eklendi.
 - **Açık Tema Açılış Ekranı:** `launch_background.xml`, `values/styles.xml` ve `values-v31/styles.xml` sıcak fildişi (`#F6F4EE`) olarak hizalandı.
 - **Release İmzalama Desteği:** `android/key.properties` ve `android/app/upload-keystore.jks` varsa otomatik release imzalanır; yoksa CI debug-signed APK üretir.
 - **Ezan Sesleri & Widget:** 8 makam `res/raw/` altında, `IslamicAppWidget` ve `WidgetUpdateWorker` hazır.

@@ -1,6 +1,6 @@
 # Beyân – Gizlilik Politikası (Privacy Policy)
 
-**Son Güncelleme:** 17 Aralık 2026  
+**Son Güncelleme:** 30 Aralık 2026  
 **Geliştirici:** Solace Studio  
 **İletişim:** smhisk2456@gmail.com  
 
@@ -16,7 +16,7 @@ Solace Studio ("biz", "tarafımız") olarak **Beyân: Namaz Vakitleri & Ezan** u
 
 #### b. Bildirim İzni (Notifications)
 * **Kullanım Amacı:** Ezan vakitlerinde, vakit öncesi hatırlatmalarda ve günlük kısa âyet/hadis bildirimlerini cihazınızın kilit ekranına göndermek.
-* **Saklama:** Bildirimler cihazınızın yerel işletim sistemi (`UNUserNotificationCenter`) tarafından tamamen cihaz üzerinde (local notification) zamanlanır.
+* **Saklama:** Bildirimler cihazınızın yerel işletim sistemi (iOS `UNUserNotificationCenter` / Android yerel bildirim servisi) tarafından tamamen cihaz üzerinde (local notification) zamanlanır.
 
 #### c. Cihaz İçi Tercihler ve İbadet Takibi
 * Tamamlanan namazlar, okunan sayfalar, zikir sayıları, kaza kayıtları ve seçilen uygulama teması yalnızca cihazınızın yerel hafızasında (`SharedPreferences` / `SQLite`) saklanır.
@@ -36,7 +36,7 @@ Beyân içerisinde sunulan **Beyân Rehber (Çevrimdışı İlmihal)** özelliğ
 ### 3. Reklamlar ve Üçüncü Taraf Hizmetleri
 
 Uygulamanın ücretsiz sürümünü desteklemek amacıyla **Google AdMob** reklam altyapısı kullanılabilir.
-* Google AdMob, yasal düzenlemelere uygun ve genel izleyici (G seviyesi) reklamlar sunmak için anonim cihaz/reklam tanımlayıcılarını işleyebilir.
+* Google AdMob (ve Android'de Google Play Hizmetleri), yasal düzenlemelere uygun ve genel izleyici (G seviyesi) reklamlar sunmak için anonim cihaz/reklam tanımlayıcılarını (Android Reklam Kimliği / AAID dahil) işleyebilir.
 * **Beyân Premium** aboneliği veya Ömür Boyu Hâmî paketi satın alan kullanıcılar için tüm reklamlar tamamen devre dışı bırakılır.
 
 ---
