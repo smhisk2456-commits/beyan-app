@@ -92,7 +92,7 @@ class AdService {
 
     // Canlı Prodüksiyon ID'leri
     if (Platform.isAndroid) {
-      return 'ca-app-pub-3940256099942544/6300978111';
+      return 'ca-app-pub-1904469452707859/3705714081';
     } else if (Platform.isIOS) {
       return 'ca-app-pub-1904469452707859/3170946984';
     }
@@ -119,7 +119,7 @@ class AdService {
 
     // Canlı Prodüksiyon ID'leri
     if (Platform.isAndroid) {
-      return androidTestNativeId;
+      return 'ca-app-pub-1904469452707859/7453387403';
     } else if (Platform.isIOS) {
       return iosNativeAdUnitId;
     }
@@ -146,7 +146,7 @@ class AdService {
 
     // Canlı Prodüksiyon ID'leri
     if (Platform.isAndroid) {
-      return androidTestRewardedInterstitialId;
+      return 'ca-app-pub-1904469452707859/5740162120';
     } else if (Platform.isIOS) {
       return iosRewardedInterstitialId;
     }

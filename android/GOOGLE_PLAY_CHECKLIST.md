@@ -21,10 +21,11 @@ Bu projede Google Play teknik uyumluluğu için entegre edilenler ve mağaza pan
 - **CI Workflow:** `.github/workflows/build_android.yml` (AAB ve APK artifact üretimi).
 
 ## Google Play Yayını Öncesi Manuel Yapılacaklar
-1. **Gerçek Android AdMob App ID ve Birim ID'leri:**
-   - AdMob panelinde `com.smhisk60.beyan` için Android uygulaması oluşturun.
-   - `android/app/src/main/AndroidManifest.xml` içindeki `ca-app-pub-3940256099942544~3347511713` test App ID'sini gerçek ID ile değiştirin.
-   - `lib/features/monetization/services/ad_service.dart` içindeki Android reklam birim ID'lerini güncelleyin.
+1. **Gerçek Android AdMob App ID ve Birim ID'leri:** ✅ Tamamlandı
+   - App ID: `ca-app-pub-1904469452707859~2967347482` (`AndroidManifest.xml`)
+   - Banner: `ca-app-pub-1904469452707859/3705714081` (`ad_service.dart`)
+   - Native: `ca-app-pub-1904469452707859/7453387403` (`ad_service.dart`)
+   - Rewarded Interstitial: `ca-app-pub-1904469452707859/5740162120` (`ad_service.dart`)
 2. **GitHub Actions Release İmzalama Secrets (Opsiyonel ama Önerilen):**
    - `ANDROID_KEYSTORE_BASE64`: `upload-keystore.jks` dosyasının base64 çıktısı.
    - `ANDROID_KEY_PROPERTIES`: `key.properties` içeriği.
