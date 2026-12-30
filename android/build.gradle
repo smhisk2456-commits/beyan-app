@@ -23,6 +23,18 @@ subprojects {
     project.buildDir = "${rootProject.buildDir}/${project.name}"
 }
 subprojects {
+    afterEvaluate { project ->
+        if (project.name != 'app' && project.hasProperty('android')) {
+            if (project.android.compileSdkVersion != null) {
+                def current = project.android.compileSdkVersion.toString().replace('android-', '')
+                if (current.isInteger() && current.toInteger() < 36) {
+                    project.android.compileSdk 36
+                }
+            }
+        }
+    }
+}
+subprojects {
     project.evaluationDependsOn(':app')
 }
 
