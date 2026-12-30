@@ -1,4 +1,4 @@
-// App-level build.gradle
+// App-level build.gradle (Google Play Release Ready)
 plugins {
     id 'com.android.application'
     id 'kotlin-android'
@@ -11,6 +11,9 @@ def keystorePropertiesFile = rootProject.file('key.properties')
 if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
 }
+def hasReleaseSigning = keystorePropertiesFile.exists() &&
+        keystoreProperties['storeFile'] &&
+        file(keystoreProperties['storeFile']).exists()
 
 android {
     namespace "com.example.islamic_app"
@@ -33,25 +36,31 @@ android {
 
     defaultConfig {
         applicationId "com.smhisk60.beyan"
-        // geolocator ve home_widget için minSdk 21 gereklidir
-        minSdkVersion flutter.minSdkVersion
+        // Google Mobile Ads ve modern Play Services için minSdk 23
+        minSdkVersion Math.max(flutter.minSdkVersion, 23)
         targetSdkVersion flutter.targetSdkVersion
         versionCode flutter.versionCode
         versionName flutter.versionName
+        multiDexEnabled true
     }
 
     signingConfigs {
         release {
-            keyAlias keystoreProperties['keyAlias']
-            keyPassword keystoreProperties['keyPassword']
-            storeFile keystoreProperties['storeFile'] ? file(keystoreProperties['storeFile']) : null
-            storePassword keystoreProperties['storePassword']
+            if (hasReleaseSigning) {
+                keyAlias keystoreProperties['keyAlias']
+                keyPassword keystoreProperties['keyPassword']
+                storeFile file(keystoreProperties['storeFile'])
+                storePassword keystoreProperties['storePassword']
+            }
         }
     }
 
     buildTypes {
         release {
-            signingConfig signingConfigs.release
+            signingConfig hasReleaseSigning ? signingConfigs.release : signingConfigs.debug
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
 }
@@ -74,4 +83,3 @@ tasks.whenTaskAdded { task ->
         task.enabled = false
     }
 }
-
